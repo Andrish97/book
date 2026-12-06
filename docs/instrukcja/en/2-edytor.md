@@ -1138,7 +1138,8 @@ In a section with spreads, pages form pairs: left and right, like an open book.
 - The thick dark line is the spine. Don't put text right next to it — after binding it may not be visible;
   the app warns about elements that stick into the strip by the spine.
 - The button with two sheets next to the zoom switches between the whole spread and a single page (on a phone
-  a single page by default).
+  a single page by default). On a page with no partner in the spread (the first or last, e.g. the first page of a
+  book block) the button is dimmed: it switches the setting, but you'll see the difference on pages with a partner.
 - **A page moves from right to left on its own** (and the other way round): when you add, delete or move a page
   before it (or switch **Start section on a left page**), its elements go to mirrored positions — a number
   by the outer edge stays by the outer edge (aligned to it), a photo by the spine stays by the

@@ -28,6 +28,16 @@ test('rozkładówki: przycisk obok powiększenia przełącza całą rozkładówk
   await przycisk.click();
   await strona.waitForFunction(() => window.seriodruk.edytor.rozkladowka === false);
 
+  // Pierwsza strona – sama w rozkładówce: przycisk przygaszony z podpowiedzią, kliknięcie mówi, czemu nic się nie zmienia.
+  await strona.evaluate(async () => (await import('./js/app/lista-stron.js')).przejdzDoStrony(0));
+  await strona.waitForFunction(() => document.querySelector('#przycisk-rozkladowka').classList.contains('bez-pary'));
+  assert.match(await przycisk.getAttribute('title'), /nie ma pary w rozkładówce/);
+  await przycisk.click();
+  await strona.waitForFunction(() => /nie widać różnicy, bo nie ma pary/.test(document.querySelector('#powiadomienie')?.textContent || ''));
+  await przycisk.click();
+  await strona.evaluate(async () => (await import('./js/app/lista-stron.js')).przejdzDoStrony(1));
+  await strona.waitForFunction(() => !document.querySelector('#przycisk-rozkladowka').classList.contains('bez-pary'));
+
   // Przełączenie wczytuje płótno od nowa – liczymy dopiero po jego końcu, żeby ostatni rysunek przełączenia
   // nie wpadł do pomiaru zmiany strony (pod obciążeniem wczytanie kończy się później, #184).
   await strona.waitForFunction(() => !window.seriodruk.edytor._wczytywanie);

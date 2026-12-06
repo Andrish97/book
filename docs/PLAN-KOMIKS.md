@@ -296,3 +296,4 @@ I asystent jest w 3 miejscach, podejrzewam że niektóre rzeczy też. Trzeba to 
 - „E niech będzie na serwerze” – ✅ skład dla AI zostaje na serwerze (#438, etap E zamknięty decyzją).
 - „Podgląd AI mają złą czcionkę” – ✅ podgląd i skład dla AI z plikami projektu (własne czcionki, obrazy). „Podgląd rysuje się na serwerze… apka strasznie laguje na telefonie” – częściowo: bez zbędnego liczenia i kopiowania przy rysowaniu linku na serwerze; główny koszt zapisu do decyzji.
 - „Serwer nie ma fontów projektu i podstawia zamiennik… pusta linia-odstęp nie może zaczynać ramki” – ✅ czcionki projektu na serwerze i twarde ostrzeżenie zamiast zamiennika (bez zapisu przelania), odstęp na początku kolumny do łącznika (#439).
+- „Dlaczego przycisk rozkładówki/jedna strona nie działa” – ✅ na stronie bez pary (pierwsza/ostatnia) przycisk przygaszony z wyjaśnieniem (#440).

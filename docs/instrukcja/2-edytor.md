@@ -1134,7 +1134,8 @@ W sekcji z rozkładówkami strony tworzą pary: lewa i prawa, jak w otwartej ksi
 - Gruba ciemna linia to grzbiet. Tekstu nie kładź tuż przy nim — po zszyciu może go nie być widać;
   aplikacja ostrzega o elementach, które wystają w pas przy grzbiecie.
 - Przycisk z dwiema kartkami obok powiększenia przełącza całą rozkładówkę i jedną stronę (na telefonie
-  domyślnie jedna strona).
+  domyślnie jedna strona). Na stronie, która nie ma pary w rozkładówce (pierwsza albo ostatnia, np. pierwsza
+  strona bloku książki), przycisk jest przygaszony: przełącza ustawienie, ale różnicę zobaczysz na stronach z parą.
 - **Strona sama przechodzi z prawej na lewą** (i odwrotnie): gdy dodasz, usuniesz albo przesuniesz stronę
   przed nią (albo przełączysz **Zacznij sekcję od lewej strony**), jej elementy idą na lustrzane miejsca — numer
   przy zewnętrznej krawędzi zostaje przy zewnętrznej (z wyrównaniem do niej), zdjęcie przy grzbiecie zostaje przy

@@ -56,7 +56,7 @@ import {
   pokazPodglad, otworzUdostepnianie, opublikujUdostepnienie, wylaczUdostepnienie,
   kopiujLinkUdostepnienia, zamknijPodglad, zapiszOchroneLinku, zapiszZnakWodny, zapiszMakieteLinku, zapiszNazweLinku,
 } from './podglad-ekran.js';
-import { NAZWY_POL_DOKUMENTU, tabeleStrony } from './panel-strony.js';
+import { NAZWY_POL_DOKUMENTU, tabeleStrony, stronaBezPary } from './panel-strony.js';
 import { polePoTabelach } from '../serie.js';
 import { panel, instrukcja, podglad, dane, menuWidoku, oknoCzcionek, podmiana, ustawPisowniePanelu } from './skladniki.js';
 import {
@@ -859,7 +859,12 @@ async function ustawJednaStrone(jedna) {
   await zaladujCel({ dopasuj: true });
 }
 $('#widok-jedna').addEventListener('change', (e) => ustawJednaStrone(e.target.checked));
-$('#przycisk-rozkladowka').addEventListener('click', () => ustawJednaStrone(!jednaStrona()));
+$('#przycisk-rozkladowka').addEventListener('click', async () => {
+  const jedna = !jednaStrona();
+  await ustawJednaStrone(jedna);
+  // Strona bez pary w rozkładówce (pierwsza albo ostatnia): na niej nic się nie zmienia – mówimy dlaczego.
+  if (stronaBezPary()) powiadom(t('panelStrony.przelaczonoBezPary', { tryb: t(jedna ? 'panelStrony.trybJednaStrona' : 'panelStrony.trybRozkladowka') }));
+});
 
 // Uszlachetnienia (#127): efekt (połysk, metal, tłoczenie, biel) w edytorze i podglądzie – albo zwykły widok.
 $('#widok-uszlachetnienia').addEventListener('change', (e) => {

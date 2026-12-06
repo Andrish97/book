@@ -1528,3 +1528,6 @@ body.tryb-komentarza #kontener-plotna .upper-canvas, body.tryb-komentarza .podgl
 .czat-ai-kopiuj { position: absolute; top: 2px; right: 2px; --dotyk: 30px; width: 28px; height: 28px; min-height: 28px; opacity: 0; color: var(--cichy); }
 .czat-ai-wiadomosci li:hover .czat-ai-kopiuj, .czat-ai-kopiuj:focus-visible { opacity: 1; }
 @media (pointer: coarse) { .czat-ai-kopiuj { opacity: 0.7; } }
+
+/* Przycisk „rozkładówka / jedna strona” na stronie bez pary w rozkładówce – przygaszony, ale klikalny (podpowiedź mówi dlaczego). */
+#przycisk-rozkladowka.bez-pary { opacity: .45; }

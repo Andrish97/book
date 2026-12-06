@@ -31,6 +31,13 @@ export function nazwaFormatu(w, pelny = false, rozkladowki = false) {
   return tt('panelStrony.mmSpadMm', { x: standard ? `${w.format}${orient}` : tt('panelStrony.formatWlasny'), liczba: liczba(w.szerokosc_mm), liczba2: liczba(w.wysokosc_mm), liczba3: liczba(w.spad_mm), opisMarginesow: opisMarginesow(w, rozkladowki) });
 }
 
+// Strona sama w rozkładówce (pierwsza albo ostatnia, np. pierwsza strona bloku) – przełącznik niczego na niej nie zmienia.
+export function stronaBezPary() {
+  if (stan.tryb === 'wzorzec' || !biezacaStrona()) return false;
+  const egz = rozwin(stan.projekt).pierwszy.get(biezacaStrona().id);
+  return Boolean(egz?.bok) && (!egz.sasiad || egz.sasiad.pusta);
+}
+
 export function odswiezPasekEdytora() {
   const wz = stan.tryb === 'wzorzec';
   // Przycisk „rozkładówka / jedna strona” – tylko w sekcji z rozkładówkami (#148).
@@ -40,8 +47,10 @@ export function odswiezPasekEdytora() {
     przRozk.hidden = !rozk;
     if (rozk) {
       const jedna = jednaStrona();
+      const bezPary = stronaBezPary();
       przRozk.setAttribute('aria-pressed', String(!jedna));
-      przRozk.title = jedna ? tt('panelStrony.pokazCalaRozkladowke') : tt('panelStrony.pokazJednaStrone');
+      przRozk.classList.toggle('bez-pary', bezPary);
+      przRozk.title = bezPary ? tt('panelStrony.stronaBezPary') : jedna ? tt('panelStrony.pokazCalaRozkladowke') : tt('panelStrony.pokazJednaStrone');
       przRozk.setAttribute('aria-label', przRozk.title);
       przRozk.innerHTML = ikona(jedna ? 'rozkladowka' : 'jednaStrona', { rozmiar: 20 });
     }
