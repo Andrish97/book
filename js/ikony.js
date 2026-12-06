@@ -160,7 +160,9 @@ const P = {
 
 export function ikona(nazwa, { rozmiar = 20, klasa = '' } = {}) {
   const tresc = P[nazwa];
-  if (!tresc) throw new Error(`Brak ikony: ${nazwa}`);
+  // Brak ikony nie może zatrzymać aplikacji (zgłoszenie 6.12: „Błąd startu: Brak ikony: kadry” przy logowaniu – pliki
+  // dwóch wersji w pamięci urządzenia; start przerwany, „oczko” hasła bez obsługi). Pusta ikona i ostrzeżenie w konsoli.
+  if (!tresc) { console.warn(`Brak ikony: ${nazwa}`); return `<svg class="ikona ${klasa}" width="${rozmiar}" height="${rozmiar}" viewBox="0 0 24 24" aria-hidden="true"></svg>`; }
   return `<svg class="ikona ${klasa}" width="${rozmiar}" height="${rozmiar}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${tresc}</svg>`;
 }
 

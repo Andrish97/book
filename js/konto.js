@@ -41,15 +41,17 @@ function listaZasad(kontener, input) {
   return odswiez;
 }
 
-function przelacznikWidocznosci(przycisk) {
-  przycisk.addEventListener('click', () => {
-    const input = przycisk.parentElement.querySelector('input');
-    const widac = input.type === 'text';
-    input.type = widac ? 'password' : 'text';
-    przycisk.innerHTML = ikona(widac ? 'oko' : 'okoOff');
-    przycisk.setAttribute('aria-label', widac ? tt('konto.pokazHaslo') : tt('konto.ukryjHaslo'));
-  });
-}
+// „Oczko” przy haśle: jedno nasłuchiwanie na całym dokumencie, podpięte zaraz przy wczytaniu modułu – działa także
+// wtedy, gdy dalsza część uruchamiania aplikacji się nie powiodła (zgłoszenie 6.12).
+document.addEventListener('click', (e) => {
+  const przycisk = e.target.closest?.('.pokaz-haslo');
+  const input = przycisk?.parentElement?.querySelector('input');
+  if (!input) return;
+  const widac = input.type === 'text';
+  input.type = widac ? 'password' : 'text';
+  przycisk.innerHTML = ikona(widac ? 'oko' : 'okoOff');
+  przycisk.setAttribute('aria-label', widac ? tt('konto.pokazHaslo') : tt('konto.ukryjHaslo'));
+});
 
 // Odlicza czas do kolejnej wysyłki na przycisku.
 function odliczaj(przycisk, etykieta, sekundy = ODSTEP_WYSYLKI) {
@@ -109,7 +111,6 @@ export class Konto {
     f.addEventListener('submit', (e) => { e.preventDefault(); this.wyslij(); });
     $$('#ekran-logowania [data-tryb]').forEach((b) => b.addEventListener('click', () => this.ustawTryb(b.dataset.tryb)));
     $('#tryb-logowania').addEventListener('change', (e) => this.ustawTryb(e.target.value));
-    $$('#ekran-logowania .pokaz-haslo, #ekran-konta .pokaz-haslo').forEach(przelacznikWidocznosci);
     this.odswiezZasady = listaZasad($('#zasady-hasla'), f.elements.haslo);
     this.sprawdzNazweRejestracji = podpowiedzNazwy(f.elements.nazwa, $('#rejestracja-nazwa-podpowiedz'));
     $('#wyslij-ponownie').addEventListener('click', () => this.wyslijPonownie());

@@ -398,8 +398,22 @@ function zakonczStart() {
 }
 setTimeout(zakonczStart, 20000); // na wszelki wypadek – nigdy nie zostaje zasłonięta na zawsze
 
-start().catch((e) => {
+// Błąd startu (np. pliki dwóch wersji w pamięci urządzenia): raz na urządzenie aplikacja sama czyści swoją pamięć kodu
+// i wczytuje się od nowa z sieci; jeśli to nie pomoże – komunikat jak dawniej.
+const KLUCZ_NAPRAWY = 'seriodruk:naprawa-startu';
+async function naprawPamiec() {
+  try {
+    if (sessionStorage.getItem(KLUCZ_NAPRAWY) || !navigator.onLine || !('caches' in window)) return false;
+    sessionStorage.setItem(KLUCZ_NAPRAWY, '1');
+    for (const k of await caches.keys()) if (k.startsWith('seriodruk-')) await caches.delete(k);
+    for (const r of await navigator.serviceWorker?.getRegistrations?.() || []) await r.unregister();
+    location.reload();
+    return true;
+  } catch { return false; }
+}
+start().then(() => { try { sessionStorage.removeItem(KLUCZ_NAPRAWY); } catch { /* bez pamięci sesji */ } }).catch(async (e) => {
   console.error(e);
+  if (await naprawPamiec()) return;
   pokazEkran('logowanie');
   konto.komunikat(t('aplikacja.bladStartu', { message: e.message }));
 }).finally(zakonczStart);
