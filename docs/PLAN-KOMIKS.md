@@ -298,3 +298,4 @@ I asystent jest w 3 miejscach, podejrzewam że niektóre rzeczy też. Trzeba to 
 - „Serwer nie ma fontów projektu i podstawia zamiennik… pusta linia-odstęp nie może zaczynać ramki” – ✅ czcionki projektu na serwerze i twarde ostrzeżenie zamiast zamiennika (bez zapisu przelania), odstęp na początku kolumny do łącznika (#439).
 - „Dlaczego przycisk rozkładówki/jedna strona nie działa” – ✅ na stronie bez pary (pierwsza/ostatnia) przycisk przygaszony z wyjaśnieniem (#440).
 - „Błąd startu: Brak ikony: kadry… oczko nie działa” – ✅ brak ikony nie zatrzymuje startu, samonaprawa pamięci aplikacji przy błędzie startu, oczko niezależne (#441).
+- „Dlaczego przy generowaniu obrazów przez łącznik zawsze prosi o hasło” (hasło do kluczy AI) – ✅ obraz robi najpierw urządzenie z otwartymi kluczami, okno hasła mówi, skąd zlecenie (#442).

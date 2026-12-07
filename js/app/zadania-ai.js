@@ -13,6 +13,8 @@ import { t } from '../jezyk.js';
 export const RODZAJE_ZADAN = ['link', 'obraz', 'kadry', 'dymki', 'biblioteka'];
 // Te rodzaje potrzebują projektu otwartego w edytorze.
 export const W_EDYTORZE = ['obraz', 'kadry', 'dymki', 'biblioteka'];
+// Te rodzaje rysują kluczem Gemini z sejfu (#442).
+export const Z_KLUCZEM_GEMINI = ['obraz', 'kadry'];
 
 const czekaj = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
 
@@ -29,7 +31,7 @@ async function otworzProjekt(id) {
 
 async function kluczGemini() {
   const { otwartySejf } = await import('./sejf-ai.js');
-  const s = await otwartySejf({ pytaj: document.visibilityState === 'visible' });
+  const s = await otwartySejf({ pytaj: document.visibilityState === 'visible', powod: t('zadaniaAi.sejfDlaLacznika') });
   if (!s?.klucz('gemini')) throw new Error(t('zadaniaAi.brakKluczaGemini'));
 }
 

@@ -287,6 +287,9 @@ and images are shortened so the requests don't grow without end; the AI reads th
   then saves it to your account – the server holds only the encrypted record. Without your password nobody can read it,
   **not even Makietka's administrators**. On each new device you enter the password once; after that the device remembers it.
   Lost password: in the password window, [Forgot it – delete saved keys] and paste the keys again.
+  Images and panels requested through the connector are made first by a device that already has the keys open;
+  others wait a few seconds. You are asked for the password only when no other device can draw – the window then
+  says the request came from Claude.
 - The conversation goes from your browser straight to the provider, and you settle the cost with them.
 - The AI sees only the open project — through a one-day "Chat in Makietka" access key, visible
   in [Account settings] → **Artificial intelligence** (→ 25.2); you can revoke it there.

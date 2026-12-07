@@ -16,11 +16,14 @@ import { stan, trasa } from './kontekst.js';
 import { czekajNaEdytor } from './doczytaj.js';
 import { wpisyProjektow, wczytajProjektZWpisu } from './projekty.js';
 import { t } from '../jezyk.js';
-import { RODZAJE_ZADAN, W_EDYTORZE } from './zadania-ai.js';
+import { RODZAJE_ZADAN, W_EDYTORZE, Z_KLUCZEM_GEMINI } from './zadania-ai.js';
 
 // Ta karta – do blokady „jedna karta robi zlecenie”.
 const KARTA = `k-${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`;
 const PIERWSZENSTWO_MS = 2500; // tyle czekają karty bez otwartego projektu zlecenia
+// Obraz i kadry (#442): karta bez otwartego sejfu kluczy AI czeka dłużej, żeby zlecenie wzięło urządzenie, które
+// już zna hasło do kluczy – o hasło pytamy dopiero, gdy nikt inny nie może narysować.
+export const CZEKANIE_BEZ_SEJFU_MS = 8000;
 let konto = null;
 let kanal = null;
 let timer = null;
@@ -77,12 +80,19 @@ async function sprawdzZalegle() {
 
 // Nowe albo zaległe zlecenie: karta z otwartym projektem zlecenia bierze je od razu, pozostałe po chwili
 // (gdy tamta go nie przyjęła – np. nie ma jej wcale).
-function rozwaz(z) {
+async function rozwaz(z) {
   if (!z?.id || wToku.has(z.id) || (z.stan && z.stan !== 'czeka' && z.stan !== 'w_toku')) return;
+  // Powiadomienie na żywo bywa skrócone (bez rodzaju) – rodzaj decyduje, kto bierze zlecenie, więc go doczytujemy.
+  if (!z.rodzaj) { try { z = { ...z, ...(await rpc('zlecenie_eksportu', { p_id: z.id })) }; } catch { /* zostaje to, co przyszło */ } }
   const moj = stan.projekt?.id === z.projekt_id;
   // Obraz, kadry, dymki (plan H1, H2) robi edytor – karta z innym otwartym projektem ich nie bierze.
   if (W_EDYTORZE.includes(z.rodzaj) && stan.projekt && !moj) return;
-  setTimeout(() => przyjmijIWykonaj(z.id), moj ? 0 : PIERWSZENSTWO_MS);
+  let ms = moj ? 0 : PIERWSZENSTWO_MS;
+  if (Z_KLUCZEM_GEMINI.includes(z.rodzaj)) {
+    const { sejfOtwartyTutaj } = await import('./sejf-ai.js');
+    if (!(await sejfOtwartyTutaj())) ms += CZEKANIE_BEZ_SEJFU_MS;
+  }
+  setTimeout(() => przyjmijIWykonaj(z.id), ms);
 }
 
 function przyjmijIWykonaj(id) {

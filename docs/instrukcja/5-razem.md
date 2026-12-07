@@ -286,6 +286,9 @@ i obrazy są skracane, żeby zapytania nie rosły bez końca; AI w razie potrzeb
   wtedy zapisuje go na koncie – na serwerze leży tylko zaszyfrowany zapis. Bez Twojego hasła nikt go nie odczyta,
   **nawet administratorzy Makietki**. Na każdym nowym urządzeniu podajesz hasło raz; potem urządzenie je pamięta.
   Zgubione hasło: w oknie hasła [Nie pamiętam – usuń zapisane klucze] i wklej klucze od nowa.
+  Obrazy i kadry zlecone przez łącznik robi w pierwszej kolejności urządzenie, które ma już otwarte klucze; inne
+  czekają kilka sekund. O hasło pyta tylko wtedy, gdy nikt inny nie może narysować – okno mówi wtedy, że zlecenie
+  przyszło od Claude.
 - Rozmowa idzie z przeglądarki prosto do dostawcy, a koszt rozliczasz u niego.
 - AI widzi wyłącznie otwarty projekt — przez jednodniowy klucz dostępu „Czat w Makietce”, widoczny
   w [Ustawienia konta] → **Sztuczna inteligencja** (→ 25.2); tam możesz go odebrać.

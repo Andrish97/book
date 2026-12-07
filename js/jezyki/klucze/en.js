@@ -6878,6 +6878,7 @@ export default {
   "zadaniaAi.rodzaj.kadry": "comic panels",
   "zadaniaAi.rodzaj.link": "preview link",
   "zadaniaAi.rodzaj.obraz": "picture from a description",
+  "zadaniaAi.sejfDlaLacznika": "Claude is asking for an image through the connector, but AI keys aren't open on this device yet. Enter your keys password once – this device will remember it and make the next images without asking.",
   "zadaniaAi.wykonuje": "The AI asked for: {co}…",
   "zakladkaWarstwy.warstwy": "Layers",
   "zakladkaWarstwy.warstwyElementyStronyOd": "Layers: page elements from top to bottom (F7 – toggle)",

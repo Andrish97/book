@@ -6878,6 +6878,7 @@ export default {
   "zadaniaAi.rodzaj.kadry": "кадри коміксу",
   "zadaniaAi.rodzaj.link": "посилання на перегляд",
   "zadaniaAi.rodzaj.obraz": "зображення з опису",
+  "zadaniaAi.sejfDlaLacznika": "Claude замовляє зображення через конектор, але на цьому пристрої ключі ШІ ще не відкриті. Введіть пароль до ключів один раз – пристрій його запам'ятає і наступні зображення зробить без запитань.",
   "zadaniaAi.wykonuje": "ШІ доручив: {co}…",
   "zakladkaWarstwy.warstwy": "Шари",
   "zakladkaWarstwy.warstwyElementyStronyOd": "Шари: елементи сторінки згори донизу (F7 – перемкнути)",

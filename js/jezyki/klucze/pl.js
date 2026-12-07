@@ -6878,6 +6878,7 @@ export default {
   "zadaniaAi.rodzaj.kadry": "kadry komiksu",
   "zadaniaAi.rodzaj.link": "link do podglądu",
   "zadaniaAi.rodzaj.obraz": "obraz z opisu",
+  "zadaniaAi.sejfDlaLacznika": "Claude zleca obraz przez łącznik, a na tym urządzeniu klucze AI nie są jeszcze otwarte. Podaj hasło do kluczy raz – urządzenie je zapamięta i następne obrazy zrobi bez pytania.",
   "zadaniaAi.wykonuje": "AI zleciło: {co}…",
   "zakladkaWarstwy.warstwy": "Warstwy",
   "zakladkaWarstwy.warstwyElementyStronyOd": "Warstwy: elementy strony od wierzchu do spodu (F7 – przełącz)",

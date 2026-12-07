@@ -26,12 +26,12 @@ export function sejfKonta() {
 }
 
 // Okno hasła do kluczy: założenie sejfu albo otwarcie go na tym urządzeniu. Zwraca true, gdy sejf jest otwarty.
-function oknoSejfu(tryb) {
+function oknoSejfu(tryb, powod = '') {
   let dlg = $('#dlg-sejf-ai');
   if (!dlg) {
     dlg = document.createElement('dialog');
     dlg.id = 'dlg-sejf-ai';
-    dlg.innerHTML = `<form method="dialog" class="formularz"><h2></h2>
+    dlg.innerHTML = `<form method="dialog" class="formularz"><h2></h2><p class="powod-sejfu" hidden></p>
       <p class="ciche">Klucze API szyfruje Twoja przeglądarka tym hasłem, zanim trafią na konto. Na serwerze leży tylko zaszyfrowany zapis – bez hasła nie odczyta go nikt poza Tobą, nawet administratorzy Makietki. Hasło znasz tylko Ty: zgubione – klucze trzeba będzie wkleić od nowa.</p>
       <label class="pole"><span>${t('sejfAi.hasloDoKluczyAi')}</span><input name="haslo" type="password" autocomplete="new-password" minlength="8"></label>
       <label class="pole" data-rola="powtorz"><span>${t('sejfAi.powtorzHaslo')}</span><input name="powtorz" type="password" autocomplete="new-password"></label>
@@ -45,6 +45,8 @@ function oknoSejfu(tryb) {
   dlg.querySelector('[data-rola="powtorz"]').hidden = !zakladanie;
   dlg.querySelector('[data-rola="usun"]').hidden = zakladanie;
   dlg.querySelector('button[value="tak"]').textContent = zakladanie ? t('sejfAi.zapiszHaslo') : t('sejfAi.otworz');
+  const p = dlg.querySelector('.powod-sejfu');
+  if (p) { p.textContent = powod; p.hidden = !powod; }
   const blad = dlg.querySelector('.blad-sejfu');
   blad.hidden = true;
   fo.reset();
@@ -87,13 +89,13 @@ export function otwartySejf(opcje = {}) {
   if (!otwieranie) otwieranie = otworzSejfRaz(opcje).finally(() => { otwieranie = null; });
   return otwieranie;
 }
-async function otworzSejfRaz({ pytaj = true } = {}) {
+async function otworzSejfRaz({ pytaj = true, powod = '' } = {}) {
   const s = sejfKonta();
   if (!s) return null;
   let st = await s.stan();
   if (st !== 'otwarty') {
     if (!pytaj) return null;
-    if (!(await oknoSejfu(st))) return null;
+    if (!(await oknoSejfu(st, powod))) return null;
     st = 'otwarty';
   }
   const u = ustawienia();
@@ -112,5 +114,11 @@ export async function maKluczGemini() {
   const s = sejfKonta();
   if (!s) return false;
   try { return await s.ma('gemini'); } catch { return false; }
+}
+// Czy sejf jest już otwarty na tym urządzeniu – bez pytania o hasło (zadania od łącznika, #442).
+export async function sejfOtwartyTutaj() {
+  const s = sejfKonta();
+  if (!s) return false;
+  try { return await s.stan() === 'otwarty'; } catch { return false; }
 }
 export const maKluczeDoPrzeniesienia = () => Object.values(ustawienia().dostawcy || {}).some((d) => d?.klucz);

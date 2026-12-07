@@ -52,6 +52,9 @@ export function utworzSejf(chmura, konto) {
     // 'brak' – sejf jeszcze nie założony; 'zamkniety' – trzeba podać hasło na tym urządzeniu; 'otwarty'.
     async stan() {
       if (jawne) return 'otwarty';
+      // Zamknięty w tej karcie – stan z konta czytamy świeżo: karta otwarta dawno temu nie może uznać sejfu za
+      // nieistniejący ani wyrzucić zapamiętanego otwarcia przez nieaktualny zapis.
+      wiersz = undefined;
       const w = await wczytaj();
       if (!w) return 'brak';
       const k = await zUrzadzenia(konto);
@@ -87,7 +90,10 @@ export function utworzSejf(chmura, konto) {
     async ma(nazwa) { if (jawne) return Boolean(jawne[nazwa]); const w = await wczytaj(); return Boolean(w?.klucze?.[nazwa]); },
     async ustaw(nazwa, wartosc) {
       if (!klucz) throw new Error('Sejf kluczy jest zamknięty.');
+      // Świeży zapis z konta – inna karta albo urządzenie mogło w międzyczasie dopisać swoje klucze.
+      wiersz = undefined;
       const w = await wczytaj();
+      if (!w) throw new Error('Sejf kluczy nie jest jeszcze założony.');
       const klucze = { ...(w.klucze || {}) };
       if (wartosc) klucze[nazwa] = await zaszyfruj(klucz, wartosc); else delete klucze[nazwa];
       wiersz = { ...w, klucze };
