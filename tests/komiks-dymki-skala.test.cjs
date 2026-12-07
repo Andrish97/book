@@ -120,3 +120,26 @@ test('slajd z dwoma ujęciami: lekka czarna linia na styku, jedna; w druku bez l
   assert.equal(w.wDruku, 0);
   assert.deepEqual(bledy, []);
 });
+
+test('przełączenie na druk z ostatniego slajdu – bez błędu, edytor na stronie komiksu (#466)', async (t) => {
+  const { strona, bledy } = await otworz(t);
+  const wyjatki = [];
+  strona.on('pageerror', (e) => wyjatki.push(e.message));
+  await projekt(strona);
+  const w = await strona.evaluate(async () => {
+    const K = await import('./js/app/komiks-narzedzia.js');
+    const p = window.seriodruk.stan.projekt;
+    await K.ustawTrybKomiksu('ksiazka-slajdy');
+    await K.rysujUjecia(K.pozycjeUjec(K.listaUjec().map((u) => ({ strona: u.strona, kadr: u.kadr }))));
+    await K.przelaczWersje('16:9');
+    const slajdy = K.stronyKomiksu(p);
+    await window.seriodruk.przejdzDoStrony(p.strony.indexOf(slajdy.at(-1))); // ostatni slajd – w druku tej strony nie ma
+    await K.przelaczWersjeEdytora(false);
+    const st = p.strony[window.seriodruk.stan.indeks];
+    return { slajdow: slajdy.length, stron: K.stronyKomiksu(p).length, sekcja: p.sekcje.find((s) => s.id === st?.sekcja)?.typ };
+  });
+  assert.ok(w.slajdow > w.stron, `slajdów więcej niż stron (${w.slajdow} / ${w.stron})`);
+  assert.equal(w.sekcja, 'komiks');
+  assert.deepEqual(wyjatki, []);
+  assert.deepEqual(bledy, []);
+});

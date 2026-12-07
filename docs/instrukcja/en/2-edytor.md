@@ -1495,7 +1495,8 @@ it **Place on the page** and the [Draw] / [Again] (AI) and [Upload…] buttons. 
   Position and text size are measured against the shot image itself: on a slide (bigger image) the bubble is
   proportionally bigger and sits at the same spot of the image as in print, and when the panel crops the image the bubble
   stays inside the panel. The **Shot bubbles** window shows the real bubbles – shape (speech, shout, thought, whisper,
-  narration), the “Dialogue” style, the character colour and text size as on the page. On a slide with two shots a light
+  narration), the “Dialogue” style, the character colour and text size as on the page. After switching Print / Slides
+  the editor stays on the same page (if the other version doesn’t have it – on the first comic page). On a slide with two shots a light
   black line separates them (locked; not in print).
 
 ![The Shot bubbles window: bubbles from the lines on the shot image, the width handle and the tail tip](k-komiks-dymki-ujecia.png)

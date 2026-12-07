@@ -324,3 +324,4 @@ I asystent jest w 3 miejscach, podejrzewam że niektóre rzeczy też. Trzeba to 
 - „w widoku scenariusza i ujęć jest ogromny problem, bo się wszystko rozjeżdża” – ✅ układ karty według jej szerokości, bez nakładania (#463).
 - „dymki w dymkach ujęcia nie pokazują prawdziwego rozmiaru i stylu” / „dymki slajdów a druku dalej się różnią wielkościowo i położeniem” – ✅ skala i miejsce względem obrazu, prawdziwe dymki w oknie (#464).
 - „w trybie slajdów dodaj lekki czarny rozdzielnik, jeśli są dwa ujęcia” – ✅ (#465).
+- błąd „reading 'sekcja'” przy przełączeniu na druk – ✅ (#466).

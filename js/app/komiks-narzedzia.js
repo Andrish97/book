@@ -1306,6 +1306,7 @@ export async function zlozStrony({ strony: wybrane = null, warianty = {}, zPlotn
   if (zPlotna) zapiszBiezacyCel();
   const p = stan.projekt;
   if (zapamietaj) zapamietajUkladyDymkow(p); // dymki przesunięte na stronie – ułożenie ujęcia (#462)
+  const biezacaStrona = p.strony[stan.indeks]?.id;
   if (!scenariuszProjektu()) throw new Error(t('komiks.brakScenariusza'));
   if (trybKomiksu(p) === 'swobodny') throw new Error(t('komiks.trybSwobodnyBezSkladania'));
   const plan = planStron(p);
@@ -1370,6 +1371,8 @@ export async function zlozStrony({ strony: wybrane = null, warianty = {}, zPlotn
     const nadmiar = stronyKomiksu(p).slice(plan.length).filter((st) => ((st.obiekty || []).some((o) => o.z_ujecia) && st.obiekty.every((o) => o.z_ujecia || o.z_dialogu || o.dzielnik_slajdu)) || pustaZSzablonu(st));
     if (nadmiar.length) { p.strony = p.strony.filter((st) => !nadmiar.includes(st)); uporzadkujStrony(p); }
   }
+  // strony doszły albo zniknęły (#466) – edytor zostaje na tej samej stronie, a gdy jej nie ma, na pierwszej stronie komiksu
+  { const i = p.strony.findIndex((st) => st.id === biezacaStrona); stan.indeks = i >= 0 ? i : Math.max(0, p.strony.indexOf(stronyKomiksu(p)[0])); }
   // dymki z kwestii zawsze razem z ujęciem (#462): brakujące dochodzą w miejscu z ułożenia ujęcia
   if (!wybrane?.length) dymkiZKwestii(p);
   await zaladujCel();
