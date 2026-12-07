@@ -302,3 +302,4 @@ I asystent jest w 3 miejscach, podejrzewam że niektóre rzeczy też. Trzeba to 
 - „Stroje postaci… Wybór stroju w kadrze… Osobne obrazy twarzy i całej postaci… Arkusz postaci z AI” – ✅ (#443).
 - „Sprawdzanie wyniku. Jeśli kadr po rysowaniu jest pusty, narzędzie powinno zgłosić błąd… Mocniejsze opisy ujęć… Napisy w obrazie” – ✅ pusty kadr = błąd, opisy ujęć, [Usuń napisy z obrazu] (#443).
 - „Obrazy nie mogą zawierać tekstu. Tekst będzie dodawany dymkami później” – ✅ twardy zakaz tekstu i dymków w każdym opisie obrazu (#443).
+- „Nowe style realistyczne… Własny styl… Obraz wzorcowy stylu… Styl na początku opisu… Domyślna jakość dla komiksu »dokładny«” – ✅ (#444). „Opcjonalnie drugi silnik: OpenAI (gpt-image)” – propozycja, czeka na decyzję.

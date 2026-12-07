@@ -10,10 +10,11 @@ import { zadanie } from '../ai-dostawcy.js';
 import { otwartySejf } from './sejf-ai.js';
 import { JAKOSCI_OBRAZU, szacujObraz, opisKosztu, kosztZUzycia, zapiszWydatek, wLimicie, wydatki } from '../ai-koszty.js';
 import { planKadrowStrony, rysujPozycje, szacujPozycje, ustawDymki, stronyKomiksu } from './komiks-narzedzia.js';
+import { JAKOSC_KOMIKSU } from '../komiks-ai.js';
 import { stan } from './kontekst.js';
 import { biezacyJezyk, t } from '../jezyk.js';
 
-const JAKOSC = { type: 'string', enum: ['szkic', 'dokladny', 'pro'], description: 'szkic – najtaniej (używaj domyślnie), dokladny – do druku, pro – najlepszy; lepszą jakość tylko, gdy użytkownik o nią prosi' };
+const JAKOSC = { type: 'string', enum: ['szkic', 'dokladny', 'pro'], description: 'szkic – najtaniej, płaski rysunek (domyślnie dla zwykłych obrazów), dokladny – do druku (domyślnie dla kadrów komiksu), pro – najlepszy; pro tylko, gdy użytkownik o nią prosi' };
 
 export const NARZEDZIA_LOKALNE = [
   {
@@ -55,7 +56,7 @@ const limit = (zl, j) => { if (!wLimicie(zl)) throw new Error(`To przekroczyłob
 export async function wykonajLokalne(nazwa, a, { informuj = () => {}, wolaj }) {
   const j = biezacyJezyk();
   if (nazwa === 'szacuj_koszt') {
-    if (a.strona) { await naStronieKomiksu(a.strona); const p = wybraneKadry(a); return `Strona ${a.strona}: ${p.length} kadrów do narysowania, ok. ${opisKosztu(szacujPozycje(p, a.jakosc || 'szkic'), j)}.`; }
+    if (a.strona) { await naStronieKomiksu(a.strona); const p = wybraneKadry(a); return `Strona ${a.strona}: ${p.length} kadrów do narysowania, ok. ${opisKosztu(szacujPozycje(p, a.jakosc || JAKOSC_KOMIKSU), j)}.`; }
     const q = JAKOSCI_OBRAZU[a.jakosc || 'szkic'];
     return `${a.obrazow || 1} obraz(ów), jakość ${a.jakosc || 'szkic'}: ok. ${opisKosztu(szacujObraz({ ...q, ile: a.obrazow || 1 }), j)}.`;
   }
@@ -101,10 +102,10 @@ export async function wykonajLokalne(nazwa, a, { informuj = () => {}, wolaj }) {
     await naStronieKomiksu(a.strona);
     const p = wybraneKadry(a);
     if (!p.length) return `Na stronie ${a.strona} nie ma kadrów do narysowania.`;
-    const zl = szacujPozycje(p, a.jakosc || 'szkic');
+    const zl = szacujPozycje(p, a.jakosc || JAKOSC_KOMIKSU);
     limit(zl, j);
     informuj(t('czatAi.rysujeKadry', { strona: a.strona, ile: p.length, zl: opisKosztu(zl, j) }));
-    const w = await rysujPozycje(p, { jakosc: a.jakosc || 'szkic' });
+    const w = await rysujPozycje(p, { jakosc: a.jakosc || JAKOSC_KOMIKSU });
     return `Narysowano ${w.gotowe} kadr(y) strony ${a.strona} (koszt ok. ${opisKosztu(w.zl, j)}).`;
   }
   throw new Error(`Nieznane narzędzie ${nazwa}.`);

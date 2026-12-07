@@ -73,11 +73,11 @@ test('stroje: karta z twarzą, arkusz postaci, strój z arkuszem, strój na stro
   assert.match(await dlg.textContent(), /Stroje dodasz|Jedna postać i jej twarz/);
   await dlg.locator('[data-akcja-karty="twarz-ai"]').click();
   await dlg.locator('[data-pole-obrazu="twarz"] .obraz-karty img').waitFor();
-  assert.match(zapytania[0].contents[0].parts.at(-1).text, /^Obraz wzorcowy postaci: Ala.*Portret twarzy z przodu/);
+  assert.match(zapytania[0].contents[0].parts.at(-1).text, /^Style: .*Obraz wzorcowy postaci: Ala.*Portret twarzy z przodu/);
   assert.equal(zapytania[0].generationConfig.imageConfig.aspectRatio, '1:1');
   await dlg.locator('[data-pole-obrazu="obraz"] [data-akcja-karty="arkusz"]').click();
   await dlg.locator('[data-pole-obrazu="obraz"] .obraz-karty img').waitFor();
-  assert.match(zapytania[1].contents[0].parts.at(-1).text, /^Obraz wzorcowy postaci: Ala.*Arkusz postaci \(model sheet\).*z przodu, z boku/);
+  assert.match(zapytania[1].contents[0].parts.at(-1).text, /^Style: .*Obraz wzorcowy postaci: Ala.*Arkusz postaci \(model sheet\).*z przodu, z boku/);
   assert.equal(zapytania[1].generationConfig.imageConfig.aspectRatio, '16:9');
   // Strój „piżama” z arkuszem – zapisuje kartę postaci, potem formularz stroju.
   await dlg.locator('[data-akcja-karty="dodaj-stroje"]').click();

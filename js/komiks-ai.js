@@ -19,9 +19,22 @@ export const STYLE_RYSUNKOW = {
   superbohater: 'modern American superhero comic style, dynamic perspective, strong shadows, saturated colours, crisp inking',
   anime: 'colourful anime style, big expressive eyes, cel shading, soft gradients, clean line art',
   wycinanka: 'paper cut-out collage illustration, layered coloured paper with visible edges and subtle shadows, simple shapes',
+  // #444: style realistyczne
+  polrealizm: 'semi-realistic cinematic digital illustration, realistic proportions and anatomy, detailed textures and fabric, natural dramatic lighting, soft depth of field, rich colours, no outlines',
+  fotorealizm: 'photorealistic image that looks like a high-quality film still, real people and places, natural skin texture, realistic materials, natural lighting, shallow depth of field, 35mm lens, no outlines, no drawing style',
 };
 export const STYL_DOMYSLNY = 'bajka';
-export const stylProjektu = (projekt) => STYLE_RYSUNKOW[projekt?.komiks_ai?.styl] || STYLE_RYSUNKOW[STYL_DOMYSLNY];
+// Własny styl (#444): użytkownik wpisuje opis stylu (komiks_ai.styl = 'wlasny', komiks_ai.styl_opis).
+export const STYL_WLASNY = 'wlasny';
+export function stylProjektu(projekt) {
+  const k = projekt?.komiks_ai;
+  if (k?.styl === STYL_WLASNY && String(k.styl_opis || '').trim()) return String(k.styl_opis).trim();
+  return STYLE_RYSUNKOW[k?.styl] || STYLE_RYSUNKOW[STYL_DOMYSLNY];
+}
+// Obraz wzorcowy stylu (#444): nazwa obrazu projektu – idzie do modelu jako pierwszy obraz każdego rysunku komiksu.
+export const wzorStyluProjektu = (projekt) => String(projekt?.komiks_ai?.wzor_stylu || '').trim() || null;
+// Jakość rysunków komiksu domyślnie (#444): dokładna – szkic rysuje płasko, a różnica w cenie jest niewielka.
+export const JAKOSC_KOMIKSU = 'dokladny';
 
 const bez = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').toLowerCase();
 const zawiera = (tekst, slowo) => slowo && new RegExp(`(^|[^\\p{L}])${bez(slowo).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'u').test(bez(tekst));

@@ -1380,6 +1380,10 @@ Koszt – ok. jeden grosz; widać go przed rozpisaniem.
 - **Twarz i cała postać:** karta postaci ma dwa obrazy. **Twarz** (zbliżenie) pilnuje, kim jest postać; **Cała postać** – strój domyślny. Do AI idą oba. **Narysuj arkusz postaci** rysuje na jednym obrazie tę samą postać z przodu, z boku i w całości – to najlepszy obraz wzorcowy.
 - **Stroje:** w karcie postaci (po zapisaniu) **+ Dodaj strój** – **Strój** (nazwa, np. „piżama”), **Opis stroju** i własny obraz wzorcowy (**Narysuj arkusz postaci** w tym stroju albo **Narysuj z opisu**). Jedna postać i jej twarz, kilka ubrań; pierwszy strój jest domyślny. W scenariuszu wybierasz strój dla strony albo kadru.
 - **Styl rysunków** (u góry okna; każdy kafelek pokazuje tę samą przykładową scenę w danym stylu): **Kolorowa bajka**, **Akwarela**, **Prosty cartoon**, **Manga (czarno-biała)**, **Komiks retro**, **Szkic ołówkiem**, **Komiks europejski (czysta kreska)**, **Komiks o superbohaterach**, **Anime (kolorowe)** albo **Wycinanka z papieru** – obowiązuje we wszystkich obrazach z AI w tym komiksie.
+- **Style realistyczne:** **Filmowy półrealizm** (realistyczne proporcje, faktury tkanin, filmowe światło, bez konturów) i **Fotorealizm** (prawie zdjęcia).
+- **Własny styl:** kafelek **Własny styl** i pole z opisem stylu – najlepiej po angielsku, jak dla rysownika (technika, kreska, kolory, światło).
+- **Obraz wzorcowy stylu:** jeden przykładowy kadr (**Wybierz obraz…** albo **Z zaznaczonego kadru**). Idzie do AI jako pierwszy przy każdym rysunku komiksu, z prośbą o tę samą technikę, światło i szczegółowość – najlepszy sposób, żeby kontynuować istniejący komiks. **Bez obrazu stylu** go usuwa.
+- Styl stoi na początku każdego opisu dla AI – modele mocniej trzymają się tego, co jest na początku.
 
 ![Karta postaci](https://makietka.app/img/instrukcja/k-komiks-postac.png)
 
@@ -1403,6 +1407,8 @@ Kadr to kształt z białym tłem i czarnym obrysem, z numerem w kolejności czyt
 **Cała strona jednym obrazem.** W oknie rysowania zaznacz **Cała strona jednym obrazem – taniej i spójniej; AI rysuje też ramki kadrów (kadry strony zastąpi obraz, dymki zostają)**. AI dostaje opisy wszystkich kadrów naraz, układ kadrów strony i obrazy wzorcowe postaci, i rysuje całą stronę – z ramkami kadrów, jednym światłem i jedną kreską. Kosztuje tyle co jeden obraz (np. ok. 0,14 zł w szkicu zamiast ok. 0,42 zł za trzy kadry). Obraz kładzie się na całą stronę ze spadem, a kadry strony znikają (są już na obrazie). Gdy chcesz poprawiać kadry osobno, rysuj kadr po kadrze.
 
 ![Cała strona komiksu narysowana jednym obrazem (Szkic) – przed dodaniem dymków](https://makietka.app/img/instrukcja/k-komiks-cala-strona.jpg)
+
+**Jakość.** W komiksie domyślna jest jakość **Dokładny** – światło, faktury i szczegóły. **Szkic** rysuje płasko i prosto, ale jest ok. 3 razy tańszy (ok. 0,14 zł zamiast ok. 0,41 zł za kadr) – dobry do próby.
 
 **Rysuj jeszcze raz.** Obraz się nie podoba? Otwórz znów **Rysuj kadry tej strony…** i zaznacz ten kadr. Pole opisu pokazuje opis, **z którego powstał obecny obraz** – popraw jedno słowo albo narysuj jeszcze raz bez zmian. **Opis ze scenariusza** wraca do opisu złożonego od nowa (np. po zmianie scenariusza albo karty). Poprzednie obrazy zostają w **Obrazach projektu** (rozdział „7.5 Okno Obrazy projektu”). Drobną zmianę w jednym kadrze (np. „Ala ma mieć zamknięte oczy”) zrobisz bez rysowania od nowa: zaznacz kadr → **AI ▾** → **Popraw obraz w ramce…** (rozdział „7.11 Obraz AI”).
 

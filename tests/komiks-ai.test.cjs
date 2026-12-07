@@ -48,7 +48,7 @@ test('komiks AI: styl, obraz wzorcowy z opisu, rysowanie kadrów strony z odnies
   await dlg.locator('.karty-komiksu').first().waitFor();
   await dlg.locator('button[value="zamknij"]').click();
   const wzor = zapytania[0];
-  assert.match(wzor.contents[0].parts.at(-1).text, /^Obraz wzorcowy postaci: Ala, 8 lat, rude warkocze, zielona sukienka; znak rozpoznawczy: żółty plecak\. Cała sylwetka.*Style: delicate watercolour/);
+  assert.match(wzor.contents[0].parts.at(-1).text, /^Style: delicate watercolour.*\. Obraz wzorcowy postaci: Ala, 8 lat, rude warkocze, zielona sukienka; znak rozpoznawczy: żółty plecak\. Cała sylwetka/);
   assert.equal(wzor.generationConfig.imageConfig.aspectRatio, '3:4');
   const karta = await strona.evaluate(async () => (await import('./js/postacie.js')).karty(window.seriodruk.stan.projekt, 'postacie')[0]);
   assert.match(karta.obraz, /^ai-obraz-wzorcowy-postaci-ala.*\.png$/);
@@ -61,6 +61,11 @@ test('komiks AI: styl, obraz wzorcowy z opisu, rysowanie kadrów strony z odnies
   assert.equal(await r.locator('.kadr-ai').count(), 3);
   const opis2 = await r.locator('textarea[name="o1"]').inputValue();
   assert.match(opis2, /^Kadr 2\. Ujęcie: plan pełny \(full shot[^)]*\)\. Scena: Ala biegnie ulicą\. W kadrze: Ala – 8 lat, rude warkocze, zielona sukienka, zawsze: żółty plecak\. Miejsce \(tło\): Miasteczko.*Obrazy wzorcowe pokazują po kolei: Ala – zachowaj ich wygląd\. Zostaw w górnej części kadru spokojne tło na dymki – nie rysuj dymków ani pustych ramek\. Obraz bez żadnego tekstu: bez liter, napisów, szyldów, dymków i ramek podpisów – tekst i dymki dodaje się później\.$/);
+  // #444: w komiksie domyślnie jakość dokładna (szkic rysuje płasko) – z podpowiedzią; dalej test na szkicu
+  assert.equal(await r.locator('select[name="jakosc"]').inputValue(), 'dokladny');
+  assert.match(await r.textContent(), /Szkic rysuje płasko/);
+  assert.match(await r.locator('.koszt-ai').textContent(), /Do narysowania: 3\. Koszt: ok\. 1,[0-9]{2} zł/);
+  await r.locator('select[name="jakosc"]').selectOption('szkic');
   assert.match(await r.locator('.koszt-ai').textContent(), /Do narysowania: 3\. Koszt: ok\. 0,4[0-9] zł/);
   await r.locator('input[name="k0"]').uncheck({ force: true });
   assert.match(await r.locator('.koszt-ai').textContent(), /Do narysowania: 2\./);
@@ -86,6 +91,7 @@ test('komiks AI: styl, obraz wzorcowy z opisu, rysowanie kadrów strony z odnies
   assert.equal(await r.locator('textarea[name="o1"]').inputValue(), opis2);
   assert.equal(await r.locator('input[name="k1"]').isChecked(), true);
   // C3/E5: cała strona jednym obrazem – jedno zapytanie z opisami wszystkich kadrów, obraz na całą stronę, kadry znikają.
+  await r.locator('select[name="jakosc"]').selectOption('szkic');
   await r.locator('input[name="cala"]').check({ force: true });
   assert.match(await r.locator('.koszt-ai').textContent(), /Jeden obraz na całą stronę\. Koszt: ok\. 0,1[0-9] zł/);
   await r.locator('button[value="tak"]').click();
@@ -93,7 +99,7 @@ test('komiks AI: styl, obraz wzorcowy z opisu, rysowanie kadrów strony z odnies
   assert.match(await strona.textContent('#powiadomienie'), /Strona narysowana jednym obrazem/);
   assert.equal(zapytania.length, 4, 'jeden obraz zamiast trzech');
   const cala = zapytania[3];
-  assert.match(cala.contents[0].parts.at(-1).text, /^One complete comic book page with 3 panels in reading order \(row 1: 1 panel, row 2: 2 panels\).*Kadr 1\..*Kadr 2\..*Kadr 3\..*Style: delicate watercolour/);
+  assert.match(cala.contents[0].parts.at(-1).text, /^Style: delicate watercolour.*One complete comic book page with 3 panels in reading order \(row 1: 1 panel, row 2: 2 panels\).*Kadr 1\..*Kadr 2\..*Kadr 3\./);
   assert.equal(cala.contents[0].parts[0].inline_data.mime_type, 'image/png', 'obraz wzorcowy Ali');
   const naStronie = await strona.evaluate(() => { const e = window.seriodruk.edytor; const o = e.canvas.getObjects(); return { kadry: o.filter((x) => x.kadr_nr).length, obraz: o.filter((x) => x.type === 'image' && x.zasob).length }; });
   assert.deepEqual(naStronie, { kadry: 0, obraz: 1 });

@@ -1519,6 +1519,10 @@ w każdym kadrze (dla Ciebie, rysownika albo AI).
   **Akwarela**, **Prosty cartoon**, **Manga (czarno-biała)**, **Komiks retro**, **Szkic ołówkiem**, **Komiks europejski
   (czysta kreska)**, **Komiks o superbohaterach**, **Anime (kolorowe)** albo **Wycinanka z papieru** – obowiązuje we
   wszystkich obrazach z AI w tym komiksie.
+- **Style realistyczne:** **Filmowy półrealizm** (realistyczne proporcje, faktury tkanin, filmowe światło, bez konturów) i **Fotorealizm** (prawie zdjęcia).
+- **Własny styl:** kafelek **Własny styl** i pole z opisem stylu – najlepiej po angielsku, jak dla rysownika (technika, kreska, kolory, światło).
+- **Obraz wzorcowy stylu:** jeden przykładowy kadr ([Wybierz obraz…] albo [Z zaznaczonego kadru]). Idzie do AI jako pierwszy przy każdym rysunku komiksu, z prośbą o tę samą technikę, światło i szczegółowość – najlepszy sposób, żeby kontynuować istniejący komiks. [Bez obrazu stylu] go usuwa.
+- Styl stoi na początku każdego opisu dla AI – modele mocniej trzymają się tego, co jest na początku.
 
 ![Karta postaci](k-komiks-postac.png)
 
@@ -1557,6 +1561,8 @@ tyle co jeden obraz (np. ok. 0,14 zł w szkicu zamiast ok. 0,42 zł za trzy kadr
 spadem, a kadry strony znikają (są już na obrazie). Gdy chcesz poprawiać kadry osobno, rysuj kadr po kadrze.
 
 ![Cała strona komiksu narysowana jednym obrazem (Szkic) – przed dodaniem dymków](k-komiks-cala-strona.jpg)
+
+**Jakość.** W komiksie domyślna jest jakość **Dokładny** – światło, faktury i szczegóły. **Szkic** rysuje płasko i prosto, ale jest ok. 3 razy tańszy (ok. 0,14 zł zamiast ok. 0,41 zł za kadr) – dobry do próby.
 
 **Rysuj jeszcze raz.** Obraz się nie podoba? Otwórz znów [Rysuj kadry tej strony…] i zaznacz ten kadr. Pole opisu
 pokazuje opis, **z którego powstał obecny obraz** – popraw jedno słowo albo narysuj jeszcze raz bez zmian. [Opis ze

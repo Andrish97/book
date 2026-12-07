@@ -17,7 +17,7 @@ import { planImportu, wstawStrone, wstawDoKadru, pusteKadry } from '../import-st
 import { przyjmijPlik, wymiaryPliku, poNazwie } from '../obrazy-projektu.js';
 import { nowaStrona, uid, uporzadkujStrony } from '../projekt.js';
 import { biblioteka } from '../biblioteki.js';
-import { kadryStrony, stylProjektu, STYL_DOMYSLNY } from '../komiks-ai.js';
+import { kadryStrony, stylProjektu, STYL_DOMYSLNY, STYL_WLASNY, wzorStyluProjektu, JAKOSC_KOMIKSU } from '../komiks-ai.js';
 import { zapytanieScenariusza, scenariuszZOdpowiedzi, zapiszScenariusz } from '../komiks-scenariusz-ai.js';
 import { tekstZOdpowiedzi } from '../ai-tekst.js';
 import { zadanie } from '../ai-dostawcy.js';
@@ -422,13 +422,13 @@ export async function obrazPusty(dataUrl) {
 }
 // Rysowanie kadrów po kolei (okno [Rysuj kadry] i czat AI): obrazy wzorcowe kart, styl projektu, proporcje kadru.
 // Kadr, który po rysowaniu nie ma obrazu albo ma pusty, to błąd – nie sukces (#443).
-export async function rysujPozycje(pozycje, { jakosc = 'szkic', postep = () => {}, wynik = { zl: 0, gotowe: 0 } } = {}) {
+export async function rysujPozycje(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = () => {}, wynik = { zl: 0, gotowe: 0 } } = {}) {
   const puste = [];
   for (const x of pozycje) {
     postep(wynik.gotowe + 1);
     const wzorce = (await Promise.all(x.obrazy.map(wzorzecKarty))).filter(Boolean);
     const o = x.obiekt;
-    const w = await generujIWstaw({ opis: x.opis, jakosc, proporcja: proporcjaRamki(o.width * o.scaleX, o.height * o.scaleY), cel: o, wzorce, styl: stylProjektu(stan.projekt), potwierdzono: true });
+    const w = await generujIWstaw({ opis: x.opis, jakosc, proporcja: proporcjaRamki(o.width * o.scaleX, o.height * o.scaleY), cel: o, wzorce, styl: stylProjektu(stan.projekt), wzorStylu: wzorStyluProjektu(stan.projekt), potwierdzono: true });
     wynik.zl += w.zl;
     const wRamce = o.zasob === w.id || edytor.canvas?.getObjects().some((q) => q.zasob === w.id);
     if (!wRamce || await obrazPusty(await dataUrlZasobu(stan.projekt, w.id).catch(() => ''))) { puste.push(x.kadr); continue; }
@@ -438,7 +438,8 @@ export async function rysujPozycje(pozycje, { jakosc = 'szkic', postep = () => {
   if (puste.length) throw new Error(t('komiks.kadryPuste', { kadry: puste.join(', '), zl: opisKosztu(wynik.zl, biezacyJezyk()) }));
   return wynik;
 }
-export const szacujPozycje = (pozycje, jakosc = 'szkic') => pozycje.reduce((a, x) => a + szacujObraz({ ...JAKOSCI_OBRAZU[jakosc], znakiOpisu: x.opis.length + 300, wzorce: x.obrazy.length }), 0);
+const zWzoremStylu = () => (wzorStyluProjektu(stan.projekt) ? 1 : 0);
+export const szacujPozycje = (pozycje, jakosc = JAKOSC_KOMIKSU) => pozycje.reduce((a, x) => a + szacujObraz({ ...JAKOSCI_OBRAZU[jakosc], znakiOpisu: x.opis.length + 300, wzorce: x.obrazy.length + zWzoremStylu() }), 0);
 
 // Cała strona komiksu jednym obrazem (C3, E5): jeden obraz z ramkami kadrów narysowanymi przez AI – taniej niż kadr po
 // kadrze i spójniej (jedno światło, jedna kreska). Opisy kadrów w kolejności czytania, układ rzędów z kadrów strony,
@@ -453,13 +454,13 @@ export function opisCalejStrony(pozycje, opisy) {
   const uklad = rzedy.map((r, i) => `row ${i + 1}: ${r.ile} panel${r.ile > 1 ? 's' : ''}`).join(', ');
   return `One complete comic book page with ${pozycje.length} panels in reading order (${uklad}), thin black panel borders and narrow white gutters between panels. Keep a calm, uncluttered background in the upper part of each panel (speech bubbles are added later) – do not draw any speech bubbles, caption boxes or empty frames. ${opisy.map((o) => o.trim()).join(' ')}`;
 }
-export async function rysujCalaStrone(pozycje, opisy, { jakosc = 'szkic' } = {}) {
+export async function rysujCalaStrone(pozycje, opisy, { jakosc = JAKOSC_KOMIKSU } = {}) {
   zapiszBiezacyCel();
   const strona = stan.projekt.strony[stan.indeks];
   const { szerokosc_mm: w, wysokosc_mm: h, spad_mm: spad = 0 } = biezacaSekcja().wydruk;
   const imiona = [...new Set(pozycje.flatMap((x) => x.obrazy))].slice(0, 6);
   const wzorce = (await Promise.all(imiona.map(wzorzecKarty))).filter(Boolean);
-  const wynik = await generujIWstaw({ opis: opisCalejStrony(pozycje, opisy), jakosc, proporcja: proporcjaRamki(w + 2 * spad, h + 2 * spad), wzorce, styl: stylProjektu(stan.projekt), naStrone: false, potwierdzono: true });
+  const wynik = await generujIWstaw({ opis: opisCalejStrony(pozycje, opisy), jakosc, proporcja: proporcjaRamki(w + 2 * spad, h + 2 * spad), wzorce, styl: stylProjektu(stan.projekt), wzorStylu: wzorStyluProjektu(stan.projekt), naStrone: false, potwierdzono: true });
   const blob = await (await fetch(await dataUrlZasobu(stan.projekt, wynik.id))).blob();
   wstawStrone(strona, { id: wynik.id, nazwa: wynik.nazwa, idElementu: uid('o'), ...(await wymiaryPliku(blob)) }, { w, h, spad });
   await zaladujCel();
@@ -477,7 +478,7 @@ export function oknoRysujKadry() {
   dlg.innerHTML = `<form method="dialog" class="formularz"><h2>${t('komiks.rysujTytul', { nr })}</h2><p class="ciche">${t('komiks.rysujOpis')}</p>
     <div class="kadry-ai">${pozycje.map((x, i) => `<div class="kadr-ai"><div class="naglowek-kadru-ai">${x.obiekt.zasob ? `<img class="miniatura-kadru" alt="" src="${adresZasobu(stan.projekt.zasoby[x.obiekt.zasob]) || ''}">` : '<span class="miniatura-kadru pusta" aria-hidden="true"></span>'}<label class="przelacznik"><input type="checkbox" name="k${i}"${x.obiekt.zasob ? '' : ' checked'}><span>${t('komiks.kadrNr', { nr: x.kadr })}${x.postacie.length ? ` – ${x.postacie.map((q) => q.imie).join(', ')}` : ''}${x.obiekt.zasob ? ` ${t('komiks.rysujMaObraz')}` : ''}</span></label>${x.poprzedni ? `<button type="button" class="przycisk maly" data-ze-scenariusza="${i}">${t('komiks.rysujZeScenariusza')}</button>` : ''}</div><textarea name="o${i}" rows="3"></textarea>${x.poprzedni ? `<p class="ciche">${t('komiks.rysujPoprzedni')}</p>` : ''}</div>`).join('')}</div>
     <label class="przelacznik"><input type="checkbox" name="cala"><span>${t('komiks.rysujCalaStrone')}</span></label>
-    <label class="pole"><span>${t('aiObraz.jakosc')}</span><select name="jakosc"><option value="szkic">${t('aiObraz.jakoscSzkic')}</option><option value="dokladny">${t('aiObraz.jakoscDokladny')}</option><option value="pro">${t('aiObraz.jakoscPro')}</option></select></label>
+    <label class="pole"><span>${t('aiObraz.jakosc')}</span><select name="jakosc"><option value="szkic">${t('aiObraz.jakoscSzkic')}</option><option value="dokladny" selected>${t('aiObraz.jakoscDokladny')}</option><option value="pro">${t('aiObraz.jakoscPro')}</option></select><span class="ciche">${t('komiks.jakoscPodpowiedz')}</span></label>
     <p class="koszt-ai" aria-live="polite"></p><p class="blad-ai" role="alert" hidden></p>
     <p class="uwaga-ai" data-rola="bez-klucza" hidden>${t('komiks.rysujBezKlucza')}</p>
     <div class="przyciski-dialogu"><button class="przycisk" type="button" data-rola="kopiuj-opisy">${t('komiks.kopiujOpisy')}</button><button class="przycisk" type="button" data-rola="anuluj">${t('komiks.anuluj')}</button><button class="przycisk glowny" type="submit" value="tak">${t('komiks.rysuj')}</button></div></form>`;
@@ -489,11 +490,11 @@ export function oknoRysujKadry() {
     const j = JAKOSCI_OBRAZU[f.elements.jakosc.value];
     if (f.elements.cala.checked) {
       // jeden obraz: wszystkie opisy, wzorce wszystkich postaci i miejsc
-      const zl = szacujObraz({ ...j, znakiOpisu: pozycje.reduce((a, x, i) => a + f.elements[`o${i}`].value.length, 400), wzorce: Math.min(6, new Set(pozycje.flatMap((x) => x.obrazy)).size) });
+      const zl = szacujObraz({ ...j, znakiOpisu: pozycje.reduce((a, x, i) => a + f.elements[`o${i}`].value.length, 400), wzorce: Math.min(6, new Set(pozycje.flatMap((x) => x.obrazy)).size) + zWzoremStylu() });
       dlg.querySelector('.koszt-ai').textContent = t('komiks.rysujKosztStrony', { zl: opisKosztu(zl, biezacyJezyk()) });
       return;
     }
-    const zl = wybrane().reduce((a, i) => a + szacujObraz({ ...j, znakiOpisu: f.elements[`o${i}`].value.length + 300, wzorce: pozycje[i].obrazy.length }), 0);
+    const zl = wybrane().reduce((a, i) => a + szacujObraz({ ...j, znakiOpisu: f.elements[`o${i}`].value.length + 300, wzorce: pozycje[i].obrazy.length + zWzoremStylu() }), 0);
     dlg.querySelector('.koszt-ai').textContent = t('komiks.rysujKoszt', { ile: wybrane().length, zl: opisKosztu(zl, biezacyJezyk()) });
   };
   f.addEventListener('change', policz);
@@ -502,7 +503,8 @@ export function oknoRysujKadry() {
   dlg.querySelector('[data-rola="anuluj"]').onclick = () => dlg.close('nie');
   // G3: opisy kadrów do darmowego AI (Gemini, Flow…) – ze stylem i prośbą o brak napisów; obrazy wracają przeciągnięciem.
   dlg.querySelector('[data-rola="kopiuj-opisy"]').onclick = async () => {
-    const styl = `${t(`komiks.styl_${stan.projekt.komiks_ai?.styl || STYL_DOMYSLNY}`)} (${stylProjektu(stan.projekt)})`;
+    const id = stan.projekt.komiks_ai?.styl || STYL_DOMYSLNY;
+    const styl = id === STYL_WLASNY ? stylProjektu(stan.projekt) : `${t(`komiks.styl_${id}`)} (${stylProjektu(stan.projekt)})`;
     const tekst = [t('komiks.opisyNaglowek', { nr, styl }), ...pozycje.map((x, i) => `${f.elements[`o${i}`].value.trim()}\n${t('komiks.opisyBezNapisow')}`)].join('\n\n');
     try { await navigator.clipboard.writeText(tekst); powiadom(t('komiks.opisySkopiowane', { ile: pozycje.length })); } catch { powiadom(t('komiks.opisyNieSkopiowane'), true); }
   };

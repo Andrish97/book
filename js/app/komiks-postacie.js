@@ -8,9 +8,9 @@ import { przyjmijPlik, poNazwie } from '../obrazy-projektu.js';
 import { adresZasobu } from '../zasoby.js';
 import { zapiszBiezacyCel, zaplanujZapis } from './zapis.js';
 import { $, powiadom, potwierdz } from '../ui.js';
-import { stan } from './kontekst.js';
+import { stan, edytor } from './kontekst.js';
 import { t, biezacyJezyk } from '../jezyk.js';
-import { STYLE_RYSUNKOW, STYL_DOMYSLNY, stylProjektu, opisWzorcaPostaci, opisWzorcaMiejsca, opisWzorcaRekwizytu, opisTwarzyPostaci, opisArkuszaPostaci, opisWzorcaStroju } from '../komiks-ai.js';
+import { STYLE_RYSUNKOW, STYL_DOMYSLNY, STYL_WLASNY, JAKOSC_KOMIKSU, wzorStyluProjektu, stylProjektu, opisWzorcaPostaci, opisWzorcaMiejsca, opisWzorcaRekwizytu, opisTwarzyPostaci, opisArkuszaPostaci, opisWzorcaStroju } from '../komiks-ai.js';
 import { generujIWstaw } from './generuj-obraz.js';
 import { JAKOSCI_OBRAZU, szacujObraz, opisKosztu } from '../ai-koszty.js';
 
@@ -42,6 +42,8 @@ const NAPISY = {
   rekwizyty: { dodaj: 'komiks.dodajRekwizyt', naglowek: 'komiks.rekwizyty', nowa: 'komiks.nowyRekwizyt', obraz: 'komiks.obrazRekwizytuOpis' },
   stroje: { dodaj: 'komiks.dodajStroj', naglowek: 'komiks.stroje', nowa: 'komiks.nowyStroj', obraz: 'komiks.obrazStrojuOpis' },
 };
+// Style z przykładowym obrazkiem w img/style/ (nowsze style – sam podpis).
+const OBRAZKI_STYLOW = new Set(['bajka', 'akwarela', 'cartoon', 'manga', 'retro', 'olowek', 'ligne', 'superbohater', 'anime', 'wycinanka']);
 const OPIS_WZORCA = { postacie: opisWzorcaPostaci, miejsca: opisWzorcaMiejsca, rekwizyty: opisWzorcaRekwizytu };
 const PROPORCJA_WZORCA = { postacie: '3:4', miejsca: '4:3', rekwizyty: '1:1' };
 
@@ -76,13 +78,13 @@ function poleObrazu(k, pole, { etykieta, opis, sprawdz, ai = [] }) {
   });
   const przyciskiAi = ai.map(([napis, akcja, opisAi, proporcja]) => {
     const b = el('button', { type: 'button', class: 'przycisk', 'data-akcja-karty': akcja, tekst: t(napis) });
-    b.title = t('komiks.narysujZOpisuKoszt', { zl: opisKosztu(szacujObraz({ ...JAKOSCI_OBRAZU.szkic, znakiOpisu: 500 }), biezacyJezyk()) });
+    b.title = t('komiks.narysujZOpisuKoszt', { zl: opisKosztu(szacujObraz({ ...JAKOSCI_OBRAZU[JAKOSC_KOMIKSU], znakiOpisu: 500 }), biezacyJezyk()) });
     import('./sejf-ai.js').then(({ maKluczGemini }) => maKluczGemini()).then((ma) => { if (!ma) { b.disabled = true; b.title = t('aiMenu.brakKluczaOpis'); } }); // F3
     b.addEventListener('click', async () => {
       if (!sprawdz()) return;
       b.disabled = true; b.textContent = t('aiObraz.trwa');
       try {
-        const w = await generujIWstaw({ opis: opisAi(), jakosc: 'szkic', proporcja, styl: stylProjektu(stan.projekt), naStrone: false, potwierdzono: true });
+        const w = await generujIWstaw({ opis: opisAi(), jakosc: JAKOSC_KOMIKSU, proporcja, styl: stylProjektu(stan.projekt), wzorStylu: wzorStyluProjektu(stan.projekt), naStrone: false, potwierdzono: true });
         ustaw(w.nazwa);
         powiadom(t('aiObraz.gotowe', { zl: opisKosztu(w.zl, biezacyJezyk()) }));
       } catch (er) { powiadom(er.message, true); } finally { b.disabled = false; b.textContent = t(napis); }
@@ -101,13 +103,43 @@ function lista(dlg) {
   // tej samej sceny w każdym stylu (img/style/, E5) – widać różnicę bez czytania opisu.
   const wybrany = stan.projekt.komiks_ai?.styl || STYL_DOMYSLNY;
   const style = el('div', { class: 'style-rysunkow', role: 'radiogroup', 'aria-label': t('komiks.stylRysunkow') });
-  for (const id of Object.keys(STYLE_RYSUNKOW)) {
+  const ustawKomiks = (zmiana) => { stan.projekt.komiks_ai = { ...(stan.projekt.komiks_ai || {}), ...zmiana }; zaplanujZapis(); };
+  // Własny styl (#444): pole z opisem stylu, widoczne po wybraniu kafelka „Własny styl”.
+  const wlasny = el('textarea', { name: 'styl_opis', rows: '2', placeholder: t('komiks.stylWlasnyPrzyklad'), 'aria-label': t('komiks.styl_wlasny') });
+  wlasny.value = stan.projekt.komiks_ai?.styl_opis || '';
+  wlasny.addEventListener('input', () => ustawKomiks({ styl_opis: wlasny.value }));
+  const poleWlasne = el('label', { class: 'pole styl-wlasny' }, el('span', { tekst: t('komiks.stylWlasnyOpis') }), wlasny);
+  poleWlasne.hidden = wybrany !== STYL_WLASNY;
+  for (const id of [...Object.keys(STYLE_RYSUNKOW), STYL_WLASNY]) {
     const r = el('input', { type: 'radio', name: 'styl', value: id });
     r.checked = id === wybrany;
-    r.addEventListener('change', () => { stan.projekt.komiks_ai = { ...(stan.projekt.komiks_ai || {}), styl: id }; zaplanujZapis(); });
-    style.append(el('label', { class: 'styl-rysunkow' }, r, el('img', { src: `img/style/${id}.webp`, alt: '', width: '80', height: '80', loading: 'lazy' }), el('span', { tekst: t(`komiks.styl_${id}`) })));
+    r.addEventListener('change', () => { ustawKomiks({ styl: id }); poleWlasne.hidden = id !== STYL_WLASNY; if (id === STYL_WLASNY) wlasny.focus(); });
+    // kafelki bez przykładowego obrazka (nowe style, własny) – sam podpis na tle
+    const obrazek = OBRAZKI_STYLOW.has(id) ? el('img', { src: `img/style/${id}.webp`, alt: '', width: '80', height: '80', loading: 'lazy' }) : el('span', { class: 'bez-obrazu', 'aria-hidden': 'true', tekst: id === STYL_WLASNY ? '✎' : '' });
+    style.append(el('label', { class: 'styl-rysunkow', 'data-styl': id }, r, obrazek, el('span', { tekst: t(`komiks.styl_${id}`) })));
   }
-  f.append(el('fieldset', { class: 'pole wybor-stylu' }, el('legend', { tekst: t('komiks.stylRysunkow') }), style, el('span', { class: 'ciche', tekst: t('komiks.stylRysunkowOpis') })));
+  // Obraz wzorcowy stylu (#444): jeden przykładowy kadr idzie do modelu jako pierwszy przy każdym rysunku komiksu.
+  const podgladStylu = el('div', { class: 'obraz-karty' }, miniatura(stan.projekt.komiks_ai?.wzor_stylu));
+  const plikStylu = el('input', { type: 'file', accept: 'image/*', hidden: true, name: 'plik-stylu' });
+  const ustawWzor = (nazwa) => { ustawKomiks({ wzor_stylu: nazwa || '' }); podgladStylu.replaceChildren(miniatura(nazwa)); usunWzor.hidden = !nazwa; };
+  plikStylu.addEventListener('change', async () => {
+    const p = plikStylu.files?.[0];
+    if (!p) return;
+    if (!p.type.startsWith('image/')) { powiadom(t('edytorStart.toNieJestPlik'), true); return; }
+    ustawWzor((await przyjmijPlik(stan.projekt, p, p.name)).nazwa);
+  });
+  const wybierzWzor = el('button', { type: 'button', class: 'przycisk', 'data-akcja-karty': 'wzor-stylu', tekst: t('komiks.wybierzObraz') });
+  wybierzWzor.addEventListener('click', () => plikStylu.click());
+  const zKadru = el('button', { type: 'button', class: 'przycisk', 'data-akcja-karty': 'wzor-stylu-kadr', tekst: t('komiks.wzorStyluZKadru') });
+  const zaznaczony = edytor.canvas?.getActiveObject();
+  const nazwaZKadru = zaznaczony?.zasob ? stan.projekt.zasoby[zaznaczony.zasob]?.nazwa : null;
+  zKadru.hidden = !nazwaZKadru;
+  zKadru.addEventListener('click', () => ustawWzor(nazwaZKadru));
+  const usunWzor = el('button', { type: 'button', class: 'przycisk', 'data-akcja-karty': 'wzor-stylu-usun', tekst: t('komiks.wzorStyluUsun') });
+  usunWzor.hidden = !stan.projekt.komiks_ai?.wzor_stylu;
+  usunWzor.addEventListener('click', () => ustawWzor(''));
+  f.append(el('fieldset', { class: 'pole wybor-stylu' }, el('legend', { tekst: t('komiks.stylRysunkow') }), style, poleWlasne, el('span', { class: 'ciche', tekst: t('komiks.stylRysunkowOpis') }),
+    el('div', { class: 'pole wzor-stylu' }, el('span', { tekst: t('komiks.wzorStylu') }), el('div', { class: 'rzad' }, podgladStylu, wybierzWzor, zKadru, usunWzor, plikStylu), el('span', { class: 'ciche', tekst: t('komiks.wzorStyluOpis') }))));
   for (const rodzaj of ['postacie', 'miejsca', 'rekwizyty']) {
     const lst = karty(stan.projekt, rodzaj);
     const siatka = el('div', { class: 'karty-komiksu', 'data-rodzaj': rodzaj });

@@ -6,7 +6,7 @@
 import { generujObraz, proporcjaRamki, blobZBase64 } from '../ai-obrazy.js';
 import { JAKOSCI_OBRAZU, szacujObraz, kosztZUzycia, opisKosztu, wydatki, zapiszWydatek, wLimicie } from '../ai-koszty.js';
 import { zadanie } from '../ai-dostawcy.js';
-import { przyjmijPlik } from '../obrazy-projektu.js';
+import { przyjmijPlik, poNazwie } from '../obrazy-projektu.js';
 import { dataUrlZasobu } from '../zasoby.js';
 import { otwartySejf } from './sejf-ai.js';
 import { zaplanujZapis } from './zapis.js';
@@ -26,7 +26,9 @@ export async function usunNapisy(cel = ramka()) {
   if (!cel?.zasob) throw new Error(t('aiObraz.brakObrazu'));
   return generujIWstaw({ opis: USUN_NAPISY, proporcja: proporcjaRamki(cel.width * cel.scaleX, cel.height * cel.scaleY), cel, potwierdzono: true, poprawka: cel.zasob });
 }
-export const pelnyOpis = (opis, { styl = '', dopisek = '' } = {}) => [opis.trim(), styl && `Style: ${styl}.`, dopisek, BEZ_NAPISOW].filter(Boolean).join(' ');
+// Styl na początku opisu (#444) – modele mocniej trzymają się tego, co jest na początku; zakaz tekstu na końcu.
+export const DOPISEK_WZORU_STYLU = 'The first attached image is a style reference only: match the rendering style, lighting and level of detail of the first image, but do not copy its content or characters (any other reference images come after it).';
+export const pelnyOpis = (opis, { styl = '', dopisek = '', wzorStylu = false } = {}) => [styl && `Style: ${styl}.`, wzorStylu && DOPISEK_WZORU_STYLU, opis.trim(), dopisek, BEZ_NAPISOW].filter(Boolean).join(' ');
 
 // Ramka dla obrazu: zaznaczony kształt (także kadr komiksu) albo obraz; inaczej null.
 function ramka() {
@@ -45,7 +47,7 @@ async function wstaw(id, nazwa, cel) {
 
 // Generowanie z gotowych ustawień (okno, „Jeszcze raz”, czat, komiks). naStrone=false – tylko do obrazów projektu
 // (np. obraz wzorcowy karty postaci). Zwraca { id, nazwa, zl }.
-export async function generujIWstaw({ opis, jakosc = 'szkic', proporcja, cel = null, wzorce = [], styl = '', dopisek = '', potwierdzono = false, naStrone = true, poprawka = null }) {
+export async function generujIWstaw({ opis, jakosc = 'szkic', proporcja, cel = null, wzorce = [], styl = '', wzorStylu = null, dopisek = '', potwierdzono = false, naStrone = true, poprawka = null }) {
   const { model, rozdzielczosc } = JAKOSCI_OBRAZU[jakosc] || JAKOSCI_OBRAZU.szkic;
   let opisZapisu = opis;
   if (poprawka) {
@@ -57,12 +59,19 @@ export async function generujIWstaw({ opis, jakosc = 'szkic', proporcja, cel = n
     const baza = stan.projekt.zasoby[poprawka]?.ai?.opis;
     opisZapisu = baza ? `${baza.trim().replace(/[.!]?$/, '.')} ${opis.trim()}` : opis;
   }
+  // Obraz wzorcowy stylu (#444) – pierwszy, przed wzorcami postaci; przy poprawce obrazu go nie ma (styl już jest w obrazie).
+  let zWzoremStylu = false;
+  if (wzorStylu && !poprawka) {
+    const idW = poNazwie(stan.projekt, wzorStylu);
+    const m = idW ? /^data:([^;]+);base64,(.*)$/.exec(await dataUrlZasobu(stan.projekt, idW).catch(() => '') || '') : null;
+    if (m) { wzorce = [{ typ: m[1], dane: m[2] }, ...wzorce]; zWzoremStylu = true; }
+  }
   const szac = szacujObraz({ model, rozdzielczosc, znakiOpisu: opis.length + 200, wzorce: wzorce.length });
   if (!wLimicie(szac)) throw new Error(t('aiObraz.ponadLimit', { limit: opisKosztu(wydatki().limit) }));
   const sejf = await otwartySejf();
   const klucz = sejf?.klucz('gemini');
   if (!klucz) throw new Error(t('aiObraz.brakKlucza'));
-  const w = await generujObraz({ klucz, model, fetchJson: zadanie, opis: pelnyOpis(opis, { styl, dopisek }), proporcja, rozdzielczosc, wzorce });
+  const w = await generujObraz({ klucz, model, fetchJson: zadanie, opis: pelnyOpis(opis, { styl, dopisek, wzorStylu: zWzoremStylu }), proporcja, rozdzielczosc, wzorce });
   const zl = kosztZUzycia(model, w.uzycie) ?? szac;
   zapiszWydatek(zl, { projekt: stan.projekt, model, rodzaj: 'obraz' });
   const roz = w.typ.includes('jpeg') ? 'jpg' : (w.typ.split('/')[1] || 'png');

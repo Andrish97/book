@@ -1528,6 +1528,10 @@ it looks the same in every panel (for you, an artist or the AI).
   **Watercolour**, **Simple cartoon**, **Manga (black and white)**, **Retro comic**, **Pencil sketch**, **European comic
   (clear line)**, **Superhero comic**, **Anime (colour)** or **Paper cut-out** – it applies to all AI images in this
   comic.
+- **Realistic styles:** **Cinematic semi-realism** (realistic proportions, fabric textures, film lighting, no outlines) and **Photorealism** (almost photos).
+- **Your own style:** the **Your own style** tile and a field for the style description – best in English, as for an illustrator (technique, line, colours, light).
+- **Style reference image:** one sample panel ([Choose image…] or [From the selected panel]). It goes to the AI first with every comic drawing, asking for the same technique, light and detail – the best way to continue an existing comic. [No style image] removes it.
+- The style comes first in every description for the AI – models stick more closely to what comes first.
 
 ![Character card](k-komiks-postac.png)
 
@@ -1570,6 +1574,8 @@ instead of about 0.42 PLN for three panels). The picture covers the whole page w
 disappear (they are already in the picture). If you want to fix panels separately, draw panel by panel.
 
 ![A whole comic page drawn as one picture (Draft) – before adding bubbles](k-komiks-cala-strona.jpg)
+
+**Quality.** In a comic the default quality is **Detailed** – light, textures and detail. **Draft** draws flat and simple but is about 3 times cheaper (about 0.14 PLN instead of about 0.41 PLN per panel) – good for trying out.
 
 **Draw again.** Don't like an image? Open [Draw this page's panels…] again and tick that panel. The description field
 shows the description **the current image was made from** – change one word or draw again unchanged. [Description
