@@ -1325,7 +1325,7 @@ Narzędzia AI komiksu – **Scenariusz z AI**, **Obrazy wzorcowe postaci i miejs
 
 #### Komiks krok po kroku
 
-**Komiks** otwiera okno z pięcioma krokami. Przy każdym kroku widać, co już jest (np. „Jest: 5 kwestii na 2 stronach”). Rób je po kolei albo wróć do dowolnego – każdy przycisk otwiera swoje okno.
+**Komiks** otwiera **studio komiksu na cały ekran**. Z lewej menu sekcji: **Przegląd**, **Historia**, **Postacie i świat**, **Kadry i obrazy**, **Dymki**, **Gotowe** – przy sekcji mały znacznik, co już jest (np. liczba kwestii albo „4/9” narysowanych kadrów). Z prawej treść wybranej sekcji. **Przegląd** pokazuje pięć kroków ze stanem (np. „Jest: 5 kwestii na 2 stronach”) – rób je po kolei albo wróć do dowolnego. Scenariusz i karty postaci otwierają się w samym studiu; przyciski, które zmieniają strony (układ kadrów, rysowanie, dymki, PDF), zamykają studio, żeby było widać wynik. **Gotowe** u góry zamyka studio. Na telefonie menu sekcji jest paskiem u góry.
 
 ![Okno Komiks krok po kroku](https://makietka.app/img/instrukcja/k-komiks-okno.png)
 
@@ -1337,7 +1337,7 @@ Narzędzia AI komiksu – **Scenariusz z AI**, **Obrazy wzorcowe postaci i miejs
 
 #### Krok 1. Scenariusz
 
-Okno **Scenariusz** pokazuje komiks strona po stronie: w każdej stronie kadry, w każdym kadrze kwestie. Nie trzeba wpisywać numerów ani pamiętać nazw kolumn.
+Sekcja **Historia** pokazuje scenariusz komiksu strona po stronie: w każdej stronie kadry, w każdym kadrze kwestie. Nie trzeba wpisywać numerów ani pamiętać nazw kolumn. Z lewej **spis stron** (np. „Strona 2 · 3 kadry · 5 kwestii”) – klik przewija do strony. Każdy kadr to karta: u góry ujęcie i miejsce, niżej **Co widać**, postacie w kadrze jako kafelki z buzią z karty postaci (postać w kadrze rozwija emocję, strój i to, co robi), rekwizyty i kwestie jak w rozmowie – buzia mówiącego, rodzaj dymka i tekst. Z prawej podgląd kadru, gdy ma już obraz. **Narysuj kadry tej strony…** przy stronie przechodzi do niej i otwiera rysowanie kadrów (AI).
 
 ![Okno Scenariusz: strona, kadry, ujęcie, miejsce, kto jest w kadrze i kwestie](https://makietka.app/img/instrukcja/k-komiks-scenariusz.png)
 
@@ -1355,7 +1355,7 @@ W każdym kadrze:
 
 **Stroje na tej stronie** (u góry strony, gdy postacie mają stroje) – strój domyślny każdej postaci na całej stronie, żeby nie wybierać go w każdym kadrze. Bez wyboru – pierwszy strój z karty.
 
-**+ Kadr** dodaje kadr na stronie, **+ Strona** – nową stronę scenariusza; ikona kosza przy kadrze usuwa kadr. **Zapisz** zapisuje scenariusz. Postacie i miejsca dodasz w kroku 2 – potem wybierzesz je tu z listy.
+**+ Kadr** dodaje kadr na stronie, **+ Strona** – nową stronę scenariusza; ikona kosza przy kadrze usuwa kadr. Scenariusz **zapisuje się sam** chwilę po każdej zmianie (u góry: „Zapisano.”) – nie ma przycisku Zapisz. Zmiany cofniesz po zamknięciu studia przez Ctrl+Z (Cmd+Z). Postacie i miejsca dodasz w kroku 2 – potem wybierzesz je tu z listy.
 
 **Dla zaawansowanych.** Scenariusz to zwykła tabela danych **Scenariusz** (jeden wiersz na kwestię, kolumny **strona**, **kadr**, **ujęcie**, **miejsce**, **w kadrze**, **opis sceny**, **postać**, **tekst**, **rodzaj**). **Tabela** w oknie Scenariusz otwiera ją w oknie **Dane** (rozdział „14 Tabele danych”) – tam wkleisz scenariusz z arkusza (rozdział „14.3 Poprawianie danych w aplikacji”) albo dodasz kolumny z innymi językami. Strona 1 to pierwsza strona komiksu (okładka się nie liczy).
 
@@ -1369,7 +1369,7 @@ Koszt – ok. jeden grosz; widać go przed rozpisaniem.
 
 #### Krok 2. Postacie, miejsca i rekwizyty
 
-**Postacie, miejsca i rekwizyty…** otwiera karty. Opisz postać raz – opis i obraz wzorcowy pilnują, żeby wyglądała tak samo w każdym kadrze (dla Ciebie, rysownika albo AI).
+**Postacie, miejsca i rekwizyty…** otwiera sekcję **Postacie i świat**: z lewej styl rysunków i karty, z prawej formularz wybranej karty (na wąskim ekranie – pod listą). Opisz postać raz – opis i obraz wzorcowy pilnują, żeby wyglądała tak samo w każdym kadrze (dla Ciebie, rysownika albo AI).
 
 ![Karty postaci i miejsc](https://makietka.app/img/instrukcja/k-komiks-postacie.png)
 

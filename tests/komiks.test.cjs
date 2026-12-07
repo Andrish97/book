@@ -87,7 +87,7 @@ test('komiks: pasek tylko w komiksie, kadry z układu, podział kadru, scenarius
 
   // Scenariusz: okno Scenariusz (#378) na tabeli z kolumnami scenariusza.
   await krokKomiksu(strona, 'scenariusz');
-  await strona.waitForSelector('#dlg-scenariusz[open]');
+  await strona.waitForSelector('#dlg-komiks [data-sekcja-tresc="historia"] .strona-scenariusza');
   const tabela = await strona.evaluate(() => window.seriodruk.stan.projekt.tabele.find((x) => x.kolumny.includes('postać')));
   assert.deepEqual(tabela.kolumny, ['strona', 'kadr', 'ujęcie', 'miejsce', 'w kadrze', 'emocje i działania', 'rekwizyty', 'opis sceny', 'postać', 'tekst', 'rodzaj']);
   assert.equal(tabela.wiersze.length, 1, 'przykładowy wiersz');
@@ -219,7 +219,7 @@ test('komiks: karty postaci i miejsc – dodanie z obrazem i kolorem dymka, tabe
   await nowyProjekt(strona, 'Postacie');
   await strona.evaluate(async () => { window.seriodruk.stan.projekt.sekcje[0].typ = 'komiks'; await window.seriodruk.przeladuj(); });
   await krokKomiksu(strona, 'postacie');
-  const dlg = strona.locator('#dlg-postacie');
+  const dlg = strona.locator('#dlg-komiks');
   await dlg.waitFor();
   assert.equal(await dlg.locator('.karta-komiksu:not(.dodaj)').count(), 0, 'na początku bez kart');
   // Nowa postać: imię, wygląd, znak, obraz wzorcowy z urządzenia, kolor dymka.
@@ -271,7 +271,8 @@ test('komiks: karty postaci i miejsc – dodanie z obrazem i kolorem dymka, tabe
   await dlg.locator('.karty-komiksu[data-rodzaj="miejsca"] .karta-komiksu:not(.dodaj)').click();
   await dlg.locator('[data-akcja-karty="usun"]').click();
   await strona.click('#potwierdz-tak');
-  await dlg.locator('.karty-komiksu[data-rodzaj="miejsca"]').waitFor();
+  // lista kart widoczna obok formularza (#450) – czekamy, aż usunięta karta zniknie
+  await dlg.locator('.karty-komiksu[data-rodzaj="miejsca"] .karta-komiksu:not(.dodaj)').waitFor({ state: 'detached' });
   assert.equal(await dlg.locator('.karty-komiksu[data-rodzaj="miejsca"] .karta-komiksu:not(.dodaj)').count(), 0);
   assert.deepEqual(bledy, []);
 });
@@ -465,14 +466,14 @@ test('komiks: okno Scenariusz – kadry z ujęciem i miejscem z listy, kto w kad
     await window.seriodruk.przeladuj();
   });
   await krokKomiksu(strona, 'scenariusz');
-  const dlg = strona.locator('#dlg-scenariusz');
+  const dlg = strona.locator('#dlg-komiks');
   await dlg.waitFor();
   const kadr1 = dlg.locator('[data-strona="1"] [data-kadr="1"]');
   assert.deepEqual(await kadr1.locator('select[name="miejsce"] option').allTextContents(), ['Miejsce: –', 'Rynek']);
   assert.ok((await kadr1.locator('select[name="ujecie"] option').allTextContents()).includes('zbliżenie'));
   await kadr1.locator('select[name="ujecie"]').selectOption('widok ogólny');
   await kadr1.locator('select[name="miejsce"]').selectOption('Rynek');
-  await kadr1.locator('input[name="opis"]').fill('Ala i Ola na rynku');
+  await kadr1.locator('textarea[name="opis"]').fill('Ala i Ola na rynku');
   await kadr1.locator('.w-kadrze input[value="Ola"]').check();
   // przykładowa kwestia z nowej tabeli: Ala → zmiana tekstu; druga kwestia: Ola
   await kadr1.locator('.kwestia input[name="tekst"]').first().fill('Patrz!');
@@ -488,8 +489,8 @@ test('komiks: okno Scenariusz – kadry z ujęciem i miejscem z listy, kto w kad
   await dlg.locator('[data-strona="1"]').getByRole('button', { name: 'Kadr', exact: true }).click();
   await dlg.locator('[data-strona="1"] [data-kadr="2"] select[name="ujecie"]').selectOption('zbliżenie');
   assert.equal(await dlg.locator('[data-strona="1"] [data-kadr="2"] select[name="emocja"]').count(), 0, 'bez postaci w kadrze – bez emocji');
-  await dlg.locator('button[value="tak"]').click();
-  await strona.waitForFunction(() => !document.querySelector('#dlg-scenariusz').open);
+  await dlg.locator('button[value=\"zamknij\"]').click(); // zapis na bieżąco – zamknięcie studia zapisuje resztę (#450)
+  await strona.waitForFunction(() => !document.querySelector('#dlg-komiks').open);
   const wiersze = await strona.evaluate(() => window.seriodruk.stan.projekt.tabele.find((x) => x.kolumny.includes('ujęcie')).wiersze);
   assert.deepEqual(wiersze, [
     ['1', '1', 'widok ogólny', 'Rynek', 'Ola', 'Ala (radość): wskazuje palcem; Ola (zaskoczenie)', '', 'Ala i Ola na rynku', 'Ala', 'Patrz!', 'mowa'],
@@ -569,7 +570,7 @@ test('komiks: rekwizyty – karta w oknie Postacie i miejsca, wybór w kadrze sc
   await strona.waitForFunction(() => window.seriodruk.stan.projekt?.nazwa === 'Rekwizyty');
   await strona.evaluate(async () => { const x = window.seriodruk.stan.projekt; const k = x.sekcje.find((s) => s.typ === 'komiks'); await window.seriodruk.przejdzDoStrony(x.strony.findIndex((s) => s.sekcja === k.id)); });
   await krokKomiksu(strona, 'postacie');
-  const dlg = strona.locator('#dlg-postacie');
+  const dlg = strona.locator('#dlg-komiks');
   await dlg.locator('.karty-komiksu[data-rodzaj="rekwizyty"]').waitFor();
   assert.deepEqual(await dlg.locator('.karty-komiksu[data-rodzaj="rekwizyty"] .karta-komiksu:not(.dodaj) b').allTextContents(), ['Paczka']);
   // nowy rekwizyt
@@ -582,12 +583,12 @@ test('komiks: rekwizyty – karta w oknie Postacie i miejsca, wybór w kadrze sc
   await dlg.locator('button[value="zamknij"]').click();
   // scenariusz: Paczka zaznaczona w kadrze 1 strony 2; Latawiec dochodzi w kadrze 1 strony 1
   await krokKomiksu(strona, 'scenariusz');
-  const sc = strona.locator('#dlg-scenariusz');
+  const sc = strona.locator('#dlg-komiks');
   await sc.waitFor();
   assert.equal(await sc.locator('[data-strona="2"] [data-kadr="1"] .rekwizyty-w-kadrze input[value="Paczka"]').isChecked(), true);
   await sc.locator('[data-strona="1"] [data-kadr="1"] .rekwizyty-w-kadrze input[value="Latawiec"]').check({ force: true });
-  await sc.locator('button[value="tak"]').click();
-  await strona.waitForFunction(() => !document.querySelector('#dlg-scenariusz').open);
+  await sc.locator('button[value=\"zamknij\"]').click(); // zapis na bieżąco – zamknięcie studia zapisuje resztę (#450)
+  await strona.waitForFunction(() => !document.querySelector('#dlg-komiks').open);
   const w = await strona.evaluate(() => { const tb = window.seriodruk.stan.projekt.tabele.find((x) => x.kolumny.includes('rekwizyty')); const i = tb.kolumny.indexOf('rekwizyty'); return tb.wiersze.filter((r) => r[0] === '1' && r[1] === '1').map((r) => r[i]); });
   assert.deepEqual(w, ['Latawiec']);
   assert.deepEqual(bledy, []);

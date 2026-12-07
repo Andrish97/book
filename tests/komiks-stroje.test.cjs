@@ -68,7 +68,7 @@ test('stroje: karta z twarzą, arkusz postaci, strój z arkuszem, strój na stro
 
   // Karta Ali: twarz z opisu i arkusz postaci (cała postać).
   await krokKomiksu(strona, 'postacie');
-  const dlg = strona.locator('#dlg-postacie');
+  const dlg = strona.locator('#dlg-komiks');
   await dlg.locator('.karta-komiksu:not(.dodaj)').first().click();
   assert.match(await dlg.textContent(), /Stroje dodasz|Jedna postać i jej twarz/);
   assert.doesNotMatch(await dlg.textContent(), /null/, 'karta postaci bez „null” pod imieniem (#449)');
@@ -100,13 +100,13 @@ test('stroje: karta z twarzą, arkusz postaci, strój z arkuszem, strój na stro
 
   // Scenariusz: strój na całej stronie (lista przy stronie), kadr pokazuje „jak na stronie”.
   await krokKomiksu(strona, 'scenariusz');
-  const sc = strona.locator('#dlg-scenariusz');
+  const sc = strona.locator('#dlg-komiks');
   await sc.waitFor();
   const naStronie = sc.locator('[data-strona="1"] select[name="stroj-strony"][data-postac="Ala"]');
   await naStronie.selectOption('piżama');
   assert.match(await sc.locator('[data-strona="1"] select[name="stroj"]').first().textContent(), /jak na stronie \(piżama\)/);
-  await sc.locator('button[value="tak"]').click();
-  await strona.waitForFunction(() => !document.querySelector('#dlg-scenariusz').open);
+  await sc.locator('button[value=\"zamknij\"]').click(); // zapis na bieżąco – zamknięcie studia zapisuje resztę (#450)
+  await strona.waitForFunction(() => !document.querySelector('#dlg-komiks').open);
   const wiersz = await strona.evaluate(async () => {
     const { scenariuszZTabeli } = await import('./js/komiks-scenariusz.js');
     const p = window.seriodruk.stan.projekt; const tb = p.tabele.find((x) => x.kolumny.includes('stroje strony'));

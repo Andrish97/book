@@ -411,3 +411,4 @@ Runda 3 (uwagi z 18.11) – pełny plan z kolejnością: [PLAN-RUNDA-3.md](PLAN-
 - 07.12.2026 (#447; „Ustawienia stylu łącznik nie przyjmuje”): ✅ baza nie znała części komiks_ai i komiks_kadry – dopisane w migracji, opis narzędzia uzupełniony.
 - 07.12.2026 (#448; obraz z projektu jako obraz stylu/wzorcowy w łączniku): ✅ wzor_stylu i wzorce w generuj_obraz, wzor_stylu w rysuj_kadry.
 - 07.12.2026 (#449; „null” przy imieniu postaci w oknie Postacie): ✅ naprawione.
+- 07.12.2026 (#450; kreator komiksu niewygodny – pełny ekran, sekcje, ładniejszy scenariusz): ✅ studio komiksu na cały ekran, scenariusz z zapisem automatycznym. Do zrobienia później (krok 2 propozycji): przeciąganie kadrów i stron.

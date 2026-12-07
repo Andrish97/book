@@ -39,7 +39,7 @@ test('komiks AI: styl, obraz wzorcowy z opisu, rysowanie kadrów strony z odnies
 
   // C1: styl – akwarela; C2: obraz wzorcowy Ali z opisu.
   await krokKomiksu(strona, 'postacie');
-  const dlg = strona.locator('#dlg-postacie');
+  const dlg = strona.locator('#dlg-komiks');
   await dlg.locator('input[name="styl"][value="akwarela"]').check({ force: true });
   await dlg.locator('.karta-komiksu:not(.dodaj)').first().click();
   await dlg.locator('[data-akcja-karty="obraz-ai"]').click();

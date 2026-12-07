@@ -7,8 +7,8 @@ import { karty, zapiszKarte, usunKarte, RODZAJE_KART, strojePostaci } from '../p
 import { przyjmijPlik, poNazwie } from '../obrazy-projektu.js';
 import { adresZasobu } from '../zasoby.js';
 import { zapiszBiezacyCel, zaplanujZapis } from './zapis.js';
-import { $, powiadom, potwierdz } from '../ui.js';
-import { stan, edytor } from './kontekst.js';
+import { powiadom, potwierdz } from '../ui.js';
+import { stan } from './kontekst.js';
 import { t, biezacyJezyk } from '../jezyk.js';
 import { STYLE_RYSUNKOW, STYL_DOMYSLNY, STYL_WLASNY, JAKOSC_KOMIKSU, wzorStyluProjektu, stylProjektu, opisWzorcaPostaci, opisWzorcaMiejsca, opisWzorcaRekwizytu, opisTwarzyPostaci, opisArkuszaPostaci, opisWzorcaStroju } from '../komiks-ai.js';
 import { generujIWstaw } from './generuj-obraz.js';
@@ -47,14 +47,6 @@ const OBRAZKI_STYLOW = new Set(['bajka', 'akwarela', 'cartoon', 'manga', 'retro'
 const OPIS_WZORCA = { postacie: opisWzorcaPostaci, miejsca: opisWzorcaMiejsca, rekwizyty: opisWzorcaRekwizytu };
 const PROPORCJA_WZORCA = { postacie: '3:4', miejsca: '4:3', rekwizyty: '1:1' };
 
-function okno() {
-  let dlg = $('#dlg-postacie');
-  if (!dlg) {
-    dlg = el('dialog', { id: 'dlg-postacie', class: 'okno-postaci' });
-    document.body.append(dlg);
-  }
-  return dlg;
-}
 
 const miniatura = (nazwa) => {
   const id = nazwa ? poNazwie(stan.projekt, nazwa) : null;
@@ -95,9 +87,11 @@ function poleObrazu(k, pole, { etykieta, opis, sprawdz, ai = [] }) {
     el('span', { class: 'ciche', tekst: t(opis) }));
 }
 
-function lista(dlg) {
-  dlg.replaceChildren();
-  const f = el('form', { method: 'dialog', class: 'formularz' });
+// Widok w studiu komiksu (#450): z lewej lista kart i styl, z prawej formularz wybranej karty.
+function lista(w) {
+  w.lewa.replaceChildren();
+  if (!w.prawa.firstChild) w.prawa.append(el('p', { class: 'ciche pusta-karta', tekst: t('komiks.wybierzKarte') }));
+  const f = el('div', { class: 'formularz' });
   f.append(el('h2', { tekst: t('komiks.postacieIMiejsca') }), el('p', { class: 'ciche', tekst: t('komiks.postacieOpis') }));
   // Styl rysunków projektu (C1, #374) – dopisywany do każdego obrazu z AI w komiksie. Kafelki z przykładowym obrazkiem
   // tej samej sceny w każdym stylu (img/style/, E5) – widać różnicę bez czytania opisu.
@@ -131,7 +125,7 @@ function lista(dlg) {
   const wybierzWzor = el('button', { type: 'button', class: 'przycisk', 'data-akcja-karty': 'wzor-stylu', tekst: t('komiks.wybierzObraz') });
   wybierzWzor.addEventListener('click', () => plikStylu.click());
   const zKadru = el('button', { type: 'button', class: 'przycisk', 'data-akcja-karty': 'wzor-stylu-kadr', tekst: t('komiks.wzorStyluZKadru') });
-  const zaznaczony = edytor.canvas?.getActiveObject();
+  const zaznaczony = w.zaznaczony;
   const nazwaZKadru = zaznaczony?.zasob ? stan.projekt.zasoby[zaznaczony.zasob]?.nazwa : null;
   zKadru.hidden = !nazwaZKadru;
   zKadru.addEventListener('click', () => ustawWzor(nazwaZKadru));
@@ -149,21 +143,20 @@ function lista(dlg) {
       const b = el('button', { type: 'button', class: 'karta-komiksu', 'data-wiersz': String(k.wiersz) },
         miniatura(k.obraz), el('b', { tekst: nazwa }), opis ? el('span', { class: 'ciche', tekst: opis }) : null);
       if (rodzaj === 'postacie' && k.kolor) b.style.setProperty('--kolor-karty', k.kolor);
-      b.addEventListener('click', () => formularz(dlg, rodzaj, k));
+      b.addEventListener('click', () => formularz(w, rodzaj, k));
       siatka.append(b);
     }
     const dodaj = el('button', { type: 'button', class: 'karta-komiksu dodaj', 'data-akcja-karty': `dodaj-${rodzaj}` },
       el('span', { class: 'plus', 'aria-hidden': 'true', tekst: '+' }), el('b', { tekst: t(NAPISY[rodzaj].dodaj) }));
-    dodaj.addEventListener('click', () => formularz(dlg, rodzaj, null));
+    dodaj.addEventListener('click', () => formularz(w, rodzaj, null));
     siatka.append(dodaj);
     f.append(el('h3', { tekst: t(NAPISY[rodzaj].naglowek) }), siatka);
   }
-  f.append(el('div', { class: 'przyciski-dialogu' }, el('button', { class: 'przycisk glowny', value: 'zamknij', tekst: t('komiks.gotowe') })));
-  dlg.append(f);
+  w.lewa.append(f);
 }
 
-function formularz(dlg, rodzaj, karta, rodzic = null) {
-  dlg.replaceChildren();
+function formularz(w, rodzaj, karta, rodzic = null) {
+  w.prawa.replaceChildren();
   const k = { ...(karta || {}) };
   const f = el('form', { method: 'dialog', class: 'formularz', 'data-rodzaj': rodzaj });
   const tytul = karta?.wiersz != null ? (rodzaj === 'postacie' ? k.imie : k.nazwa) : t(NAPISY[rodzaj].nowa);
@@ -207,11 +200,11 @@ function formularz(dlg, rodzaj, karta, rodzic = null) {
     if (karta) {
       for (const st of strojePostaci(stan.projekt, karta.imie)) {
         const b = el('button', { type: 'button', class: 'karta-komiksu', 'data-wiersz': String(st.wiersz) }, miniatura(st.obraz), el('b', { tekst: st.nazwa }), st.opis ? el('span', { class: 'ciche', tekst: st.opis }) : null);
-        b.addEventListener('click', () => { zapiszPostac(); formularz(dlg, 'stroje', st, k); });
+        b.addEventListener('click', () => { zapiszPostac(); formularz(w, 'stroje', st, k); });
         stroje.append(b);
       }
       const dodaj = el('button', { type: 'button', class: 'karta-komiksu dodaj', 'data-akcja-karty': 'dodaj-stroje' }, el('span', { class: 'plus', 'aria-hidden': 'true', tekst: '+' }), el('b', { tekst: t('komiks.dodajStroj') }));
-      dodaj.addEventListener('click', () => { if (!zapiszPostac()) return; formularz(dlg, 'stroje', { postac: k.imie }, k); });
+      dodaj.addEventListener('click', () => { if (!zapiszPostac()) return; formularz(w, 'stroje', { postac: k.imie }, k); });
       stroje.append(dodaj);
     }
     f.append(el('div', { class: 'pole' }, el('span', { tekst: t('komiks.stroje') }), karta ? stroje : null, el('span', { class: 'ciche', tekst: t(karta ? 'komiks.strojeOpis' : 'komiks.strojePoZapisie') })));
@@ -228,7 +221,7 @@ function formularz(dlg, rodzaj, karta, rodzic = null) {
     });
     przyciski.append(usun);
   }
-  const wroc = () => { if (rodzaj === 'stroje' && rodzic) { const p = karty(stan.projekt, 'postacie').find((x) => x.imie === rodzic.imie); formularz(dlg, 'postacie', p || null); } else lista(dlg); };
+  const wroc = () => { if (rodzaj === 'stroje' && rodzic) { const p = karty(stan.projekt, 'postacie').find((x) => x.imie === rodzic.imie); formularz(w, 'postacie', p || null); } else w.prawa.replaceChildren(); lista(w); w.poZmianie(); };
   const wstecz = el('button', { type: 'button', class: 'przycisk', tekst: t('komiks.wstecz') });
   wstecz.addEventListener('click', wroc);
   przyciski.append(wstecz, el('button', { class: 'przycisk glowny', type: 'submit', value: 'zapisz', tekst: t('komiks.zapiszKarte') }));
@@ -253,14 +246,22 @@ function formularz(dlg, rodzaj, karta, rodzic = null) {
     if (!zapiszPostac()) return;
     wroc();
   });
-  dlg.append(f);
-  f.querySelector('input, textarea')?.focus();
+  w.prawa.append(f);
+  w.prawa.scrollTop = 0;
+  // na wąskim ekranie formularz jest pod listą – przewinięcie do niego
+  if (w.prawa.offsetTop > w.lewa.offsetTop) w.prawa.scrollIntoView?.({ block: 'start' });
+  f.querySelector('input, textarea')?.focus({ preventScroll: true });
 }
 
-export function oknoPostaci() {
+// Karty w studiu komiksu: kontener dostaje listę i miejsce na formularz.
+export function postacieW(kontener, { zaznaczony = null, poZmianie = () => {} } = {}) {
+  const w = { lewa: el('div', { class: 'lista-kart' }), prawa: el('div', { class: 'formularz-karty' }), zaznaczony, poZmianie };
+  kontener.replaceChildren(w.lewa, w.prawa);
+  lista(w);
+}
+
+// Okno „Postacie i miejsca” = studio komiksu na tej sekcji.
+export async function oknoPostaci() {
   if (!stan.projekt) return;
-  const dlg = okno();
-  lista(dlg);
-  dlg.returnValue = '';
-  if (!dlg.open) dlg.showModal();
+  (await import('./komiks-okno.js')).oknoKomiksu('postacie');
 }

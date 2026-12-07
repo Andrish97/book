@@ -308,3 +308,4 @@ I asystent jest w 3 miejscach, podejrzewam że niektóre rzeczy też. Trzeba to 
 - „Ustawienia stylu łącznik nie przyjmuje – dlaczego?” – ✅ baza łącznika przyjmuje styl komiksu i wygląd kadrów (#447).
 - „Żeby AI mógł użyć obrazu z projektu w łączniku… albo ja wgrywam nowy lub wybieram z obrazów projektu” – ✅ obraz stylu i obrazy wzorcowe z projektu w łączniku (#448).
 - „Dziewczynka null – coś takiego widzę przy postaci” – ✅ naprawione (#449).
+- „Kreator komiksu działa dobrze, ale jest niewygodny, trzeba zrobić pełnoekranowy, podzielić ładnie na sekcje, a scenariusz zrobić też ładniej” + „tak, może być zapis automatyczny” – ✅ studio komiksu na cały ekran, nowy scenariusz (#450). Następny krok: przeciąganie kadrów i stron.

@@ -359,10 +359,40 @@ body.w-komiksie .pasek-narzedzi .tylko-komiks { display: inline-flex; }
 .uklad-kadrow:has(input:checked) { border-color: var(--akcent); background: var(--akcent-tlo); }
 .uklad-kadrow:has(input:focus-visible) { outline: 2px solid var(--akcent); outline-offset: 2px; }
 /* Szersze okna komiksu i AI (#377–#378): domyślne okno ma 480 px */
-#dlg-komiks, #dlg-postacie { width: min(680px, calc(100vw - 24px)); }
-#dlg-scenariusz, #dlg-rysuj-kadry, #dlg-scenariusz-ai { width: min(840px, calc(100vw - 24px)); }
+#dlg-rysuj-kadry, #dlg-scenariusz-ai { width: min(840px, calc(100vw - 24px)); }
 #dlg-ai-obraz, #dlg-ai-tekst, #dlg-ai-kolumna { width: min(560px, calc(100vw - 24px)); }
-/* Okno „Komiks” krok po kroku (#377) */
+/* Studio komiksu na cały ekran (#450): góra, z lewej menu sekcji, z prawej treść */
+#dlg-komiks.studio-komiksu { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border-radius: 0; background: var(--papier); }
+.formularz-studia { display: flex; flex-direction: column; height: 100%; }
+.gora-studia { display: flex; align-items: center; gap: 12px; padding: 10px 20px; background: var(--powierzchnia); border-bottom: 1px solid var(--linia); flex: none; }
+.gora-studia h2 { margin: 0; font-size: 18px; }
+.gora-studia .nazwa-komiksu { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cialo-studia { flex: 1; min-height: 0; display: grid; grid-template-columns: 220px 1fr; }
+.menu-studia { display: flex; flex-direction: column; gap: 2px; padding: 12px 10px; background: var(--powierzchnia); border-right: 1px solid var(--linia); overflow: auto; }
+.pozycja-studia { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 10px; padding: 10px 12px; border: 0; border-radius: var(--r-m); background: none; color: var(--tusz-2); font: inherit; font-weight: 600; text-align: left; cursor: pointer; min-height: var(--dotyk); }
+.pozycja-studia:hover { background: var(--wypelnienie); }
+.pozycja-studia[aria-current] { background: var(--akcent-tlo); color: var(--na-akcencie-tle); }
+.znacznik-studia { font-size: 12px; font-weight: 600; color: var(--cichy); }
+.znacznik-studia:empty { display: none; }
+.tresc-studia { overflow: auto; padding: 20px 24px 32px; min-width: 0; }
+.tresc-studia[data-sekcja-tresc="historia"] { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; }
+.tytul-sekcji { margin: 0 0 10px; font-size: 20px; }
+.naglowek-sekcji { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between; margin-bottom: 4px; }
+.naglowek-sekcji .tytul-sekcji { margin: 0; }
+.tresc-studia .kroki-komiksu { max-width: 860px; }
+.strony-studia { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; max-width: 860px; margin-top: 14px; }
+.strona-studia { display: flex; flex-direction: column; gap: 4px; padding: 6px; border: 1px solid var(--linia); border-radius: var(--r-s); background: var(--powierzchnia); color: var(--tusz); font: inherit; font-size: 13px; cursor: pointer; }
+.strona-studia:hover { border-color: var(--akcent); }
+.strona-studia img, .strona-studia .bez-obrazu { width: 100%; aspect-ratio: 3 / 4; object-fit: contain; background: var(--kartka); display: grid; place-items: center; color: var(--cichy); }
+@media (max-width: 760px) {
+  .cialo-studia { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .menu-studia { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--linia); padding: 6px; }
+  .pozycja-studia { grid-template-columns: auto auto; white-space: nowrap; padding: 8px 10px; }
+  .pozycja-studia .znacznik-studia { display: none; }
+  .tresc-studia { padding: 14px 14px 24px; }
+  .gora-studia { padding: 8px 14px; }
+}
+/* Okno „Komiks” krok po kroku (#377) – przegląd w studiu */
 .kroki-komiksu { list-style: none; margin: 4px 0 8px; padding: 0; display: grid; gap: 10px; }
 .krok-komiksu { display: grid; grid-template-columns: 32px 1fr; gap: 12px; padding: 12px 14px; border: 1px solid var(--linia); border-radius: var(--r-m); background: var(--powierzchnia); }
 .nr-kroku { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: var(--akcent); background: var(--akcent-tlo); }
@@ -377,27 +407,78 @@ body.w-komiksie .pasek-narzedzi .tylko-komiks { display: inline-flex; }
 .menu-przycisku { min-width: 260px; z-index: 70; }
 .menu-przycisku button > span { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
 .menu-przycisku small { font-size: 12px; }
-/* Okno „Scenariusz” (#378): strony → kadry → kwestie */
-.strony-scenariusza { display: grid; gap: 14px; max-height: 62vh; overflow: auto; padding-right: 4px; }
-.strona-scenariusza { display: grid; gap: 8px; }
-.strona-scenariusza h3 { margin: 4px 0 0; font-size: 15px; }
-.kadr-scenariusza { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--linia); border-left: 4px solid var(--akcent); border-radius: var(--r-s); background: var(--powierzchnia); }
+/* Scenariusz w studiu (#378, #450): spis stron → strony → kadry jako karty → kwestie jak rozmowa */
+.scenariusz-studio { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.opis-scenariusza { margin: 0 0 10px; max-width: 900px; }
+.stan-zapisu-scenariusza { font-weight: 600; }
+.uklad-scenariusza { flex: 1; min-height: 0; display: grid; grid-template-columns: 180px 1fr; gap: 16px; }
+.spis-stron { display: flex; flex-direction: column; gap: 4px; overflow: auto; padding-bottom: 24px; }
+.tytul-spisu { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--cichy); margin: 2px 4px 4px; }
+.pozycja-spisu { display: flex; flex-direction: column; gap: 1px; padding: 8px 10px; border: 1px solid transparent; border-radius: var(--r-s); background: none; color: var(--tusz); font: inherit; text-align: left; cursor: pointer; }
+.pozycja-spisu .nazwa { font-weight: 600; }
+.pozycja-spisu .ciche { font-size: 12px; }
+.pozycja-spisu:hover { background: var(--wypelnienie); }
+.pozycja-spisu[aria-current] { border-color: var(--akcent); background: var(--akcent-tlo); }
+.spis-stron .dodaj-strone { align-self: flex-start; margin-top: 4px; display: inline-flex; align-items: center; gap: 6px; }
+.strony-scenariusza { display: flex; flex-direction: column; gap: 22px; overflow: auto; padding: 0 6px 32px 0; min-width: 0; }
+.strona-scenariusza { display: grid; gap: 10px; max-width: 980px; }
+.naglowek-strony { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; position: sticky; top: 0; z-index: 1; padding: 6px 0; background: var(--papier); }
+.naglowek-strony h3 { margin: 0; font-size: 17px; }
+.naglowek-strony .przycisk, .strona-scenariusza > .przycisk, .strony-scenariusza > .przycisk, .rozmowa > .przycisk { justify-self: start; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; }
+.kadr-scenariusza { display: grid; gap: 10px; padding: 12px 14px; border: 1px solid var(--linia); border-left: 4px solid var(--akcent); border-radius: var(--r-m); background: var(--powierzchnia); box-shadow: var(--cien-1); }
 .naglowek-kadru { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.naglowek-kadru b { min-width: 56px; }
+.naglowek-kadru b { min-width: 56px; font-size: 15px; }
 .naglowek-kadru select { flex: 1 1 140px; }
 .naglowek-kadru .przycisk-ikona { margin-left: auto; }
-.opis-kadru input, .kwestia input[name="tekst"] { width: 100%; }
+.cialo-kadru { display: grid; grid-template-columns: 1fr 170px; gap: 14px; align-items: start; }
+.pola-kadru { display: grid; gap: 10px; min-width: 0; }
+.etykieta-kadru { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--cichy); }
+.opis-kadru textarea, .kwestia input[name="tekst"] { width: 100%; }
+.opis-kadru textarea { resize: vertical; min-height: 52px; }
+.podglad-kadru { margin: 0; aspect-ratio: 1; border-radius: var(--r-s); overflow: hidden; background: var(--wypelnienie); display: grid; place-items: center; text-align: center; padding: 0; }
+.podglad-kadru img { width: 100%; height: 100%; object-fit: cover; }
+.podglad-kadru.pusty { border: 1px dashed var(--linia-mocna); background: var(--powierzchnia-2); padding: 10px; font-size: 12px; }
 .w-kadrze { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
-.postac-w-kadrze { display: grid; grid-template-columns: 130px 140px 1fr; gap: 6px; align-items: center; }
-.postac-w-kadrze .znacznik { justify-self: start; }
-@media (max-width: 640px) { .postac-w-kadrze { grid-template-columns: 1fr 1fr; } .postac-w-kadrze input[name="robi"] { grid-column: 1 / -1; } }
-.w-kadrze .znacznik { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid var(--linia); border-radius: 999px; font-size: 13px; cursor: pointer; }
+.chipy-postaci, .chipy-rekwizytow { display: flex; flex-wrap: wrap; gap: 6px; }
+.obecne-postacie { display: grid; gap: 6px; }
+.obecne-postacie:empty { display: none; }
+.postac-w-kadrze { display: flex; align-items: center; gap: 6px; }
+.postac-w-kadrze.obecna { display: grid; grid-template-columns: minmax(120px, auto) 1fr; gap: 8px; padding: 6px; border-radius: var(--r-s); background: var(--powierzchnia-2); }
+.gra-postaci { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 6px; }
+.gra-postaci:has(select[name="stroj"]) { grid-template-columns: 140px 150px minmax(0, 1fr); }
+.stroje-strony { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px; }
+.w-kadrze .znacznik { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border: 1px solid var(--linia); border-radius: 999px; font-size: 13px; cursor: pointer; background: var(--powierzchnia); justify-self: start; }
+.chipy-rekwizytow .znacznik { padding-left: 8px; }
 .w-kadrze .znacznik:has(input:checked) { border-color: var(--akcent); background: var(--akcent-tlo); }
+.w-kadrze .znacznik input { margin: 0; }
+.buzia { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; flex: none; display: inline-grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--akcent-tlo); color: var(--akcent); box-shadow: 0 0 0 2px var(--kolor-postaci, transparent); }
+.rozmowa { display: grid; gap: 6px; }
 .kwestie { display: grid; gap: 6px; }
-.kadr-scenariusza > .przycisk, .strona-scenariusza > .przycisk, .strony-scenariusza > .przycisk { justify-self: start; display: inline-flex; align-items: center; gap: 6px; }
 .kwestia select.bez-rodzaju, .kwestia :has(> select.bez-rodzaju) { visibility: hidden; } /* lista zastąpiona własną (wybor-natywny) – chowamy opakowanie */
-.kwestia { display: grid; grid-template-columns: 130px 110px 1fr auto; gap: 6px; align-items: center; }
-@media (max-width: 640px) { .kwestia { grid-template-columns: 1fr 1fr auto; } .kwestia input[name="tekst"] { grid-column: 1 / -1; grid-row: 2; } }
+.kwestia { display: grid; grid-template-columns: 30px 130px 110px 1fr auto; gap: 6px; align-items: center; padding: 4px 6px; border-radius: var(--r-m); background: var(--powierzchnia-2); }
+.kwestia.rodzaj-narracja { background: var(--uwaga-tlo); }
+.kwestia.rodzaj-mysl input[name="tekst"], .kwestia.rodzaj-szept input[name="tekst"] { font-style: italic; }
+.kwestia.rodzaj-krzyk input[name="tekst"] { font-weight: 700; }
+@media (max-width: 900px) { .cialo-kadru { grid-template-columns: 1fr; } .podglad-kadru { width: 120px; } }
+@media (max-width: 760px) {
+  .uklad-scenariusza { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 8px; }
+  .spis-stron { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
+  .tytul-spisu { display: none; }
+  .pozycja-spisu { flex: none; }
+  .postac-w-kadrze.obecna, .gra-postaci, .gra-postaci:has(select[name="stroj"]) { grid-template-columns: 1fr 1fr; }
+  .postac-w-kadrze.obecna > .gra-postaci { grid-column: 1 / -1; }
+  .gra-postaci input[name="robi"] { grid-column: 1 / -1; }
+  .kwestia { grid-template-columns: 30px 1fr 1fr auto; }
+  .kwestia input[name="tekst"] { grid-column: 1 / -1; grid-row: 2; }
+}
+/* Karty postaci w studiu (#450): z lewej lista, z prawej formularz */
+.postacie-studio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 440px); gap: 20px; align-items: start; }
+.postacie-studio .formularz { padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.formularz-karty { position: sticky; top: 0; max-height: calc(100dvh - 120px); overflow: auto; padding: 16px 18px; background: var(--powierzchnia); border: 1px solid var(--linia); border-radius: var(--r-m); box-shadow: var(--cien-1); }
+.formularz-karty .pusta-karta { margin: 0; }
+.formularz-karty h2 { margin: 0; }
+.postacie-studio .rzad { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+@media (max-width: 900px) { .postacie-studio { grid-template-columns: 1fr; } .formularz-karty { position: static; max-height: none; } }
 /* Okno „Generuj obraz (AI)” (#372) */
 #dlg-ai-obraz .rzad { display: flex; gap: 12px; flex-wrap: wrap; }
 #dlg-ai-obraz .rzad .pole { flex: 1 1 160px; }
@@ -423,7 +504,6 @@ body.w-komiksie .pasek-narzedzi .tylko-komiks { display: inline-flex; }
 .karta-komiksu .ciche { font-size: 12px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .karta-komiksu.dodaj { border-style: dashed; }
 .obraz-karty img, .obraz-karty .bez-obrazu { display: block; width: 72px; height: 72px; object-fit: cover; border-radius: var(--r-s); background: var(--akcent-tlo); }
-.okno-postaci .rzad { display: flex; gap: 10px; align-items: center; }
 .czat-ai-do-skopiowania { max-height: 160px; overflow: auto; margin: 6px 0 0; padding: 8px; font-size: 11px; white-space: pre-wrap; word-break: break-word; background: var(--tlo-pola); border-radius: var(--r-s); }
 .kroki-montazu { max-height: min(56vh, 480px); overflow: auto; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 #dodaj-klucz-ai[data-tryb="czat"] [data-dla]:not([data-dla~="czat"]),

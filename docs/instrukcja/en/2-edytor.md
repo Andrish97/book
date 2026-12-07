@@ -1446,8 +1446,12 @@ pages** and **Webtoon – for reading on a phone**. It is a good way on a phone,
 
 ### Comic step by step
 
-[Comic] opens a window with five steps. Each step shows what is already there (e.g. “Done: 5 lines on 2 pages.”).
-Do them in order or go back to any of them – each button opens its own window.
+[Comic] opens the **full-screen comic studio**. On the left, a menu of sections: **Overview**, **Story**, **Characters and
+world**, **Panels and images**, **Speech bubbles**, **Finished** – each with a small badge showing what is already there (e.g.
+the number of lines or “4/9” drawn panels). On the right, the chosen section. **Overview** shows the five steps with their
+state (e.g. “Done: 5 lines on 2 pages.”) – do them in order or go back to any of them. The script and the character cards
+open inside the studio; buttons that change pages (panel layout, drawing, bubbles, PDF) close the studio so you can see the
+result. [Done] at the top closes the studio. On a phone the section menu is a bar at the top.
 
 ![The Comic step by step window](k-komiks-okno.png)
 
@@ -1460,8 +1464,12 @@ Do them in order or go back to any of them – each button opens its own window.
 
 ### Step 1. Script
 
-The **Script** window shows the comic page by page: panels in each page, lines in each panel. You don't have to type
-numbers or remember column names.
+The **Story** section shows the comic's script page by page: panels in each page, lines in each panel. You don't have to
+type numbers or remember column names. On the left, a **page list** (e.g. “Page 2 · 3 panels · 5 lines”) – a click scrolls
+to the page. Each panel is a card: shot and place at the top, then **What's in the panel**, characters in the panel as tiles
+with a face from the character card (a character in the panel unfolds emotion, costume and what they do), props, and lines
+like a chat – the speaker's face, bubble type and text. On the right, a preview of the panel once it has an image. [Draw
+this page’s panels…] next to a page goes to it and opens panel drawing (AI).
 
 ![The Script window: page, panels, shot, place, who is in the panel and the lines](k-komiks-scenariusz.png)
 
@@ -1480,7 +1488,8 @@ In each panel:
 **Costumes on this page** (at the top of the page when characters have costumes) – each character's default costume on the whole page, so you don't choose it in every panel. Nothing chosen – the first costume from the card.
 
 [+ Panel] adds a panel on the page, [+ Page] – a new script page; the bin icon next to a panel deletes the panel.
-[Save] saves the script. You add characters and places in step 2 – then you pick them here from a list.
+The script **saves itself** a moment after every change (at the top: “Saved.”) – there is no Save button. Undo changes
+after closing the studio with Ctrl+Z (Cmd+Z). You add characters and places in step 2 – then you pick them here from a list.
 
 **For advanced users.** The script is an ordinary **Scenariusz** (script) data table (one row per line, columns
 **strona** (page), **kadr** (panel), **ujęcie** (shot), **miejsce** (place), **w kadrze** (in the panel), **opis sceny**
@@ -1504,7 +1513,8 @@ Cost – about 0.01 PLN; you see it before writing it out.
 
 ### Step 2. Characters, places and props
 
-[Characters, places and props…] opens the cards. Describe a character once – the description and reference image make sure
+[Characters, places and props…] opens the **Characters and world** section: drawing style and cards on the left, the
+chosen card's form on the right (below the list on a narrow screen). Describe a character once – the description and reference image make sure
 it looks the same in every panel (for you, an artist or the AI).
 
 ![Character and place cards](k-komiks-postacie.png)
