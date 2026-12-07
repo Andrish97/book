@@ -16,6 +16,22 @@ export const UKLADY_KADROW = [
   { id: '9-siatka', wiersze: [[1, 1, 1], [1, 1, 1], [1, 1, 1]] },
 ];
 
+// Wygląd kadrów (#445): „ramki” – kadry z obrysem w marginesach strony (jak dotąd); „bez-ramek” – bez marginesów
+// i obrysów, kadry do krawędzi spadu, między nimi tylko przerwy; „slajdy” – bez przerw, 1–2 ujęcia na stronie (slajd).
+export const WYGLADY_KADROW = ['ramki', 'bez-ramek', 'slajdy'];
+export const UKLADY_SLAJDOW = ['1', '2-poziom', '2-pion'];
+export const NAJWIECEJ_NA_SLAJDZIE = 2;
+export const wygladKadrow = (projekt) => (WYGLADY_KADROW.includes(projekt?.komiks_kadry?.wyglad) ? projekt.komiks_kadry.wyglad : 'ramki');
+// Przerwa między kadrami dla wyglądu (slajdy – zawsze bez przerw).
+export const rynnaWygladu = (wyglad, rynna = 4) => (wyglad === 'slajdy' ? 0 : rynna);
+// Obszar kadrów: ramki – w marginesach (`wMarginesach`), pozostałe – cała strona ze spadem. Układ strony (x0 = 0).
+export function obszarKadrow(wyglad, { wMarginesach, strona, spad = 0 }) {
+  if (wyglad === 'ramki') return wMarginesach;
+  return { x: -spad, y: -spad, w: strona.w + 2 * spad, h: strona.h + 2 * spad };
+}
+// Styl kadru dla wyglądu: bez ramek i slajdy – bez obrysu, z jasnym tłem (pusty kadr widać na białej stronie).
+export const stylKadru = (wyglad) => (wyglad === 'ramki' ? { obrys: '#1a1a1a', grubosc: 0.6, tlo: '#ffffff' } : { obrys: '', grubosc: 0, tlo: '#e9e9e9' });
+
 const zaokr = (v) => Math.round(v * 100) / 100;
 
 // Siatka: wiersze = [[1, 2], [1], [1, 1, 1]] – w każdym wierszu proporcje szerokości kadrów; wysokości wierszy
@@ -92,7 +108,7 @@ export function elementKadru(punkty, nr, { id, obrys = '#1a1a1a', grubosc = 0.6,
     // left/top w Fabric to róg razem z obrysem (pół grubości linii na zewnątrz kształtu)
     type: 'polygon', id, left: zaokr(minX - grubosc / 2), top: zaokr(minY - grubosc / 2), width: zaokr(maxX - minX), height: zaokr(maxY - minY),
     points: punkty.map((p) => ({ x: zaokr(p.x - minX), y: zaokr(p.y - minY) })),
-    fill: tlo, stroke: obrys, strokeWidth: grubosc, strokeUniform: true, strokeLineJoin: 'miter',
+    fill: tlo, stroke: obrys || null, strokeWidth: grubosc, strokeUniform: true, strokeLineJoin: 'miter',
     kadr_nr: nr, nazwa: `Kadr ${nr}`,
   };
 }

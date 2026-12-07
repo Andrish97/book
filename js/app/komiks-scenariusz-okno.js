@@ -5,6 +5,7 @@
 
 import { scenariuszZTabeli, scenariuszDoTabeli, nazwyUjec, nazwyEmocji } from '../komiks-scenariusz.js';
 import { karty, strojePostaci } from '../postacie.js';
+import { wygladKadrow, NAJWIECEJ_NA_SLAJDZIE } from '../kadry.js';
 import { $, powiadom } from '../ui.js';
 import { ikona } from '../ikony.js';
 import { stan } from './kontekst.js';
@@ -154,7 +155,9 @@ export async function oknoScenariusza() {
         );
         sekcja.append(kadr);
       }
-      sekcja.append(przycisk(t('scenariusz.dodajKadr'), 'kadry', () => { s.kadry.push({ nr: s.kadry.length + 1, ujecie: '', miejsce: '', wKadrze: [], gra: [], rekwizyty: [], opis: '', kwestie: [] }); rysuj(); }));
+      // slajdy (#445): najwyżej 2 ujęcia na slajd – zamiast trzeciego kadru nowa strona
+      if (wygladKadrow(stan.projekt) === 'slajdy' && s.kadry.length >= NAJWIECEJ_NA_SLAJDZIE) sekcja.append(el('p', { class: 'ciche', tekst: t('scenariusz.slajdPelny') }));
+      else sekcja.append(przycisk(t('scenariusz.dodajKadr'), 'kadry', () => { s.kadry.push({ nr: s.kadry.length + 1, ujecie: '', miejsce: '', wKadrze: [], gra: [], rekwizyty: [], opis: '', kwestie: [] }); rysuj(); }));
       lista.append(sekcja);
     }
     lista.append(przycisk(t('scenariusz.dodajStrone'), 'strony', () => {

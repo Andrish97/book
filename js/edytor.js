@@ -314,6 +314,17 @@ export class Edytor extends EventTarget {
     return o.getCenterPoint();
   }
 
+  // Strona rozkładówki, do której należy element: po środku elementu; kadr komiksu przez grzbiet – do lewej strony,
+  // bo w kolejności czytania jest przed kadrami prawej (#445).
+  stronaObiektu(o) {
+    if (!this.rozkladowka) return 0;
+    if (o.kadr_nr != null) {
+      const r = o.getBoundingRect();
+      if (this._przezGrzbiet(r.left, r.left + r.width)) return 0;
+    }
+    return this.stronaW(this._srodekObiektu(o).x);
+  }
+
   _dopasujRozmiar() {
     const { wysokosc_mm: h, spad_mm: b } = this.wydruk;
     const w = this.szerokoscArkusza;
@@ -535,7 +546,7 @@ export class Edytor extends EventTarget {
     const w = this.wydruk.szerokosc_mm;
     const wynik = this.strony.map(() => []);
     json.forEach((o, k) => {
-      const i = zywe[k] ? this.stronaW(this._srodekObiektu(zywe[k]).x) : 0;
+      const i = zywe[k] ? this.stronaObiektu(zywe[k]) : 0;
       wynik[i].push({ ...o, left: (o.left || 0) - i * w, z: k });
     });
     return wynik;

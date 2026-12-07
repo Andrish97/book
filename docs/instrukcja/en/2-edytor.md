@@ -1549,6 +1549,19 @@ be diagonal). <kbd>Esc</kbd> ends.
 
 ![The Panels window – 9 ready layouts](k-komiks-kadry.png)
 
+**Panel look.** At the top of the Panels window you choose:
+
+| Look | What it looks like |
+|---|---|
+| **Frames** | Panels with a black outline inside the page margins – as before (with the **Bleed** option). |
+| **No margins – only gaps** | No outlines or margins: panels reach the page edge (into the bleed), with only gaps of the chosen width between them. Empty panels are light grey so you can see them. |
+| **Slides** | Every page is a slide: at most 2 shots (one, two side by side or one above the other), no gaps or margins, filling the page. The AI script then writes at most 2 panels per page, and in the Script window a third panel goes on a new page. |
+
+Makietka remembers the choice in the project. **On all comic pages** applies the same layout to every comic page without pictures (e.g. after switching to slides).
+
+**The spread as a whole.** In spread view tick **Across the whole spread** – the layout covers both pages and panels can cross the spine (e.g. one wide panel at the top across both pages). A picture in such a panel runs across the whole spread. A panel across the spine belongs to the left page – it comes first in reading order; the right page numbers its panels from 1.
+
+
 A panel is a shape with a white fill and a black outline, numbered in reading order (rows from the top, left to right
 within a row – in the layers “Panel 1”, “Panel 2”…). Move and change it like any shape; put an image into a panel
 like into any shape (→ 7.7), e.g. by dragging a file onto the panel. A character can break out of the panel – then

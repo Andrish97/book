@@ -1539,6 +1539,19 @@ stronę, aż do linii cięcia. [Ułóż kadry] zastępuje kadry na tej stronie; 
 
 ![Okno Kadry – 9 gotowych układów](k-komiks-kadry.png)
 
+**Wygląd kadrów.** U góry okna Kadry wybierasz:
+
+| Wygląd | Jak wygląda |
+|---|---|
+| **Ramki** | Kadry z czarnym obrysem w marginesach strony – jak dotąd (z opcją **Na spad**). |
+| **Bez marginesów – tylko przerwy** | Bez obrysów i marginesów: kadry sięgają krawędzi strony (aż do spadu), między nimi tylko przerwy o wybranej szerokości. Puste kadry są jasnoszare, żeby było je widać. |
+| **Slajdy** | Każda strona to slajd: najwyżej 2 ujęcia (jedno, dwa obok siebie albo jedno nad drugim), bez przerw i marginesów, na całą stronę. Scenariusz z AI pisze wtedy najwyżej 2 kadry na stronę, a w oknie Scenariusz trzeciego kadru dodasz już na nowej stronie. |
+
+Makietka pamięta wybór w projekcie. **Na wszystkich stronach komiksu** układa ten sam układ na każdej stronie komiksu bez obrazów (np. po przejściu na slajdy).
+
+**Rozkładówka jako całość.** W widoku rozkładówki zaznacz **Przez całą rozkładówkę** – układ obejmuje obie strony, a kadry mogą przechodzić przez grzbiet (np. jeden szeroki kadr u góry przez obie strony). Obraz w takim kadrze ciągnie się przez całą rozkładówkę. Kadr przez grzbiet należy do lewej strony – jest pierwszy w kolejności czytania; prawa strona numeruje swoje kadry od 1.
+
+
 Kadr to kształt z białym tłem i czarnym obrysem, z numerem w kolejności czytania (rzędami od góry, w rzędzie od lewej –
 w warstwach „Kadr 1”, „Kadr 2”…). Przesuwasz go i zmieniasz jak każdy kształt; obraz wstawisz do kadru jak do każdego
 kształtu (→ 7.7), np. przeciągając plik na kadr. Postać może wychodzić poza kadr – połóż wtedy obraz nad kadrem.

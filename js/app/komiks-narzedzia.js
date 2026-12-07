@@ -3,7 +3,7 @@
 // układy z rynną, kadry na spad), podział kadru dwoma kliknięciami (także ukośny), scenariusz (tabela) i „Ustaw dymki”
 // (dymki z tabeli, js/dialogi.js). Działa bez AI; AI korzysta z tych samych kadrów, tabeli i dymków.
 
-import { siatkaKadrow, podzielKadr, naSpad, numerujKadry, UKLADY_KADROW, kawalkiWebtoonu } from '../kadry.js';
+import { siatkaKadrow, podzielKadr, naSpad, numerujKadry, UKLADY_KADROW, kawalkiWebtoonu, UKLADY_SLAJDOW, NAJWIECEJ_NA_SLAJDZIE, wygladKadrow, rynnaWygladu, obszarKadrow, stylKadru } from '../kadry.js';
 import { dymkiZTabeli, kolumnyDialogu, kolumnyTekstu } from '../dialogi.js';
 import { zapiszBiezacyCel, zaladujCel, zaplanujZapis } from './zapis.js';
 import { typSekcji } from '../typ-sekcji.js';
@@ -42,9 +42,9 @@ const podgladUkladu = (u) => {
   return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" fill="none" stroke="currentColor" stroke-opacity=".35"/>${k.map((q) => `<rect x="${q[0].x}" y="${q[0].y}" width="${q[1].x - q[0].x}" height="${q[2].y - q[1].y}" fill="currentColor" fill-opacity=".18" stroke="currentColor"/>`).join('')}</svg>`;
 };
 
-// Obszar kadrów na bieżącej stronie płótna (w marginesach) i format strony.
-function obszarStrony() {
-  const s = edytor.strony[edytor.aktywna];
+// Obszar kadrów na bieżącej stronie płótna (w marginesach) i format strony; i – strona płótna (w rozkładówce 0 albo 1).
+function obszarStrony(i = edytor.aktywna) {
+  const s = edytor.strony[i];
   const { szerokosc_mm: w, wysokosc_mm: h, spad_mm: spad = 0 } = edytor.wydruk;
   const m = s.marg;
   return { x0: s.x, obszar: { x: s.x + m.lewy, y: m.gora, w: w - m.lewy - m.prawy, h: h - m.gora - m.dol }, strona: { w, h }, spad };
@@ -52,9 +52,11 @@ function obszarStrony() {
 
 const STYL_KADRU = { fill: '#ffffff', stroke: '#1a1a1a', strokeWidth: 0.6, strokeUniform: true, strokeLineJoin: 'miter' };
 
-// Kadr na płótnie z punktów w układzie płótna.
-function nowyKadr(punkty, nr) {
-  const k = new fabric.Polygon(punkty.map((p) => ({ x: p.x, y: p.y })), { ...STYL_KADRU, kadr_nr: nr, nazwa: t('komiks.kadrNr', { nr }) });
+// Kadr na płótnie z punktów w układzie płótna; wygląd (#445) – ramki z obrysem albo bez obrysu.
+function nowyKadr(punkty, nr, wyglad = 'ramki') {
+  const st = stylKadru(wyglad);
+  const styl = wyglad === 'ramki' ? STYL_KADRU : { ...STYL_KADRU, fill: st.tlo, stroke: null, strokeWidth: 0 };
+  const k = new fabric.Polygon(punkty.map((p) => ({ x: p.x, y: p.y })), { ...styl, kadr_nr: nr, nazwa: t('komiks.kadrNr', { nr }) });
   return k;
 }
 
@@ -64,14 +66,16 @@ function punktyKadru(o) {
   return o.points.map((p) => new fabric.Point(p.x - o.pathOffset.x, p.y - o.pathOffset.y).transform(m)).map((p) => ({ x: p.x, y: p.y }));
 }
 
-const kadryNaStronie = () => {
-  const { x0, strona } = obszarStrony();
+const kadryNaStronie = (i = edytor.aktywna) => {
+  const { x0, strona } = obszarStrony(i);
+  // w rozkładówce – ta sama strona, na którą element trafi przy zapisie (kadr przez grzbiet: lewa, #445)
+  if (edytor.rozkladowka) return edytor.canvas.getObjects().filter((o) => o.kadr_nr != null && !o.zWzorca && edytor.stronaObiektu(o) === i);
   return edytor.canvas.getObjects().filter((o) => o.kadr_nr != null && !o.zWzorca && o.left >= x0 - 20 && o.left < x0 + strona.w + 20);
 };
 
 // Numery kadrów w kolejności czytania (po każdej zmianie kadrów).
-function przenumeruj() {
-  const kadry = kadryNaStronie();
+function przenumeruj(i = edytor.aktywna) {
+  const kadry = kadryNaStronie(i);
   const kolejne = numerujKadry(kadry.map((o) => punktyKadru(o)));
   for (const o of kadry) {
     const pk = JSON.stringify(punktyKadru(o));
@@ -81,21 +85,64 @@ function przenumeruj() {
 }
 
 // Układ kadrów na stronie (zastępuje dotychczasowe kadry tej strony; obrazy w kadrach zostają jako zwykłe obrazy).
-export function ulozKadry(idUkladu, { rynna = 4, naSpadStrony = false } = {}) {
+// wyglad (#445): ramki | bez-ramek | slajdy; przezRozkladowke – jeden układ na obie strony widocznej rozkładówki
+// (kadry mogą przechodzić przez grzbiet – ciągłość obrazu na rozkładówce).
+export function ulozKadry(idUkladu, { rynna = 4, naSpadStrony = false, wyglad = 'ramki', przezRozkladowke = false } = {}) {
   const u = UKLADY_KADROW.find((x) => x.id === idUkladu) || UKLADY_KADROW[0];
-  const { obszar, strona, spad, x0 } = obszarStrony();
-  for (const o of kadryNaStronie()) edytor.canvas.remove(o);
-  let kadry = siatkaKadrow(obszar, u.wiersze, rynna);
-  if (naSpadStrony) {
+  const dwie = przezRozkladowke && edytor.rozkladowka;
+  const strony = dwie ? [0, 1] : [edytor.aktywna];
+  const a = obszarStrony(strony[0]);
+  const { strona, spad, x0 } = a;
+  for (const i of strony) for (const o of kadryNaStronie(i)) edytor.canvas.remove(o);
+  const r = rynnaWygladu(wyglad, rynna);
+  let obszar;
+  if (dwie) {
+    const b = obszarStrony(1);
+    const lewa = obszarKadrow(wyglad, { wMarginesach: { ...a.obszar, x: a.obszar.x - a.x0 }, strona, spad });
+    const prawa = obszarKadrow(wyglad, { wMarginesach: { ...b.obszar, x: b.obszar.x - b.x0 }, strona: b.strona, spad: b.spad });
+    const od = a.x0 + lewa.x; const doX = b.x0 + prawa.x + prawa.w;
+    obszar = { x: od, y: Math.max(lewa.y, prawa.y), w: doX - od, h: Math.min(lewa.y + lewa.h, prawa.y + prawa.h) - Math.max(lewa.y, prawa.y) };
+  } else {
+    const o = obszarKadrow(wyglad, { wMarginesach: { ...a.obszar, x: a.obszar.x - x0 }, strona, spad });
+    obszar = { ...o, x: o.x + x0 };
+  }
+  let kadry = siatkaKadrow(obszar, u.wiersze, r);
+  if (naSpadStrony && wyglad === 'ramki' && !dwie) {
     const lok = { ...obszar, x: obszar.x - x0 };
     kadry = kadry.map((k) => naSpad(k.map((p) => ({ x: p.x - x0, y: p.y })), lok, strona, spad).map((p) => ({ x: p.x + x0, y: p.y })));
   }
-  const nowe = kadry.map((k, i) => nowyKadr(k, i + 1));
+  const nowe = kadry.map((k, i) => nowyKadr(k, i + 1, wyglad));
   // kadry na spodzie strony – obrazy i dymki nad nimi
   nowe.forEach((k, i) => edytor.canvas.insertAt(i, k));
+  // numery w kolejności czytania – osobno na każdej stronie (kadr przez grzbiet należy do lewej strony)
+  for (const i of strony) przenumeruj(i);
   edytor.canvas.requestRenderAll();
   edytor.zatwierdz();
   return nowe.length;
+}
+
+// Układ na wszystkich stronach komiksu (#445, np. po przejściu na slajdy) – w danych stron; strony z obrazami
+// w kadrach albo z obrazami na stronie zostają bez zmian. Zwraca liczbę zmienionych stron.
+export function ulozKadryWszedzie(idUkladu, { rynna = 4, wyglad = 'ramki' } = {}) {
+  zapiszBiezacyCel();
+  const p = stan.projekt;
+  const u = UKLADY_KADROW.find((x) => x.id === idUkladu) || UKLADY_KADROW[0];
+  let ile = 0;
+  for (const st of stronyKomiksu(p)) {
+    if ((st.obiekty || []).some((o) => (o.kadr_nr != null && o.zasob) || o.type === 'image')) continue;
+    const sekcja = p.sekcje.find((x) => x.id === st.sekcja) || p.sekcje[0];
+    const nowe = kadryDanych(sekcja, u, { rynna, wyglad });
+    st.obiekty = [...nowe, ...(st.obiekty || []).filter((o) => o.kadr_nr == null)];
+    ile += 1;
+  }
+  return ile;
+}
+// Kadry układu w danych strony (bez płótna) – do scenariusza z AI i układu na wszystkich stronach.
+function kadryDanych(sekcja, u, { rynna = 4, wyglad = 'ramki' } = {}) {
+  const w = sekcja.wydruk; const m = w.marginesy || {};
+  const wMarginesach = { x: m.zewnetrzny ?? 10, y: m.gora ?? 10, w: w.szerokosc_mm - (m.zewnetrzny ?? 10) - (m.wewnetrzny ?? 10), h: w.wysokosc_mm - (m.gora ?? 10) - (m.dol ?? 10) };
+  const obszar = obszarKadrow(wyglad, { wMarginesach, strona: { w: w.szerokosc_mm, h: w.wysokosc_mm }, spad: w.spad_mm || 0 });
+  return siatkaKadrow(obszar, u.wiersze, rynnaWygladu(wyglad, rynna)).map((q, j) => elementKadru(q, j + 1, { id: uid('o'), ...stylKadru(wyglad) }));
 }
 
 export function oknoKadrow() {
@@ -104,21 +151,49 @@ export function oknoKadrow() {
   if (!dlg) {
     dlg = document.createElement('dialog');
     dlg.id = 'dlg-kadry';
-    dlg.innerHTML = `<form method="dialog" class="formularz"><h2>${t('komiks.kadry')}</h2>
-      <p class="ciche">${t('komiks.kadryOpis')}</p>
-      <div class="uklady-kadrow" role="radiogroup">${UKLADY_KADROW.map((u, i) => `<label class="uklad-kadrow"><input type="radio" name="uklad" value="${u.id}"${i === 5 ? ' checked' : ''}>${podgladUkladu(u)}</label>`).join('')}</div>
-      <div class="rzad"><label class="pole waskie"><span>${t('komiks.rynna')}</span><input type="number" name="rynna" min="0" max="20" step="0.5" value="4" inputmode="decimal"></label>
-      <label class="przelacznik szeroki"><input type="checkbox" name="spad"><span>${t('komiks.naSpad')}</span></label></div>
-      <p class="ciche">${t('komiks.kadryZastapia')}</p>
-      <div class="przyciski-dialogu"><button class="przycisk" value="podziel" data-ikona="linia" title="${t('pasekNarzedzi.komiksPodzielOpis')}">${t('pasekNarzedzi.komiksPodziel')}</button><button class="przycisk" value="nie">${t('komiks.anuluj')}</button><button class="przycisk glowny" value="tak">${t('komiks.ulozKadry')}</button></div></form>`;
     document.body.append(dlg);
   }
+  // Wygląd kadrów (#445): ramki | bez ramek – tylko przerwy | slajdy (bez przerw, 1–2 ujęcia); zapamiętany w projekcie.
+  const wyglad = wygladKadrow(stan.projekt);
+  const rynna0 = stan.projekt.komiks_kadry?.rynna ?? 4;
+  const wyglady = ['ramki', 'bez-ramek', 'slajdy'].map((w) => `<label><input type="radio" name="wyglad" value="${w}"${w === wyglad ? ' checked' : ''}><span>${t(`komiks.wyglad_${w}`)}</span></label>`).join('');
+  dlg.innerHTML = `<form method="dialog" class="formularz"><h2>${t('komiks.kadry')}</h2>
+      <p class="ciche">${t('komiks.kadryOpis')}</p>
+      <fieldset class="pole"><legend>${t('komiks.wygladKadrow')}</legend><div class="przelacznik-segmentowy" role="radiogroup">${wyglady}</div><p class="ciche" data-rola="opis-wygladu"></p></fieldset>
+      <div class="uklady-kadrow" role="radiogroup">${UKLADY_KADROW.map((u, i) => `<label class="uklad-kadrow" data-uklad="${u.id}"><input type="radio" name="uklad" value="${u.id}"${i === 5 ? ' checked' : ''}>${podgladUkladu(u)}</label>`).join('')}</div>
+      <div class="rzad"><label class="pole waskie" data-rola="rynna"><span>${t('komiks.rynna')}</span><input type="number" name="rynna" min="0" max="20" step="0.5" value="${rynna0}" inputmode="decimal"></label>
+      <label class="przelacznik szeroki" data-rola="spad"><input type="checkbox" name="spad"><span>${t('komiks.naSpad')}</span></label></div>
+      <label class="przelacznik szeroki" data-rola="rozkladowka"${edytor.rozkladowka ? '' : ' hidden'}><input type="checkbox" name="rozkladowka"><span>${t('komiks.przezRozkladowke')}</span></label>
+      <label class="przelacznik szeroki" data-rola="wszedzie"><input type="checkbox" name="wszedzie"><span>${t('komiks.naWszystkichStronach')}</span></label>
+      <p class="ciche">${t('komiks.kadryZastapia')}</p>
+      <div class="przyciski-dialogu"><button class="przycisk" value="podziel" data-ikona="linia" title="${t('pasekNarzedzi.komiksPodzielOpis')}">${t('pasekNarzedzi.komiksPodziel')}</button><button class="przycisk" value="nie">${t('komiks.anuluj')}</button><button class="przycisk glowny" value="tak">${t('komiks.ulozKadry')}</button></div></form>`;
   const f = dlg.querySelector('form');
+  const odswiez = () => {
+    const w = f.elements.wyglad.value;
+    const slajdy = w === 'slajdy';
+    for (const l of f.querySelectorAll('[data-uklad]')) l.hidden = slajdy && !UKLADY_SLAJDOW.includes(l.dataset.uklad);
+    if (slajdy && !UKLADY_SLAJDOW.includes(f.elements.uklad.value)) f.querySelector('input[name="uklad"][value="1"]').checked = true;
+    f.querySelector('[data-rola="rynna"]').hidden = slajdy;
+    f.querySelector('[data-rola="spad"]').hidden = w !== 'ramki';
+    f.querySelector('[data-rola="rozkladowka"]').hidden = !edytor.rozkladowka || slajdy;
+    f.querySelector('[data-rola="opis-wygladu"]').textContent = t(`komiks.wygladOpis_${w}`);
+  };
+  f.addEventListener('change', (e) => { if (e.target.name === 'wyglad') odswiez(); });
+  odswiez();
   dlg.addEventListener('close', () => {
     if (dlg.returnValue === 'podziel') { zacznijPodzial(); return; } // podział kadru linią (#377 – zamiast osobnego przycisku)
     if (dlg.returnValue !== 'tak') return;
+    const w = f.elements.wyglad.value;
     const rynna = Math.max(0, Math.min(20, Number(String(f.elements.rynna.value).replace(',', '.')) || 0));
-    const ile = ulozKadry(f.elements.uklad.value, { rynna, naSpadStrony: f.elements.spad.checked });
+    stan.projekt.komiks_kadry = { ...(stan.projekt.komiks_kadry || {}), wyglad: w, rynna };
+    if (f.elements.wszedzie.checked) {
+      const ile = ulozKadryWszedzie(f.elements.uklad.value, { rynna, wyglad: w });
+      zaladujCel().then(() => zaplanujZapis());
+      powiadom(t('komiks.ulozonoNaStronach', { ile }));
+      return;
+    }
+    const ile = ulozKadry(f.elements.uklad.value, { rynna, naSpadStrony: f.elements.spad.checked, wyglad: w, przezRozkladowke: f.elements.rozkladowka.checked });
+    zaplanujZapis();
     powiadom(t('komiks.ulozonoKadry', { ile }));
   }, { once: true });
   dlg.returnValue = '';
@@ -551,14 +626,13 @@ function dopasujKadry(p, sc) {
   for (let n = stronyKomiksu(p).length + 1; n <= potrzeba; n += 1) p.strony.push(nowaStrona(`Strona ${n}`, sekcja.id));
   uporzadkujStrony(p);
   const strony = stronyKomiksu(p);
-  const w = sekcja.wydruk; const m = w.marginesy || {};
-  const obszar = { x: m.zewnetrzny ?? 10, y: m.gora ?? 10, w: w.szerokosc_mm - (m.zewnetrzny ?? 10) - (m.wewnetrzny ?? 10), h: w.wysokosc_mm - (m.gora ?? 10) - (m.dol ?? 10) };
+  const wyglad = wygladKadrow(p);
   for (let n = 1; n <= potrzeba; n += 1) {
-    const ile = Math.min(6, Math.max(...sc.sceny.filter((x) => x.strona === n).map((x) => x.kadr), 1));
+    const ile = Math.min(wyglad === 'slajdy' ? NAJWIECEJ_NA_SLAJDZIE : 6, Math.max(...sc.sceny.filter((x) => x.strona === n).map((x) => x.kadr), 1));
     const st = strony[n - 1];
     const kadry = (st.obiekty || []).filter((o) => o.kadr_nr != null);
     if (kadry.length >= ile || kadry.some((o) => o.zasob) || (st.obiekty || []).some((o) => o.type === 'image')) continue;
-    const nowe = siatkaKadrow(obszar, UKLADY_KADROW.find((u) => u.id === UKLAD_DLA[ile]).wiersze, 4).map((q, j) => elementKadru(q, j + 1, { id: uid('o') }));
+    const nowe = kadryDanych(sekcja, UKLADY_KADROW.find((u) => u.id === (wyglad === 'slajdy' && ile === 2 ? '2-poziom' : UKLAD_DLA[ile])), { wyglad, rynna: p.komiks_kadry?.rynna ?? 4 });
     st.obiekty = [...nowe, ...(st.obiekty || []).filter((o) => o.kadr_nr == null)];
   }
 }
@@ -566,7 +640,7 @@ export async function rozpiszScenariusz({ zrodlo, tekst, stron, jezyk }) {
   const klucz = (await otwartySejf())?.klucz('gemini');
   if (!klucz) throw new Error(t('aiObraz.brakKlucza'));
   const odp = await zadanie(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL_TEKSTU}:generateContent`, {
-    method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': klucz }, body: JSON.stringify(zapytanieScenariusza({ zrodlo, tekst, stron, jezyk })),
+    method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': klucz }, body: JSON.stringify(zapytanieScenariusza({ zrodlo, tekst, stron, jezyk, najwyzej: wygladKadrow(stan.projekt) === 'slajdy' ? NAJWIECEJ_NA_SLAJDZIE : null })),
   });
   const { tekst: json, uzycie } = tekstZOdpowiedzi(odp);
   const zl = kosztZUzycia(MODEL_TEKSTU, uzycie) || 0;

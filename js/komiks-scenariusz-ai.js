@@ -8,10 +8,13 @@ import { nazwyUjec, nazwyEmocji, scenariuszDoTabeli } from './komiks-scenariusz.
 
 const RODZAJE = ['mowa', 'mysl', 'krzyk', 'szept', 'narracja'];
 
-export function zapytanieScenariusza({ zrodlo, tekst, stron = 3, kadrow = 3, jezyk = 'pl' }) {
-  const jak = zrodlo === 'dokument'
-    ? `The user gives a document (a script, story or outline). Recognise its structure (pages/scenes, panels, who says what, captions) and turn it into a comic script. Keep the dialogue text exactly as in the document when it is given; split long scenes into panels. Use at most ${kadrow + 1} panels per page.`
-    : `The user gives an idea in a few sentences. Write a short comic script: exactly ${stron} pages, ${kadrow} panels per page, a clear beginning, middle and ending, short natural dialogue (max 15 words per bubble).`;
+// najwyzej (#445) – limit kadrów na stronie (slajdy: 2); wtedy dokument dzieli się na więcej stron zamiast więcej kadrów.
+export function zapytanieScenariusza({ zrodlo, tekst, stron = 3, kadrow = 3, jezyk = 'pl', najwyzej = null }) {
+  if (najwyzej) kadrow = Math.min(kadrow, najwyzej);
+  const limit = najwyzej ? ` Never put more than ${najwyzej} panels on one page – use more pages instead; each page is one slide shown full screen.` : '';
+  const jak = (zrodlo === 'dokument'
+    ? `The user gives a document (a script, story or outline). Recognise its structure (pages/scenes, panels, who says what, captions) and turn it into a comic script. Keep the dialogue text exactly as in the document when it is given; split long scenes into panels. Use at most ${najwyzej || kadrow + 1} panels per page.`
+    : `The user gives an idea in a few sentences. Write a short comic script: exactly ${stron} pages, ${kadrow} panels per page, a clear beginning, middle and ending, short natural dialogue (max 15 words per bubble).`) + limit;
   return {
     systemInstruction: { parts: [{ text: `${jak} Write all dialogue, captions, descriptions and names in the language with code "${jezyk}" (unless the document is in another language – then keep the document's language for dialogue). Answer with JSON only:
 {"tytul": string, "postacie": [{"imie": string, "wyglad": string (age, hair, clothes – for drawing), "znak": string (one distinctive feature), "charakter": string}], "miejsca": [{"nazwa": string, "opis": string, "pora": string}], "rekwizyty": [{"nazwa": string, "opis": string (for drawing), "czyj": string (owner name or "")}] (objects that return in several panels; can be empty), "sceny": [{"strona": number, "kadr": number, "postac": string ("" for a caption), "tekst": string, "rodzaj": "mowa"|"mysl"|"krzyk"|"szept"|"narracja", "opis_sceny": string (what the panel shows, for the artist), "miejsce": string (name from "miejsca" or ""), "ujecie": one of ${JSON.stringify(nazwyUjec(jezyk))}, "w_kadrze": [names of characters visible in the panel], "rekwizyty": [names from "rekwizyty" visible in the panel], "gra": [{"imie": string, "emocja": one of ${JSON.stringify(nazwyEmocji(jezyk))}, "robi": string (what the character is doing, a few words)}]}]}
