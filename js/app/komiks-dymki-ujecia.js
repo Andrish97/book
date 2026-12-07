@@ -21,6 +21,7 @@ const naKomputerze = () => window.matchMedia('(pointer: fine)').matches && windo
 
 // Okno dymków ujęcia (strona, kadr – numery w scenariuszu). Zwraca true po zapisie.
 export async function oknoDymkowUjecia(nrStrony, nrKadru) {
+  K.ulozeniaZEdytora(); // dymki przesunięte w edytorze – w oknie w tym samym miejscu (#462)
   const tb = K.scenariuszProjektu();
   const s = tb && scenariuszZTabeli(tb).find((x) => x.nr === nrStrony);
   const k = s?.kadry.find((x) => x.nr === nrKadru);

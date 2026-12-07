@@ -1481,6 +1481,11 @@ mówiącego, rodzaj dymka i tekst.
   w scenariuszu. Ułożenie zapisuje się w częściach kadru, więc pasuje do każdego układu strony i każdej wersji: dymki,
   które są już na stronach, przechodzą w to miejsce, a nowe z [Ustaw dymki] stają tam od razu. [Ustaw od nowa] wraca
   do ułożenia domyślnego.
+  **Dymki należą do ujęcia – jedno ułożenie.** [Złóż strony] stawia dymki z kwestii samo, razem z obrazem ujęcia.
+  Dymek możesz też przesunąć ręcznie w zwykłym edytorze – to zmienia to samo ułożenie, więc dymek stoi tak samo na
+  stronie do druku, na slajdzie i w oknie **Dymki ujęcia**. Osobne ułożenie jest tylko wtedy, gdy slajd ma własny obraz
+  ([Narysuj dla slajdów]) – na start takie jak w druku. W trybie **Książka + slajdy** u góry edytora (i w podglądzie)
+  jest przełącznik **Druk / Slajdy**.
 
 ![Okno Dymki ujęcia: dymki z kwestii na obrazie ujęcia, uchwyt szerokości i czubek ogonka](k-komiks-dymki-ujecia.png)
 

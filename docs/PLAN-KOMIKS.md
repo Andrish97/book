@@ -320,3 +320,4 @@ I asystent jest w 3 miejscach, podejrzewam że niektóre rzeczy też. Trzeba to 
 - „położenie twarzy i tak się myli lepiej zostawić to użytkownikowi” / „dodaj postęp inny też” – ✅ bez AI od położenia dymków, nowy postęp rysowania ujęć i znaczki błędów (#459).
 - „zrób, żeby w podglądzie, jeśli to tryb druk + slajdy, można było przełączyć” / „tak popraw” – ✅ przełącznik Druk / Slajdy w podglądzie, połówki slajdów parami, liczba slajdów w scenariuszu, bez pustych slajdów, świeże miniatury (#460).
 - „tak popraw” (pusta część strony druku) – ✅ miejsca automatyczne rosną i maleją, strona pełna (#461).
+- „dymki mają być grupą z ujęciem zawsze… nie może być dwóch miejsc… edytor zwykły ma też mieć dwa tryby… to jedno źródło” – ✅ jedno ułożenie przy ujęciu, dymki przy składaniu, przesunięcie w edytorze wszędzie, Druk / Slajdy w edytorze (#462).

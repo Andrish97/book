@@ -529,3 +529,11 @@ img:not([src]):not(.zaladowany) { color: transparent; }
 :root[data-postep] { --bezp-gora: calc(env(safe-area-inset-top, 0px) + var(--wys-postepu, 0px)); }
 /* Okna na środku ekranu (komputer): środek liczony od dołu paska postępu, nie od krawędzi ekranu. */
 :root[data-postep]:not([data-zaslonka]) dialog:modal { inset-block-start: var(--wys-postepu, 0px); }
+
+/* Komiks książka + slajdy (#460): przełącznik wersji Druk / Slajdy w pasku podglądu i edytora (#462). */
+.przelacznik-wersji { display: inline-flex; gap: 0; }
+.przelacznik-wersji[hidden] { display: none; }
+.przelacznik-wersji .przycisk { border-radius: 0; }
+.przelacznik-wersji .przycisk:first-child { border-radius: var(--r-m) 0 0 var(--r-m); }
+.przelacznik-wersji .przycisk:last-child { border-radius: 0 var(--r-m) var(--r-m) 0; margin-left: -1px; }
+.przelacznik-wersji .przycisk[aria-pressed="true"] { background: var(--akcent-tlo); color: var(--akcent); font-weight: 600; }

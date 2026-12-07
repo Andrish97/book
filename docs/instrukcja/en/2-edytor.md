@@ -1486,6 +1486,11 @@ it **Place on the page** and the [Draw] / [Again] (AI) and [Upload…] buttons. 
   the dot is the tail tip. You change the text in the script. The arrangement is saved in parts of the panel, so it
   fits any page layout and version: bubbles already on the pages move there, and new ones from [Place bubbles] appear
   there at once. [Reset] returns to the default arrangement.
+  **Bubbles belong to the shot – one arrangement.** [Compose pages] places the bubbles from the lines by itself, together
+  with the shot image. You can also move a bubble by hand in the normal editor – that changes the same arrangement, so
+  the bubble sits the same way on the print page, on the slide and in the **Shot bubbles** window. A separate
+  arrangement exists only when the slide has its own image ([Draw for slides]) – starting as in print. In **Book +
+  slides** mode the top of the editor (and the preview) has a **Print / Slides** switch.
 
 ![The Shot bubbles window: bubbles from the lines on the shot image, the width handle and the tail tip](k-komiks-dymki-ujecia.png)
 

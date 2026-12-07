@@ -59,6 +59,13 @@ export function odswiezPasekEdytora() {
   document.body.classList.toggle('tryb-wzorca', wz);
   document.body.classList.toggle('w-skladance', !wz && typSekcji(biezacaSekcja()) === 'skladanka'); // narzędzia składanki (#233)
   document.body.classList.toggle('w-komiksie', !wz && typSekcji(biezacaSekcja()) === 'komiks'); // narzędzia komiksu (#364)
+  // komiks książka + slajdy (#462): przełącznik Druk / Slajdy także w edytorze
+  const grupaWersji = $('#edytor-wersja');
+  if (grupaWersji) {
+    const kk = stan.projekt?.komiks_kadry;
+    grupaWersji.hidden = !(!wz && typSekcji(biezacaSekcja()) === 'komiks' && kk?.tryb === 'ksiazka-slajdy');
+    for (const x of grupaWersji.querySelectorAll('button')) x.setAttribute('aria-pressed', String((x.dataset.akcja === 'edytor-slajdy') === (kk?.wyglad === 'slajdy')));
+  }
   $('#pasek-wzorca').hidden = !wz;
   if (wz) {
     const w = biezacyWzorzec();
