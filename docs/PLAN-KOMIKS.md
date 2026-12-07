@@ -319,3 +319,4 @@ I asystent jest w 3 miejscach, podejrzewam że niektóre rzeczy też. Trzeba to 
 - „rysowanie się zawiesza i nic nie działa” – ✅ limity czekania na konto i położenie twarzy, bez okna hasła w trakcie rysowania (#458); do potwierdzenia.
 - „położenie twarzy i tak się myli lepiej zostawić to użytkownikowi” / „dodaj postęp inny też” – ✅ bez AI od położenia dymków, nowy postęp rysowania ujęć i znaczki błędów (#459).
 - „zrób, żeby w podglądzie, jeśli to tryb druk + slajdy, można było przełączyć” / „tak popraw” – ✅ przełącznik Druk / Slajdy w podglądzie, połówki slajdów parami, liczba slajdów w scenariuszu, bez pustych slajdów, świeże miniatury (#460).
+- „tak popraw” (pusta część strony druku) – ✅ miejsca automatyczne rosną i maleją, strona pełna (#461).

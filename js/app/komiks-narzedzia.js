@@ -28,7 +28,7 @@ import { czytajPlikTekstu } from '../import-tekstu.js';
 import { otwartySejf } from './sejf-ai.js';
 import { elementKadru } from '../kadry.js';
 import { KOLUMNY_SCENARIUSZA, scenariuszZTabeli, scenariuszDoTabeli } from '../komiks-scenariusz.js';
-import { proporcjaLiczbowo, KSZTALTY, ksztaltAuto, TRYBY_KOMIKSU, MIEJSCA, MIEJSCA_SLAJDU, MIEJSCA_KSIAZKA_SLAJDY, miejscaTrybu, miejsceAuto, miejsceNaSlajdzie, ksztaltMiejsca, najblizszyKsztalt, wymiarUjecia, poleMiejsca, podpowiedzMiejsca, pakujUjecia, kadryZCzesci, UKLADY_STRON } from '../komiks-ujecia.js';
+import { proporcjaLiczbowo, KSZTALTY, ksztaltAuto, TRYBY_KOMIKSU, MIEJSCA, MIEJSCA_SLAJDU, MIEJSCA_KSIAZKA_SLAJDY, MIEJSCA_KSIAZKI, miejscaTrybu, miejsceAuto, miejsceNaSlajdzie, ksztaltMiejsca, najblizszyKsztalt, wymiarUjecia, poleMiejsca, podpowiedzMiejsca, pakujUjecia, kadryZCzesci, UKLADY_STRON } from '../komiks-ujecia.js';
 import { menuPrzy } from './menu-przycisku.js';
 import { generujIWstaw } from './generuj-obraz.js';
 import { JAKOSCI_OBRAZU, szacujObraz, opisKosztu } from '../ai-koszty.js';
@@ -873,11 +873,42 @@ function obszarWersji(p, slajd) {
   const druk = naSlajdach(p) ? p.komiks_kadry?.druk : null;
   return obszarZWydruku(druk?.wydruk || w, druk?.wyglad && druk.wyglad !== 'slajdy' ? druk.wyglad : naSlajdach(p) ? 'ramki' : wygladKadrow(p));
 }
-// Automatyczne miejsca dobierane razem dla strony scenariusza: gdy ujęcia z miejscami z ujęcia nie mieszczą się na
-// stronie, największe automatyczne schodzą o stopień (1/2 → 1/3 → 1/4 → 1/6), aż strona się zmieści. Wybrane ręcznie
-// zostają. Wynik w k._auto (pole robocze, nie trafia do tabeli). Slajdy – bez dopasowania (strona scenariusza to
-// kilka slajdów).
-const DRABINA_MIEJSC = { '1/2': '1/3', '1/3': '1/4', '1/4': '1/6', '1/3k': '1/6k', '2/3': '1/2', 1: '2/3' };
+// Dobór miejsc automatycznych strony (#461): miejsca mogą maleć i rosnąć (do 2× pola), żeby strona była pełna – bez
+// pustych pól obok ujęć. Najlepszy wariant: mieści się na stronie, najpełniejszy, najmniej zmian (log pola) i zmian
+// kształtu (pas ↔ kolumna). Strona przepełniona bez wyjścia – jak dawniej (reszta na następną stronę). Wynik pamiętany.
+const pamiecMiejsc = new Map();
+function dobierzMiejsca(start, auto, tryb, miesciSie, pole) {
+  if (!auto.some(Boolean)) return start;
+  if (miesciSie(start) && pole(start) > 1 - 1e-6) return start;
+  const klucz = `${tryb}|${start.map((m, i) => (auto[i] ? `a${m}` : m)).join(',')}`;
+  if (pamiecMiejsc.has(klucz)) return pamiecMiejsc.get(klucz);
+  const typ = (m) => (MIEJSCA[m][0] >= MIEJSCA[m][1] ? 'p' : 'k');
+  const blisko = (m, x) => Math.abs(Math.log2(poleMiejsca(x) / poleMiejsca(m))) + (typ(x) !== typ(m) ? 0.6 : 0);
+  const ileAuto = auto.filter(Boolean).length;
+  const K = Math.max(2, Math.floor(3000 ** (1 / ileAuto)));
+  const opcje = start.map((m, i) => {
+    if (!auto[i]) return [m];
+    const lista = tryb === 'ksiazka-slajdy' ? MIEJSCA_KSIAZKA_SLAJDY : MIEJSCA_KSIAZKI.filter((x) => poleMiejsca(x) >= poleMiejsca(m) / 2 - 1e-6 && poleMiejsca(x) <= poleMiejsca(m) * 2 + 1e-6);
+    return [...new Set([m, ...lista])].sort((a, b) => blisko(m, a) - blisko(m, b)).slice(0, K);
+  });
+  let najlepszy = null;
+  const idx = opcje.map(() => 0);
+  const ile = opcje.reduce((a, o) => a * o.length, 1);
+  for (let n = 0; n < ile; n += 1) {
+    const lista = idx.map((j, i) => opcje[i][j]);
+    if (miesciSie(lista)) {
+      const ocena = Math.min(1, pole(lista)) * 100 - lista.reduce((a, m, i) => a + blisko(start[i], m), 0);
+      if (!najlepszy || ocena > najlepszy.ocena + 1e-9) najlepszy = { lista, ocena };
+    }
+    for (let i = idx.length - 1; i >= 0; i -= 1) { idx[i] += 1; if (idx[i] < opcje[i].length) break; idx[i] = 0; }
+  }
+  const wynik = najlepszy ? najlepszy.lista : start;
+  if (pamiecMiejsc.size > 500) pamiecMiejsc.clear();
+  pamiecMiejsc.set(klucz, wynik);
+  return wynik;
+}
+// Automatyczne miejsca dobierane razem dla strony scenariusza (dobierzMiejsca); wybrane ręcznie zostają. Wynik w k._auto
+// (pole robocze, nie trafia do tabeli). Slajdy – połówki parami.
 export function uzupelnijAuto(strony, p = stan.projekt) {
   const tryb = trybKomiksu(p);
   if (tryb === 'swobodny') return strony;
@@ -898,30 +929,12 @@ export function uzupelnijAuto(strony, p = stan.projekt) {
     return strony;
   }
   const miesciSie = (lista) => pakujUjecia(lista.map((m, i) => ({ ref: String(i), miejsce: m }))).length <= 1;
+  const pole = (lista) => lista.reduce((a, m) => a + poleMiejsca(m), 0);
   for (const s of strony) {
     const kad = s.kadry;
+    const auto = kad.map((k) => !MIEJSCA[k.naStronie]);
     const start = kad.map((k) => (MIEJSCA[k.naStronie] ? String(k.naStronie) : miejsceAuto(k.ujecie, tryb)));
-    let cur = start;
-    if (!miesciSie(start)) {
-      // warianty automatycznych: każde może zejść po drabinie; najlepszy – mieści się, najpełniejsza strona,
-      // najmniej zmian (duże ujęcia zostają duże)
-      const drabina = (m) => { const l = [m]; while (DRABINA_MIEJSC[l.at(-1)] && l.length < 5) l.push(tryb === 'ksiazka-slajdy' ? '1/6' : DRABINA_MIEJSC[l.at(-1)]); return [...new Set(l)]; };
-      const opcje = kad.map((k, i) => (MIEJSCA[k.naStronie] ? [start[i]] : drabina(start[i])));
-      const ile = opcje.reduce((a, o) => a * o.length, 1);
-      let najlepszy = null;
-      if (ile <= 5000) {
-        const idx = opcje.map(() => 0);
-        for (let n = 0; n < ile; n += 1) {
-          const lista = idx.map((j, i) => opcje[i][j]);
-          if (miesciSie(lista)) {
-            const ocena = lista.reduce((a, m) => a + poleMiejsca(m), 0) * 100 - idx.reduce((a, j, i) => a + j * poleMiejsca(start[i]), 0);
-            if (!najlepszy || ocena > najlepszy.ocena) najlepszy = { lista, ocena };
-          }
-          for (let i = idx.length - 1; i >= 0; i -= 1) { idx[i] += 1; if (idx[i] < opcje[i].length) break; idx[i] = 0; }
-        }
-      }
-      cur = najlepszy ? najlepszy.lista : start;
-    }
+    const cur = dobierzMiejsca(start, auto, tryb, miesciSie, pole);
     kad.forEach((k, i) => { if (MIEJSCA[k.naStronie]) delete k._auto; else k._auto = cur[i]; });
     // książka + slajdy (#460): w wersji slajdów samotna połówka (bez drugiej obok) dostaje cały slajd
     if (tryb === 'ksiazka-slajdy') {

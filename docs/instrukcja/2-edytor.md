@@ -1573,6 +1573,8 @@ Karty to zwykłe tabele **Postacie** i **Miejsca** – zobaczysz je też w oknie
 | **Książka + slajdy** | podpowiedzi 1/3 i 1/6 – w slajdach 1/3 to cały slajd, 1/6 pół | samo albo z gotowych układów | druk ↔ slajdy |
 | **Swobodny** | kształt albo wymiar ujęcia | ręcznie: [Wstaw na stronę] | – (wersję na slajdy zrobisz w kopii projektu) |
 
+Miejsca automatyczne (bez wyboru w scenariuszu) dobierane są razem dla całej strony: ujęcia mogą się zmniejszyć albo powiększyć, żeby strona była pełna – bez pustego pola obok mniejszego ujęcia. Miejsca wybrane ręcznie zostają, a automatyczne dopasowują się do nich.
+
 W trybie **Slajdy** (i w slajdach trybu **Książka + slajdy**) połówki idą parami: ujęcie, które samo zostałoby na pół slajdu, automatycznie dostaje cały slajd, a ręcznie wybrane „pół slajdu” dobiera sąsiednie ujęcie jako drugą połowę. Scenariusz pokazuje przy stronie, ile zajmie slajdów. Po [Złóż strony] zbędne puste strony z szablonu znikają, a miniatury stron rysują się od nowa. W trybie **Książka + slajdy** w **Podglądzie** jest przełącznik **Druk / Slajdy** – te same ujęcia od razu jako strony do druku albo slajdy (slajdy wracają w ostatnim formacie, 16:9 albo 4:3).
 
 1. [Narysuj brakujące ujęcia] – AI rysuje ujęcia bez obrazu (po pytaniu o koszt). Przy każdym ujęciu jest też
