@@ -71,6 +71,7 @@ test('stroje: karta z twarzą, arkusz postaci, strój z arkuszem, strój na stro
   const dlg = strona.locator('#dlg-postacie');
   await dlg.locator('.karta-komiksu:not(.dodaj)').first().click();
   assert.match(await dlg.textContent(), /Stroje dodasz|Jedna postać i jej twarz/);
+  assert.doesNotMatch(await dlg.textContent(), /null/, 'karta postaci bez „null” pod imieniem (#449)');
   await dlg.locator('[data-akcja-karty="twarz-ai"]').click();
   await dlg.locator('[data-pole-obrazu="twarz"] .obraz-karty img').waitFor();
   assert.match(zapytania[0].contents[0].parts.at(-1).text, /^Style: .*Obraz wzorcowy postaci: Ala.*Portret twarzy z przodu/);

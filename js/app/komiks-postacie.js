@@ -167,7 +167,8 @@ function formularz(dlg, rodzaj, karta, rodzic = null) {
   const k = { ...(karta || {}) };
   const f = el('form', { method: 'dialog', class: 'formularz', 'data-rodzaj': rodzaj });
   const tytul = karta?.wiersz != null ? (rodzaj === 'postacie' ? k.imie : k.nazwa) : t(NAPISY[rodzaj].nowa);
-  f.append(el('h2', { tekst: tytul }), rodzaj === 'stroje' ? el('p', { class: 'ciche', tekst: t('komiks.strojPostaci', { imie: k.postac }) }) : null);
+  // Bez „null” w oknie: Element.append wypisuje null jako tekst (#449).
+  f.append(...[el('h2', { tekst: tytul }), rodzaj === 'stroje' ? el('p', { class: 'ciche', tekst: t('komiks.strojPostaci', { imie: k.postac }) }) : null].filter(Boolean));
   for (const [pole, etyk, przyklad, dlugie] of POLA[rodzaj]) {
     const wej = dlugie ? el('textarea', { name: pole, rows: '3' }) : el('input', { name: pole, type: 'text' });
     wej.value = k[pole] || '';

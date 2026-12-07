@@ -307,3 +307,4 @@ I asystent jest w 3 miejscach, podejrzewam że niektóre rzeczy też. Trzeba to 
 - „Szybszy zapis projektu… Kafelki nowych stylów… zrób” – ✅ zapis 4–5× szybszy, miniatury Filmowego półrealizmu i Fotorealizmu (#446).
 - „Ustawienia stylu łącznik nie przyjmuje – dlaczego?” – ✅ baza łącznika przyjmuje styl komiksu i wygląd kadrów (#447).
 - „Żeby AI mógł użyć obrazu z projektu w łączniku… albo ja wgrywam nowy lub wybieram z obrazów projektu” – ✅ obraz stylu i obrazy wzorcowe z projektu w łączniku (#448).
+- „Dziewczynka null – coś takiego widzę przy postaci” – ✅ naprawione (#449).
