@@ -10,7 +10,8 @@ import { generujObraz, PROPORCJE } from '../ai-obrazy.js';
 import { zadanie } from '../ai-dostawcy.js';
 import { otwartySejf } from './sejf-ai.js';
 import { JAKOSCI_OBRAZU, szacujObraz, opisKosztu, kosztZUzycia, zapiszWydatek, wLimicie, wydatki } from '../ai-koszty.js';
-import { planKadrowStrony, rysujPozycje, szacujPozycje, ustawDymki, stronyKomiksu, listaUjec, pozycjeUjec, szacujUjecia, rysujUjecia, zlozStrony, ukladyStrony, ustawPodzial, ustawKolejnosc } from './komiks-narzedzia.js';
+import { planKadrowStrony, rysujPozycje, szacujPozycje, ustawDymki, stronyKomiksu, listaUjec, pozycjeUjec, szacujUjecia, rysujUjecia, opisPostepuUjec, MAX_BLEDOW_Z_RZEDU, zlozStrony, ukladyStrony, ustawPodzial, ustawKolejnosc } from './komiks-narzedzia.js';
+import { postep as pasekPostepu } from '../postep.js';
 import { JAKOSC_KOMIKSU } from '../komiks-ai.js';
 import { stan } from './kontekst.js';
 import { biezacyJezyk, t } from '../jezyk.js';
@@ -77,7 +78,7 @@ function wybraneKadry({ kadry }) {
 
 // informuj(tekst) – linijka w rozmowie: co AI rysuje i za ile (bez pytania o zgodę, E4). Ponad limit miesięczny – błąd.
 const limit = (zl, j) => { if (!wLimicie(zl)) throw new Error(`To przekroczyłoby miesięczny limit wydatków na AI (${opisKosztu(wydatki().limit, j)}) – użytkownik może go zmienić w Ustawieniach konta → Sztuczna inteligencja.`); };
-export async function wykonajLokalne(nazwa, a, { informuj = () => {}, wolaj }) {
+export async function wykonajLokalne(nazwa, a, { informuj = () => {}, wolaj, pasek = null }) {
   const j = biezacyJezyk();
   if (nazwa === 'szacuj_koszt') {
     if (a.strona) { await naStronieKomiksu(a.strona); const p = wybraneKadry(a); return `Strona ${a.strona}: ${p.length} kadrów do narysowania, ok. ${opisKosztu(szacujPozycje(p, a.jakosc || JAKOSC_KOMIKSU), j)}.`; }
@@ -145,8 +146,20 @@ export async function wykonajLokalne(nazwa, a, { informuj = () => {}, wolaj }) {
     limit(zl, j);
     informuj(t('czatAi.rysujeUjecia', { ile: poz.length, zl: opisKosztu(zl, j) }));
     if (a.wzor_stylu) await obrazyProjektuDoModelu([a.wzor_stylu]); // nieznany obraz – błąd przed wydatkiem
-    const w = await rysujUjecia(poz, { jakosc: a.jakosc || JAKOSC_KOMIKSU, ...(a.wzor_stylu != null ? { wzorStylu: a.wzor_stylu } : {}) });
-    return `Narysowano ${w.gotowe} ujęć (${wybrane.map((u) => `${u.strona}/${u.kadr} ${u.ksztalt}`).join(', ')}), koszt ok. ${opisKosztu(w.zl, j)}.${w.pasy.length ? ` Uwaga: ujęcia ${w.pasy.join(', ')} mają pusty jednolity pas (miejsce zostawione na tekst) – narysuj je jeszcze raz (strona i kadry).` : ''} Teraz zloz_strony.`;
+    // postęp na pasku zlecenia (#459): które ujęcie, krok i czas – co sekundę
+    let teraz = null; let start = Date.now();
+    // pasek zlecenia od łącznika albo własny (czat w aplikacji – bez linijki co sekundę w rozmowie)
+    const wlasny = pasek ? null : pasekPostepu(t('komiks.ujeciaRysujTytul'), { razem: poz.length, opoznienie: 0 });
+    const p = pasek || wlasny;
+    const pokaz = () => { if (teraz) p.opis(opisPostepuUjec(teraz, start)); };
+    const zegar = setInterval(pokaz, 1000);
+    let w;
+    try {
+      w = await rysujUjecia(poz, { jakosc: a.jakosc || JAKOSC_KOMIKSU, ...(a.wzor_stylu != null ? { wzorStylu: a.wzor_stylu } : {}), postep: (info) => { if (info.ref !== teraz?.ref) start = Date.now(); teraz = info; p.krok?.(info.nr - 1, info.ile); pokaz(); }, poKazdym: (x) => p.krok?.(x.gotowe + x.bledy.length + x.puste.length, poz.length) });
+    } finally { clearInterval(zegar); wlasny?.koniec(); }
+    const nieudane = [...w.bledy.map((b) => `${b.ref} (${b.blad})`), ...w.pominiete.map((r) => `${r} (nie rysowano – przerwano po ${MAX_BLEDOW_Z_RZEDU} błędach z rzędu)`)];
+    const gotoweRef = poz.map((x) => `${x.strona}/${x.kadr}`).filter((r) => !w.bledy.some((b) => b.ref === r) && !w.pominiete.includes(r));
+    return `Narysowano ${w.gotowe} z ${poz.length} ujęć (${wybrane.filter((u) => gotoweRef.includes(`${u.strona}/${u.kadr}`)).map((u) => `${u.strona}/${u.kadr} ${u.ksztalt}`).join(', ')}), koszt ok. ${opisKosztu(w.zl, j)}.${nieudane.length ? ` Nie udało się: ${nieudane.join('; ')} – narysuj je jeszcze raz (strona i kadry).` : ''}${w.pasy.length ? ` Uwaga: ujęcia ${w.pasy.join(', ')} mają pusty jednolity pas (miejsce zostawione na tekst) – narysuj je jeszcze raz (strona i kadry).` : ''} Teraz zloz_strony.`;
   }
   if (nazwa === 'zloz_strony') {
     const czysty = (l) => l.map((r) => String(r).replace(/\s/g, ''));

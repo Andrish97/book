@@ -4,7 +4,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const zlib = require('node:zlib');
-const { otworz, atrapaPolozen } = require('./pomoc.cjs');
+const { otworz } = require('./pomoc.cjs');
 
 // PNG w × h z koloru zależnego od piksela.
 function png(w, h, kolor) {
@@ -25,7 +25,6 @@ test('pusty pas: polecenie bez „miejsca na dymki”, wykrycie pasa, znaczek i 
   const zapytania = [];
   const kolej = [zPasem, zwykly, niebo];
   await strona.route('https://generativelanguage.googleapis.com/**', async (r) => {
-    if (await atrapaPolozen(r)) return;
     zapytania.push(JSON.parse(r.request().postData() || '{}'));
     const obraz = kolej[(zapytania.length - 1) % kolej.length];
     await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'image/png', data: obraz.toString('base64') } }] } }], usageMetadata: { promptTokenCount: 600, candidatesTokenCount: 1120 } }) });

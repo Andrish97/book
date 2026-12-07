@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const zlib = require('node:zlib');
 const { pathToFileURL } = require('node:url');
-const { otworz, atrapaPolozen } = require('./pomoc.cjs');
+const { otworz } = require('./pomoc.cjs');
 
 const modul = (p) => import(pathToFileURL(path.join(__dirname, '..', 'js', p)).href);
 function png(w, h, [r, g, b]) {
@@ -56,7 +56,6 @@ test('tryby: podpowiedź w scenariuszu, gotowy układ, książka + slajdy z obra
   const { strona, bledy } = await otworz(t);
   const zapytania = [];
   await strona.route('https://generativelanguage.googleapis.com/**', async (r) => {
-    if (await atrapaPolozen(r)) return;
     const z = JSON.parse(r.request().postData() || '{}');
     zapytania.push(z);
     const [a, b] = String(z.generationConfig?.imageConfig?.aspectRatio || '1:1').split(':').map(Number);

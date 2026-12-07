@@ -317,3 +317,4 @@ I asystent jest w 3 miejscach, podejrzewam że niektóre rzeczy też. Trzeba to 
 - „Gemini wygenerował miejsce pod tekst… jednokolorowe pasy – popraw” – ✅ polecenie bez miejsca na dymki, wykrywanie pustego pasa (#456).
 - „Kadr 4 został pusty… Ogonki dymków nie celują w mówiącego… zadanie zawisło na «w trakcie»… Gemini i tak dorysował jej twarz” – ✅ zapis na koncie przed „gotowe”, położenie twarzy → dymek nad mówiącym, limity czasu, głos spoza kadru (#457).
 - „rysowanie się zawiesza i nic nie działa” – ✅ limity czekania na konto i położenie twarzy, bez okna hasła w trakcie rysowania (#458); do potwierdzenia.
+- „położenie twarzy i tak się myli lepiej zostawić to użytkownikowi” / „dodaj postęp inny też” – ✅ bez AI od położenia dymków, nowy postęp rysowania ujęć i znaczki błędów (#459).

@@ -82,7 +82,7 @@ async function wEdytorzeBez(z, pasek) {
   if (z.rodzaj === 'dymki') return { opis: await wykonajLokalne('ustaw_dymki', { kolumna: u.kolumna }, {}) };
   await kluczGemini();
   const informuj = (tekst) => pasek.opis(tekst);
-  if (z.rodzaj === 'kadry' && u.tryb === 'ujecia') return { opis: await wykonajLokalne('rysuj_ujecia', u, { informuj }) }; // #451
+  if (z.rodzaj === 'kadry' && u.tryb === 'ujecia') return { opis: await wykonajLokalne('rysuj_ujecia', u, { informuj, pasek }) }; // #451, pasek z postępem ujęć (#459)
   if (z.rodzaj === 'kadry') return { opis: await wykonajLokalne('rysuj_kadry', u, { informuj }) };
   const { wolajDlaProjektu } = await import('./czat-ai.js');
   return { opis: await wykonajLokalne('generuj_obraz', u, { informuj, wolaj: await wolajDlaProjektu(z.projekt_id) }) };

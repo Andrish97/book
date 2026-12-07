@@ -1589,7 +1589,10 @@ stay). The cards are ordinary **Postacie** (characters) and **Miejsca** (places)
    has a **Cropped in slides** badge). If the model leaves an empty solid band in the image (as if space for text),
    Makietka detects it: the shot gets an **Empty band – draw again** badge. The AI prompt asks for the scene to reach
    the very edges – bubbles are laid over the finished picture later. A job that takes too long (e.g. the AI doesn’t
-   answer) is stopped with a message – it doesn’t hang “in progress” forever.
+   answer) is stopped with a message – it doesn’t hang “in progress” forever. While drawing, the bar shows which shot is
+   being made, what is happening and how long it has taken (e.g. “Shot 2/3 (3 of 8): the AI is drawing the picture… · 0:42”);
+   finished pictures show up right away. An error in one shot doesn’t stop the rest – the shot gets an **Error – draw
+   again** badge (hover to see why) and there is a summary at the end. After 2 errors in a row the rest waits (each shot costs money).
 2. [Compose pages] – Makietka lays the shots out on the pages by their places (rows in reading order; what doesn't fit
    moves to the next page) and puts the images into the panels. Missing pages are added; bubbles and other elements
    stay. [Compose this page] composes one page, [Another layout] – the layout mirrored horizontally. A thumbnail is shown
@@ -1712,7 +1715,7 @@ this: [Draw] is greyed out, but copying the descriptions works.
 
 ### Step 4. Speech bubbles
 
-[Place bubbles] puts bubbles with the script texts into the right panels. When the panel has a picture drawn by the AI, Makietka knows where each character stands (after drawing it asks the AI – the cost is a fraction of a cent): the bubble goes above the speaker’s head and the tail points at them. Without that (e.g. the AI didn’t answer within 30 s or the key safe was locked – it doesn’t ask for the password so as not to hold up drawing), the bubble goes in the panel corner with the tail pointing down. Then:
+[Place bubbles] puts bubbles with the script texts into the right panels – alternately left and right, with the tail pointing down. Where exactly they go is up to you (the AI got the speaker’s position in the picture wrong). Then:
 
 1. Move the bubbles and tail ends to where they fit the drawing.
 2. Fixing the script? Click [Place bubbles] again – only the text changes; bubbles you moved stay where they are.

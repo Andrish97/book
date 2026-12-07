@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const zlib = require('node:zlib');
 const { pathToFileURL } = require('node:url');
-const { otworz, atrapaPolozen } = require('./pomoc.cjs');
+const { otworz } = require('./pomoc.cjs');
 
 const modul = (p) => import(pathToFileURL(path.join(__dirname, '..', 'js', p)).href);
 
@@ -60,7 +60,6 @@ test('ujęcia: rysowanie bez stron, złożenie stron, inny układ, wersja slajdy
   const { strona, bledy } = await otworz(t);
   const zapytania = [];
   await strona.route('https://generativelanguage.googleapis.com/**', async (r) => {
-    if (await atrapaPolozen(r)) return;
     const z = JSON.parse(r.request().postData() || '{}');
     zapytania.push(z);
     const [a, b] = String(z.generationConfig?.imageConfig?.aspectRatio || '1:1').split(':').map(Number);
@@ -166,7 +165,7 @@ test('ujęcia: rysowanie bez stron, złożenie stron, inny układ, wersja slajdy
   // Łącznik: rysuj_ujecia (tylko wskazane kadry, od nowa) i zloz_strony z wariantem.
   const n0 = zapytania.length;
   const r1 = await strona.evaluate(async () => (await import('./js/app/czat-narzedzia-lokalne.js')).wykonajLokalne('rysuj_ujecia', { strona: 1, kadry: [2] }, {}));
-  assert.match(r1, /Narysowano 1 ujęć/);
+  assert.match(r1, /Narysowano 1 z 1 ujęć/);
   assert.equal(zapytania.length, n0 + 1);
   const r2 = await strona.evaluate(async () => (await import('./js/app/czat-narzedzia-lokalne.js')).wykonajLokalne('zloz_strony', { strony: [1], uklad: 2 }, {}));
   assert.match(r2, /Złożono 1 stron.*Strony: 1 – ujęcia 1\/1, 1\/2.*wariantów układu: \d/);

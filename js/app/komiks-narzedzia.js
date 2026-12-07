@@ -348,13 +348,7 @@ export async function ustawDymki({ kolumnaTekstu = null } = {}) {
   };
   let n = 0;
   const dialog = stylKomiksu(p, 'dialog');
-  const wynik = dymkiZTabeli({ strony: stronyKomiksu(p) }, tb, { kolorPostaci: (imie) => kolorPostaci(p, imie), styl: { id: dialog.id, wartosci: wartosciStylu(dialog) }, kolumnaTekstu, wymiaryStrony, noweId: () => `dym_${Date.now().toString(36)}_${(n += 1)}`, uklad: (klucz, { strona, kadr } = {}) => {
-    if (p.komiks_kadry?.dymki?.[klucz]) return p.komiks_kadry.dymki[klucz];
-    // nad głową mówiącego, gdy obraz w kadrze zna położenia postaci (#457)
-    const o = (strona?.obiekty || []).find((x) => x.kadr_nr != null && Number(x.kadr_nr) === kadr && x.zasob);
-    const pol = o && polozenieMowiacego(p.zasoby[o.zasob], klucz);
-    return pol ? ukladZPolozenia(pol, Number(String(klucz).split('|')[3]) || 0) : null;
-  } });
+  const wynik = dymkiZTabeli({ strony: stronyKomiksu(p) }, tb, { kolorPostaci: (imie) => kolorPostaci(p, imie), styl: { id: dialog.id, wartosci: wartosciStylu(dialog) }, kolumnaTekstu, wymiaryStrony, noweId: () => `dym_${Date.now().toString(36)}_${(n += 1)}`, uklad: (klucz) => p.komiks_kadry?.dymki?.[klucz] || null });
   await zaladujCel();
   zaplanujZapis();
   powiadom(t('komiks.ustawionoDymki', { dodane: wynik.dodane, zmienione: wynik.zmienione, usuniete: wynik.usuniete }) + (wynik.pominiete.length ? ` ${t('komiks.pominieto', { lista: wynik.pominiete.slice(0, 3).join('; ') })}` : ''), wynik.pominiete.length > 0);
@@ -607,36 +601,6 @@ export async function pustyPas(dataUrl) {
     return najdluzszy(rzedy) >= prog || krawedz(kolumny) >= prog;
   } catch { return false; }
 }
-// Położenie postaci na obrazie (#457): po narysowaniu ujęcia z postaciami model tekstowy Gemini (tani) podaje środek
-// twarzy każdej widocznej postaci – dymek staje nad głową mówiącego, ogonek celuje w niego. Zapis w zasob.ai.postacie
-// [{ imie, x, y }] (części obrazu). Błąd – bez położeń (dymki jak dotąd).
-export const LIMIT_POLOZENIA_MS = 30000;
-export async function polozeniePostaci(dataUrl, postacie) {
-  const m = /^data:([^;]+);base64,(.*)$/.exec(dataUrl || '');
-  if (!m || !postacie.length) return [];
-  try {
-    // bez pytania o hasło do kluczy i najwyżej 30 s (#458) – położenie jest dodatkiem, nie może wstrzymać rysowania
-    const klucz = (await otwartySejf({ pytaj: false }))?.klucz('gemini');
-    if (!klucz) return [];
-    const lista = postacie.map((p) => `${p.imie}${p.wyglad ? ` (${p.wyglad})` : ''}`).join('; ');
-    const polecenie = `This comic panel image may show these characters: ${lista}. For each character that is visible, give the centre of their face as fractions of the image width and height (x: 0 = left edge, 1 = right edge; y: 0 = top, 1 = bottom). Leave out characters that are not visible. Answer with JSON only: {"postacie":[{"imie":"<name exactly as given>","x":0.42,"y":0.31}]}`;
-    const odp = await zadanie(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL_TEKSTU}:generateContent`, {
-      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': klucz }, signal: globalThis.AbortSignal?.timeout?.(LIMIT_POLOZENIA_MS),
-      body: JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: m[1], data: m[2] } }, { text: polecenie }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0 } }),
-    });
-    const { tekst, uzycie } = tekstZOdpowiedzi(odp);
-    zapiszWydatek(kosztZUzycia(MODEL_TEKSTU, uzycie) || 0, { projekt: stan.projekt, model: MODEL_TEKSTU, rodzaj: 'polozenie' });
-    const dane = JSON.parse(tekst);
-    const bez = (x) => String(x || '').toLowerCase().trim();
-    return (dane?.postacie || []).filter((q) => postacie.some((p) => bez(p.imie) === bez(q.imie)) && q.x >= 0 && q.x <= 1 && q.y >= 0 && q.y <= 1)
-      .map((q) => ({ imie: postacie.find((p) => bez(p.imie) === bez(q.imie)).imie, x: Math.round(q.x * 1000) / 1000, y: Math.round(q.y * 1000) / 1000 }));
-  } catch { return []; }
-}
-const zapiszPolozenia = async (id, dataUrl, postacie) => {
-  if (!postacie?.length) return;
-  const pol = await polozeniePostaci(dataUrl, postacie);
-  if (pol.length) stan.projekt.zasoby[id].ai = { ...(stan.projekt.zasoby[id].ai || {}), postacie: pol };
-};
 // Rysowanie kadrów po kolei (okno [Rysuj kadry] i czat AI): obrazy wzorcowe kart, styl projektu, proporcje kadru.
 // Kadr, który po rysowaniu nie ma obrazu albo ma pusty, to błąd – nie sukces (#443).
 // wzorStylu (#448): obraz stylu tylko dla tego rysowania (nazwa obrazu projektu; "" – bez); domyślnie – z projektu.
@@ -652,7 +616,6 @@ export async function rysujPozycje(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = 
     const dane = await dataUrlZasobu(stan.projekt, w.id).catch(() => '');
     if (!wRamce || await obrazPusty(dane)) { puste.push(x.kadr); continue; }
     if (await pustyPas(dane)) { stan.projekt.zasoby[w.id].ai = { ...(stan.projekt.zasoby[w.id].ai || {}), pustyPas: true }; (wynik.pasy ||= []).push(x.kadr); }
-    await zapiszPolozenia(w.id, dane, x.postacie);
     wynik.gotowe += 1;
   }
   wynik.puste = puste;
@@ -1019,7 +982,7 @@ export function listaUjec(p = stan.projekt) {
       && Math.abs(Math.log(proporcjaLiczbowo(ksztaltUjecia(u.k, p, false)) / proporcjaLiczbowo(ksztaltUjecia(u.k, p, true)))) > 0.2;
     return { ref: u.ref, nr: i + 1, strona: u.s.nr, kadr: u.k.nr, ksztalt: ksztaltUjecia(u.k, p), auto: !u.k.ksztalt && !u.k.naStronie, miejsce: miejsceKadru(u.k, p),
       opis: u.k.opis, obraz: obrazUjecia(p, u.s.nr, u.k.nr, naSlajdach(p)), obrazGlowny: glowny, obrazSlajdu: slajdowy !== glowny ? slajdowy : null, przyciete,
-      pustyPas: Boolean(p.zasoby[obrazUjecia(p, u.s.nr, u.k.nr, naSlajdach(p))]?.ai?.pustyPas),
+      pustyPas: Boolean(p.zasoby[obrazUjecia(p, u.s.nr, u.k.nr, naSlajdach(p))]?.ai?.pustyPas), blad: bledyUjec.get(u.ref, p) || null,
       naStronie: strona.get(u.ref)?.nr ?? null, poczatek: strona.get(u.ref)?.poczatek ?? false, kwestii: u.k.kwestie.filter((q) => q.tekst).length };
   });
 }
@@ -1043,25 +1006,66 @@ export function pozycjeUjec(wybrane, { slajd = null } = {}) {
 export const szacujUjecia = (pozycje, jakosc = JAKOSC_KOMIKSU) => pozycje.reduce((a, x) => a + szacujObraz({ ...JAKOSCI_OBRAZU[jakosc], znakiOpisu: x.opis.length + 300, wzorce: x.obrazy.length + zWzoremStylu() }), 0);
 // Rysowanie ujęć bez stron: obraz w kształcie ujęcia trafia do obrazów projektu z przypisaniem do kadru scenariusza
 // (obraz dla slajdów – z wersja: 'slajdy').
-export async function rysujUjecia(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = () => {}, wzorStylu = wzorStyluProjektu(stan.projekt) } = {}) {
-  const wynik = { zl: 0, gotowe: 0, puste: [], pasy: [] };
-  for (const x of pozycje) {
-    postep(wynik.gotowe + 1);
-    const wzorce = (await Promise.all(x.obrazy.map(wzorzecKarty))).filter(Boolean);
-    const w = await generujIWstaw({ opis: x.opis, jakosc, proporcja: x.ksztalt, wzorce, styl: stylProjektu(stan.projekt), wzorStylu: wzorStylu || null, naStrone: false, potwierdzono: true });
-    wynik.zl += w.zl;
-    const dane = await dataUrlZasobu(stan.projekt, w.id).catch(() => '');
-    if (await obrazPusty(dane)) { wynik.puste.push(`${x.strona}/${x.kadr}`); continue; }
-    // pusty pas (#456) – obraz zostaje, ujęcie dostaje znaczek i ostrzeżenie (narysuj jeszcze raz)
-    if (await pustyPas(dane)) { stan.projekt.zasoby[w.id].ai = { ...(stan.projekt.zasoby[w.id].ai || {}), pustyPas: true }; wynik.pasy.push(`${x.strona}/${x.kadr}`); }
-    stan.projekt.zasoby[w.id].ujecie = { strona: x.strona, kadr: x.kadr, ...(x.slajd ? { wersja: 'slajdy' } : {}) };
-    zaplanujZapis(); // przypisanie od razu w zapisie (#457)
-    await zapiszPolozenia(w.id, dane, x.postacie);
-    wynik.gotowe += 1;
+// Postęp i błędy rysowania ujęć (#459): postep({ nr, ile, ref, krok }) przy każdym kroku, poKazdym(wynik) po każdym
+// ujęciu (galeria pokazuje obraz od razu). Błąd jednego ujęcia nie przerywa reszty – ujęcie dostaje znaczek (bledyUjec);
+// po MAX_BLEDOW_Z_RZEDU błędach z rzędu (np. brak środków u dostawcy) reszta czeka – każde ujęcie kosztuje.
+const bledy = new Map();
+export const bledyUjec = {
+  get: (ref, p = stan.projekt) => bledy.get(`${p?.id}|${ref}`),
+  set: (ref, b, p = stan.projekt) => bledy.set(`${p?.id}|${ref}`, b),
+  delete: (ref, p = stan.projekt) => bledy.delete(`${p?.id}|${ref}`),
+};
+export const MAX_BLEDOW_Z_RZEDU = 2;
+export async function rysujUjecia(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = () => {}, poKazdym = () => {}, wzorStylu = wzorStyluProjektu(stan.projekt) } = {}) {
+  const wynik = { zl: 0, gotowe: 0, ile: pozycje.length, puste: [], pasy: [], bledy: [], pominiete: [] };
+  let zRzedu = 0;
+  for (const [i, x] of pozycje.entries()) {
+    const ref = `${x.strona}/${x.kadr}`;
+    if (zRzedu >= MAX_BLEDOW_Z_RZEDU) { wynik.pominiete.push(ref); continue; }
+    const krok = (k) => postep({ nr: i + 1, ile: pozycje.length, ref, krok: k });
+    try {
+      krok('wzorce');
+      const wzorce = (await Promise.all(x.obrazy.map(wzorzecKarty))).filter(Boolean);
+      krok('rysuje');
+      const w = await generujIWstaw({ opis: x.opis, jakosc, proporcja: x.ksztalt, wzorce, styl: stylProjektu(stan.projekt), wzorStylu: wzorStylu || null, naStrone: false, potwierdzono: true });
+      wynik.zl += w.zl;
+      krok('sprawdza');
+      const dane = await dataUrlZasobu(stan.projekt, w.id).catch(() => '');
+      if (await obrazPusty(dane)) { wynik.puste.push(ref); bledyUjec.set(ref, t('komiks.ujecieBlad')); zRzedu += 1; continue; }
+      // pusty pas (#456) – obraz zostaje, ujęcie dostaje znaczek i ostrzeżenie (narysuj jeszcze raz)
+      if (await pustyPas(dane)) { stan.projekt.zasoby[w.id].ai = { ...(stan.projekt.zasoby[w.id].ai || {}), pustyPas: true }; wynik.pasy.push(ref); }
+      stan.projekt.zasoby[w.id].ujecie = { strona: x.strona, kadr: x.kadr, ...(x.slajd ? { wersja: 'slajdy' } : {}) };
+      zaplanujZapis(); // przypisanie od razu w zapisie (#457)
+      bledyUjec.delete(ref);
+      zRzedu = 0;
+      wynik.gotowe += 1;
+    } catch (e) {
+      wynik.bledy.push({ ref, blad: e?.message || String(e) });
+      bledyUjec.set(ref, e?.message || String(e));
+      zRzedu += 1;
+    } finally {
+      poKazdym(wynik);
+    }
   }
   zaplanujZapis();
   if (wynik.puste.length) throw new Error(t('komiks.kadryPuste', { kadry: wynik.puste.join(', '), zl: opisKosztu(wynik.zl, biezacyJezyk()) }));
+  // nic się nie udało – jak dawniej błąd (np. zły klucz), z komunikatem dostawcy
+  if (!wynik.gotowe && wynik.bledy.length) throw new Error(wynik.bledy[0].blad);
   return wynik;
+}
+const KROKI_UJEC = { wzorce: 'komiks.krokWzorce', rysuje: 'komiks.krokRysuje', sprawdza: 'komiks.krokSprawdza' };
+// Tekst postępu (#459): które ujęcie, który krok i ile trwa (od startu ujęcia).
+export function opisPostepuUjec({ nr, ile, ref, krok }, startMs, teraz = Date.now()) {
+  const s = Math.max(0, Math.round((teraz - startMs) / 1000));
+  return t('komiks.postepUjecia', { ref, nr, ile, krok: t(KROKI_UJEC[krok] || KROKI_UJEC.rysuje), czas: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` });
+}
+// Podsumowanie rysowania ujęć (#459): ile z ilu, koszt, nieudane i pominięte.
+export function podsumowanieUjec(w) {
+  return [
+    t('komiks.ujeciaPodsumowanie', { gotowe: w.gotowe, ile: w.ile, zl: opisKosztu(w.zl, biezacyJezyk()) }),
+    w.bledy.length ? t('komiks.ujeciaBledy', { lista: w.bledy.map((b) => `${b.ref} (${b.blad})`).join('; ') }) : '',
+    w.pominiete.length ? t('komiks.ujeciaPominiete', { n: MAX_BLEDOW_Z_RZEDU, lista: w.pominiete.join(', ') }) : '',
+  ].filter(Boolean).join(' ');
 }
 // Obraz z urządzenia jako ujęcie kadru (podmiana obrazu z AI); slajd – obraz dla slajdów.
 export async function wgrajUjecie(plik, strona, kadr, { slajd = false } = {}) {
@@ -1368,26 +1372,9 @@ export function kwestieKadru(s, k) {
   });
 }
 // Ułożenie dymka w kadrze: zapisane przy ujęciu albo domyślne (na zmianę z lewej i prawej, schodkami w dół).
-// Dymek nad głową mówiącego (#457): pol – środek twarzy (części kadru), i – która kwestia tej postaci w kadrze.
-export function ukladZPolozenia(pol, i = 0) {
-  const w = 0.38;
-  const x = Math.min(0.98 - w, Math.max(0.02, pol.x - w / 2));
-  const nad = pol.y >= 0.3;
-  const y = nad ? Math.max(0.02, Math.min(pol.y - 0.2, pol.y - 0.3 + i * 0.13)) : Math.min(0.85, pol.y + 0.14 + i * 0.13);
-  return { x, y, w, ox: pol.x, oy: Math.min(0.98, Math.max(0.02, pol.y + (nad ? -0.08 : 0.08))) };
-}
-// Położenie mówiącego z obrazu (zasob.ai.postacie) dla klucza dymka „strona|kadr|postać|która”.
-export function polozenieMowiacego(zasob, klucz) {
-  const [, , postac] = String(klucz).split('|');
-  return (zasob?.ai?.postacie || []).find((q) => bezOgonkowDialogu(q.imie) === postac) || null;
-}
 export function ukladDymka(klucz, nr, rodzaj = 'mowa', p = stan.projekt) {
   const z = p.komiks_kadry?.dymki?.[klucz];
   if (z) return { ...z };
-  // bez zapisanego ułożenia – nad głową mówiącego, gdy wiadomo, gdzie stoi (#457)
-  const [a, b, , i] = String(klucz).split('|');
-  const pol = rodzaj === 'narracja' ? null : polozenieMowiacego(p.zasoby?.[obrazUjecia(p, Number(a), Number(b), naSlajdach(p))], klucz);
-  if (pol) return ukladZPolozenia(pol, Number(i) || 0);
   const w = 0.42; const x = nr % 2 ? 1 - w - 0.03 : 0.03; const y = Math.min(0.7, 0.03 + nr * 0.14);
   return { x, y, w, ...(rodzaj === 'narracja' ? { ox: null, oy: null } : { ox: x + w * (nr % 2 ? 0.7 : 0.3), oy: Math.min(0.95, y + 0.3) }) };
 }

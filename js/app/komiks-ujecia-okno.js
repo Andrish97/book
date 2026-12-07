@@ -3,7 +3,7 @@
 // stronie, [Złóż strony], [Inny układ], przeciąganie ujęć (#452), obraz dla slajdów (książka + slajdy). Tryb swobodny –
 // lista ujęć z [Wstaw na stronę] (układanie ręczne). Obrazy rysuje AI; strony zmieniają się w danych projektu.
 
-import { listaUjec, pozycjeUjec, szacujUjecia, rysujUjecia, wgrajUjecie, zlozStrony, ukladyStrony, stronyKomiksu, wersjaKomiksu, przelaczWersje, FORMATY_DRUKU_KOMIKSU, formatDrukuKomiksu, ustawPoczatekStrony, przeniesUjecie, przesunUjecie, trybKomiksu, ustawTrybKomiksu, gotoweUkladyStrony, ustawUkladStrony, wstawUjecieNaStrone, stronaReczna } from './komiks-narzedzia.js';
+import { listaUjec, pozycjeUjec, szacujUjecia, rysujUjecia, opisPostepuUjec, podsumowanieUjec, wgrajUjecie, zlozStrony, ukladyStrony, stronyKomiksu, wersjaKomiksu, przelaczWersje, FORMATY_DRUKU_KOMIKSU, formatDrukuKomiksu, ustawPoczatekStrony, przeniesUjecie, przesunUjecie, trybKomiksu, ustawTrybKomiksu, gotoweUkladyStrony, ustawUkladStrony, wstawUjecieNaStrone, stronaReczna } from './komiks-narzedzia.js';
 import { NAJWIECEJ_NA_SLAJDZIE } from '../kadry.js';
 import { rodzajKsztaltu, TRYBY_KOMIKSU, pakujUjecia, kadryZCzesci } from '../komiks-ujecia.js';
 import { wymiaryFormatu } from '../projekt.js';
@@ -13,6 +13,7 @@ import { opisKosztu } from '../ai-koszty.js';
 import { adresZasobu } from '../zasoby.js';
 import { ikona } from '../ikony.js';
 import { potwierdz, powiadom } from '../ui.js';
+import { postep as pasekPostepu } from '../postep.js';
 import { stan } from './kontekst.js';
 import { t, biezacyJezyk } from '../jezyk.js';
 
@@ -35,15 +36,28 @@ const KLUCZE_MIEJSC = { 1: 'cala', '1/2': 'pol', '1/2k': 'polK', '1/3': 'trzecia
 export const nazwaMiejsca = (m, tryb = trybKomiksu()) => (tryb === 'slajdy' ? t(`komiks.miejsceSlajdu_${KLUCZE_MIEJSC[m] || 'cala'}`) : t(`komiks.miejsce_${KLUCZE_MIEJSC[m] || 'trzecia'}`));
 
 // Rysowanie ujęć z pytaniem o koszt (galeria i scenariusz). slajd – obraz dla slajdów. Zwraca wynik albo null.
-export async function rysujZPotwierdzeniem(wybrane, { jakosc = JAKOSC_KOMIKSU, slajd = null, postep = () => {} } = {}) {
+// Postęp (#459): pasek „Ujęcie 2/3 (3 z 8): AI rysuje obraz… · 0:42” (czas tyka co sekundę), postep(tekst) – ten sam
+// tekst dla okna, poKazdym – po każdym ujęciu (obraz widać od razu). Na końcu podsumowanie z nieudanymi ujęciami.
+export async function rysujZPotwierdzeniem(wybrane, { jakosc = JAKOSC_KOMIKSU, slajd = null, postep = () => {}, poKazdym = () => {} } = {}) {
   const poz = pozycjeUjec(wybrane, { slajd });
   const zl = opisKosztu(szacujUjecia(poz, jakosc), biezacyJezyk());
   if (!await potwierdz(t('komiks.ujeciaRysujTytul'), t('komiks.ujeciaRysujPytanie', { ile: poz.length, zl }), t('komiks.ujeciaRysujTak'))) return null;
-  const w = await rysujUjecia(poz, { jakosc, postep: (i) => postep(i, poz.length) });
-  powiadom(t('komiks.ujeciaGotowe', { ile: w.gotowe, zl: opisKosztu(w.zl, biezacyJezyk()) }));
-  // pusty pas na obrazie (#456) – ostrzeżenie, ujęcie ze znaczkiem
-  if (w.pasy?.length) powiadom(t('komiks.ujeciaPustyPas', { lista: w.pasy.join(', ') }), true);
-  return w;
+  const pasek = pasekPostepu(t('komiks.ujeciaRysujTytul'), { razem: poz.length, opoznienie: 0 });
+  let teraz = null; let start = Date.now();
+  const pokaz = () => { if (!teraz) return; const tekst = opisPostepuUjec(teraz, start); pasek.opis(tekst); postep(tekst); };
+  const zegar = setInterval(pokaz, 1000);
+  try {
+    const w = await rysujUjecia(poz, {
+      jakosc,
+      postep: (info) => { if (info.ref !== teraz?.ref) start = Date.now(); teraz = info; pasek.krok(info.nr - 1, info.ile); pokaz(); },
+      poKazdym: (x) => { pasek.krok(x.gotowe + x.bledy.length + x.puste.length, poz.length); poKazdym(x); },
+    });
+    const bledy = w.bledy.length || w.pominiete.length;
+    powiadom(`${podsumowanieUjec(w)}${w.gotowe ? ` ${t('komiks.ujeciaDalej')}` : ''}`, Boolean(bledy));
+    // pusty pas na obrazie (#456) – ostrzeżenie, ujęcie ze znaczkiem
+    if (w.pasy?.length) powiadom(t('komiks.ujeciaPustyPas', { lista: w.pasy.join(', ') }), true);
+    return w;
+  } finally { clearInterval(zegar); pasek.koniec(); }
 }
 
 // Miniatura układu strony (SVG): prostokąty kadrów w proporcjach strony.
@@ -76,7 +90,7 @@ export function galeriaUjec(kontener, { poZmianie = () => {}, zamknijStudio = nu
     blad.hidden = true;
     try {
       trwa = true;
-      await rysujZPotwierdzeniem(wybrane, { jakosc, slajd, postep: (i, ile) => { stanTekst.textContent = t('komiks.ujeciaRysuje', { i, ile }); odswiezPrzyciski(); } });
+      await rysujZPotwierdzeniem(wybrane, { jakosc, slajd, postep: (tekst) => { stanTekst.textContent = tekst; odswiezPrzyciski(); }, poKazdym: () => { odswiez(); } });
     } catch (e) { pokazBlad(e); } finally { trwa = false; stanTekst.textContent = ''; odswiez(); poZmianie(); }
   }
   // Składanie: strony ułożone ręcznie (#455) zostają – pytanie, czy złożyć je mimo to. Jedna strona (strony = [nr]) –
@@ -161,6 +175,7 @@ export function galeriaUjec(kontener, { poZmianie = () => {}, zamknijStudio = nu
         el('span', { class: 'ciche', tekst: `${opisMiejsca} · ${t('komiks.ujecieZeScenariusza', { strona: u.strona, kadr: u.kadr })}` }),
         u.przyciete && slajdy ? el('span', { class: 'znacznik-uwagi', tekst: t('komiks.ujeciePrzycieteSlajd') }) : null,
         u.pustyPas ? el('span', { class: 'znacznik-uwagi', 'data-pusty-pas': '', tekst: t('komiks.ujeciePustyPas') }) : null,
+        u.blad ? el('span', { class: 'znacznik-uwagi', 'data-blad-ujecia': '', title: u.blad, tekst: t('komiks.ujecieBlad') }) : null,
         u.opis ? el('span', { class: 'ciche opis-ujecia', tekst: u.opis }) : null),
       el('div', { class: 'przyciski-ujecia' },
         przycisk(u.obrazGlowny ? t('komiks.ujecieJeszczeRaz') : t('komiks.ujecieNarysuj'), 'iskry', () => rysuj([u]), { 'data-ujecia-akcja': 'rysuj', 'data-ai': '' }),

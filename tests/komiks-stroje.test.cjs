@@ -5,7 +5,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { otworz, krokKomiksu, zMenu, PNG_2X2, atrapaPolozen } = require('./pomoc.cjs');
+const { otworz, krokKomiksu, zMenu, PNG_2X2 } = require('./pomoc.cjs');
 
 const modul = (p) => import(pathToFileURL(path.join(__dirname, '..', 'js', p)).href);
 
@@ -48,7 +48,6 @@ test('stroje: karta z twarzą, arkusz postaci, strój z arkuszem, strój na stro
   const { strona, bledy } = await otworz(t);
   const zapytania = [];
   await strona.route('https://generativelanguage.googleapis.com/**', async (r) => {
-    if (await atrapaPolozen(r)) return;
     zapytania.push(JSON.parse(r.request().postData() || '{}'));
     await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'image/png', data: PNG_2X2.toString('base64') } }] } }], usageMetadata: { promptTokenCount: 600, candidatesTokenCount: 1120 } }) });
   });
@@ -152,7 +151,6 @@ test('kadry: pusty obraz to błąd, nie sukces; „Usuń napisy z obrazu” popr
   const zapytania = [];
   let obraz = png(255, 255, 255); // biała kartka zamiast kadru
   await strona.route('https://generativelanguage.googleapis.com/**', async (r) => {
-    if (await atrapaPolozen(r)) return;
     zapytania.push(JSON.parse(r.request().postData() || '{}'));
     await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'image/png', data: obraz.toString('base64') } }] } }], usageMetadata: { promptTokenCount: 600, candidatesTokenCount: 1120 } }) });
   });

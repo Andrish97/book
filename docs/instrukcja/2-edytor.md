@@ -1579,7 +1579,10 @@ Karty to zwykłe tabele **Postacie** i **Miejsca** – zobaczysz je też w oknie
    takie ujęcie ma znaczek **W slajdach przycięte**). Gdy model zostawi na obrazie pusty, jednolity pas (jakby
    miejsce na tekst), Makietka to wykryje: ujęcie dostaje znaczek **Pusty pas – narysuj jeszcze raz**. Polecenie dla AI
    każe rysować scenę do samych krawędzi – dymki nakłada się później na gotowy obraz. Zlecenie, które trwa za długo
-   (np. AI nie odpowiada), zostaje przerwane z komunikatem – nie wisi bez końca „w trakcie”.
+   (np. AI nie odpowiada), zostaje przerwane z komunikatem – nie wisi bez końca „w trakcie”. W trakcie rysowania pasek
+   pokazuje, które ujęcie powstaje, co się z nim dzieje i ile to trwa (np. „Ujęcie 2/3 (3 z 8): AI rysuje obraz… · 0:42”);
+   gotowe obrazy widać od razu. Błąd jednego ujęcia nie przerywa reszty – ujęcie dostaje znaczek **Błąd – narysuj jeszcze
+   raz** (po najechaniu widać powód), a na końcu jest podsumowanie. Po 2 błędach z rzędu reszta czeka (każde ujęcie kosztuje).
 2. [Złóż strony] – Makietka układa ujęcia na stronach według ich miejsc (rzędy w kolejności czytania; co się nie
    mieści, przechodzi na następną stronę) i wstawia obrazy w kadry. Brakujące strony dochodzą; dymki i inne elementy
    zostają. [Złóż tę stronę] składa jedną stronę, [Inny układ] – odbicie układu w poziomie. Obok widać miniaturę.
@@ -1699,7 +1702,7 @@ to: [Rysuj] jest wyszarzony, a kopiowanie opisów działa.
 
 ### Krok 4. Dymki
 
-[Ustaw dymki] stawia dymki z tekstami ze scenariusza w odpowiednich kadrach. Gdy kadr ma obraz narysowany przez AI, Makietka wie, gdzie stoi każda postać (po narysowaniu pyta o to AI – koszt to ułamek grosza): dymek staje nad głową mówiącego, a ogonek celuje w niego. Bez tej wiedzy (np. AI nie odpowiedziało w 30 s albo sejf kluczy był zamknięty – o hasło nie pyta, żeby nie wstrzymywać rysowania) dymek staje w rogu kadru z ogonkiem w dół. Potem:
+[Ustaw dymki] stawia dymki z tekstami ze scenariusza w odpowiednich kadrach – na zmianę z lewej i prawej, z ogonkiem w dół. Gdzie dokładnie mają stać, decydujesz Ty (AI myliło się przy szukaniu mówiącego na obrazie). Potem:
 
 1. Przesuń dymki i końce ogonków tam, gdzie pasują do rysunku.
 2. Poprawiasz scenariusz? Kliknij znów [Ustaw dymki] – zmieni się tylko tekst; przesunięte dymki zostają na miejscu.

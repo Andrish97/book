@@ -131,7 +131,9 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {} } = {})
     if (trwa) return;
     zapiszOdRazu();
     trwa = true;
-    try { await rysujZPotwierdzeniem(wybrane); } catch (e) { powiadom(e.message, true); } finally { trwa = false; rysuj(); poZmianie(); }
+    // po każdym ujęciu obraz od razu przy kadrze (#459) – chyba że ktoś właśnie pisze w scenariuszu
+    const piszeTu = () => lista.contains(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    try { await rysujZPotwierdzeniem(wybrane, { poKazdym: () => { if (!piszeTu()) rysuj(); } }); } catch (e) { powiadom(e.message, true); } finally { trwa = false; rysuj(); poZmianie(); }
   };
   const ujecieKadru = (s, k, info) => {
     const id = K.obrazUjecia(stan.projekt, s.nr, k.nr, wyglad === 'slajdy');
@@ -183,7 +185,9 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {} } = {})
     }) : null;
     if (dymki) dymki.dataset.ujecieAkcja = 'dymki';
     const pas = id && stan.projekt.zasoby[id]?.ai?.pustyPas ? el('span', { class: 'znacznik-uwagi', 'data-pusty-pas': '', tekst: t('komiks.ujeciePustyPas') }) : null; // #456
-    return el('figure', { class: `ujecie-kadru${adres ? '' : ' pusty'}`, 'data-ujecie-kadru': `${s.nr}/${k.nr}` }, obraz, pas, pola,
+    const bladUj = K.bledyUjec.get(`${s.nr}/${k.nr}`); // #459 – ostatnie rysowanie tego ujęcia się nie udało
+    const znakBledu = bladUj ? el('span', { class: 'znacznik-uwagi', 'data-blad-ujecia': '', title: bladUj, tekst: t('komiks.ujecieBlad') }) : null;
+    return el('figure', { class: `ujecie-kadru${adres ? '' : ' pusty'}`, 'data-ujecie-kadru': `${s.nr}/${k.nr}` }, obraz, pas, znakBledu, pola,
       el('div', { class: 'przyciski-ujecia' }, narysuj, przycisk(t('komiks.ujecieWgraj'), 'obraz', () => plik.click()), plik, dymki));
   };
   // Ułamek strony do napisu: 0,8333 → „5/6”.
