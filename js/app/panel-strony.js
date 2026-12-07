@@ -64,7 +64,10 @@ export function odswiezPasekEdytora() {
   if (grupaWersji) {
     const kk = stan.projekt?.komiks_kadry;
     grupaWersji.hidden = !(!wz && typSekcji(biezacaSekcja()) === 'komiks' && kk?.tryb === 'ksiazka-slajdy');
-    for (const x of grupaWersji.querySelectorAll('button')) x.setAttribute('aria-pressed', String((x.dataset.akcja === 'edytor-slajdy') === (kk?.wyglad === 'slajdy')));
+    // dwie sekcje (#467): wersja z sekcji bieżącej strony; jedna sekcja – z wyglądu kadrów
+    const sek = biezacaSekcja();
+    const slajdy = sek?.komiks_wersja === 'slajdy' || (!(stan.projekt?.sekcje || []).some((x) => x.komiks_wersja === 'slajdy') && kk?.wyglad === 'slajdy');
+    for (const x of grupaWersji.querySelectorAll('button')) x.setAttribute('aria-pressed', String((x.dataset.akcja === 'edytor-slajdy') === slajdy));
   }
   $('#pasek-wzorca').hidden = !wz;
   if (wz) {

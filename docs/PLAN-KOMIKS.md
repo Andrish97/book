@@ -325,3 +325,4 @@ I asystent jest w 3 miejscach, podejrzewam że niektóre rzeczy też. Trzeba to 
 - „dymki w dymkach ujęcia nie pokazują prawdziwego rozmiaru i stylu” / „dymki slajdów a druku dalej się różnią wielkościowo i położeniem” – ✅ skala i miejsce względem obrazu, prawdziwe dymki w oknie (#464).
 - „w trybie slajdów dodaj lekki czarny rozdzielnik, jeśli są dwa ujęcia” – ✅ (#465).
 - błąd „reading 'sekcja'” przy przełączeniu na druk – ✅ (#466).
+- „musimy móc eksportować i tak, i tak… ograniczyć ten tryb do 1/3 i 1/6” – ✅ dwie sekcje (druk i slajdy), 1/3 i 1/6, strona = 3 slajdy (#467).

@@ -14,7 +14,7 @@ import { stan } from './kontekst.js';
 import { zapiszBiezacyCel, zaladujCel, zaplanujZapis } from './zapis.js';
 import { t, biezacyJezyk } from '../jezyk.js';
 import * as K from './komiks-narzedzia.js';
-import { KSZTALTY, MIEJSCA_KSIAZKI, MIEJSCA_SLAJDU, wymiarUjecia } from '../komiks-ujecia.js';
+import { KSZTALTY, MIEJSCA_KSIAZKI, MIEJSCA_SLAJDU, MIEJSCA_KSIAZKA_SLAJDY, wymiarUjecia } from '../komiks-ujecia.js';
 import { nazwaKsztaltu, nazwaMiejsca, rysujZPotwierdzeniem } from './komiks-ujecia-okno.js';
 import { powiadom } from '../ui.js';
 
@@ -75,7 +75,7 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {} } = {})
   // tryb komiksu (#454): miejsca na stronie (książka, slajdy, książka + slajdy) albo kształt i wymiar (swobodny)
   const wyglad = wygladKadrow(stan.projekt);
   const tryb = K.trybKomiksu();
-  const miejscaListy = tryb === 'slajdy' ? MIEJSCA_SLAJDU : MIEJSCA_KSIAZKI;
+  const miejscaListy = tryb === 'slajdy' ? MIEJSCA_SLAJDU : tryb === 'ksiazka-slajdy' ? MIEJSCA_KSIAZKA_SLAJDY : MIEJSCA_KSIAZKI; // #467
   const naSlajdzie = wyglad === 'slajdy' && tryb === 'ksiazka-slajdy';
 
   // Zapis na bieżąco: po chwili od ostatniej zmiany do tabeli; emocje i działania tylko postaci, które są w kadrze.

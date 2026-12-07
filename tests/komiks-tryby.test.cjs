@@ -122,12 +122,12 @@ test('tryby: podpowiedź w scenariuszu, gotowy układ, książka + slajdy z obra
   assert.equal(zapytania[n0].generationConfig.imageConfig.aspectRatio, '16:9', 'obraz dla slajdu – kształt slajdu');
   const u1 = (await strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).listaUjec()))[0];
   assert.ok(u1.obrazSlajdu && u1.obrazSlajdu !== u1.obrazGlowny);
+  // dwie sekcje (#467): wersja 16:9 – przejście do sekcji slajdów; slajd z obrazem dla slajdów, druk – z obrazem z książki
   await dlg.locator('select[name="wersja-komiksu"]').selectOption('16:9');
-  await strona.click('#potwierdz-tak');
-  await strona.waitForFunction(() => window.seriodruk.stan.projekt.komiks_kadry?.wyglad === 'slajdy' && !document.querySelector('#dlg-potwierdz').open);
-  await strona.waitForFunction((id) => window.seriodruk.stan.projekt.strony.flatMap((s) => s.obiekty || []).some((o) => o.z_ujecia?.strona === 1 && o.z_ujecia.kadr === 1 && o.zasob === id), u1.obrazSlajdu, { timeout: 10000 }).catch(() => {});
-  const wKadrze = await strona.evaluate(() => window.seriodruk.stan.projekt.strony.flatMap((s) => s.obiekty || []).find((o) => o.z_ujecia?.strona === 1 && o.z_ujecia.kadr === 1)?.zasob);
-  assert.equal(wKadrze, u1.obrazSlajdu, 'na slajdzie – obraz dla slajdów');
+  if (await strona.locator('#dlg-potwierdz[open]').count()) await strona.click('#potwierdz-tak');
+  await strona.waitForFunction(() => { const p = window.seriodruk.stan.projekt; const st = p.strony[window.seriodruk.stan.indeks]; return p.sekcje.find((s) => s.id === st?.sekcja)?.komiks_wersja === 'slajdy'; }, null, { timeout: 15000 });
+  const wKadrach = await strona.evaluate(() => { const p = window.seriodruk.stan.projekt; return p.sekcje.filter((s) => s.typ === 'komiks').map((s) => p.strony.filter((st) => st.sekcja === s.id).flatMap((st) => st.obiekty || []).find((o) => o.z_ujecia?.strona === 1 && o.z_ujecia.kadr === 1)?.zasob); });
+  assert.deepEqual(wKadrach, [u1.obrazGlowny, u1.obrazSlajdu], 'druk – obraz z książki, slajd – obraz dla slajdów');
 
   // Tryb swobodny: bez składania, wymiar w scenariuszu, wstawienie ujęcia na stronę.
   await dlg.locator('select[name="tryb-komiksu"]').selectOption('swobodny');

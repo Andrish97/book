@@ -89,7 +89,10 @@ export const MIEJSCA_KSIAZKI = ['1', '1/2', '1/2k', '1/3', '1/3k', '2/3', '2/3k'
 export const MIEJSCA_SLAJDU = ['1', '1/2k'];
 export const MIEJSCA_KSIAZKA_SLAJDY = ['1/3', '1/6'];
 export const poleMiejsca = (m) => (MIEJSCA[m] ? MIEJSCA[m][0] * MIEJSCA[m][1] : 0);
-export const miejscaTrybu = (tryb) => (tryb === 'slajdy' ? MIEJSCA_SLAJDU : tryb === 'swobodny' ? [] : MIEJSCA_KSIAZKI);
+// Książka + slajdy (#467): tylko 1/3 (pas – cały slajd) i 1/6 (pół rzędu – pół slajdu); strona druku = 3 rzędy = 3 slajdy.
+export const miejscaTrybu = (tryb) => (tryb === 'slajdy' ? MIEJSCA_SLAJDU : tryb === 'swobodny' ? [] : tryb === 'ksiazka-slajdy' ? MIEJSCA_KSIAZKA_SLAJDY : MIEJSCA_KSIAZKI);
+// Miejsce wybrane wcześniej (inne niż 1/3 i 1/6) w trybie książka + slajdy: od 1/3 strony – 1/3, mniejsze – 1/6.
+export const miejsceKsiazkiSlajdow = (m) => (MIEJSCA_KSIAZKA_SLAJDY.includes(m) ? m : poleMiejsca(m) >= 1 / 3 - 1e-6 ? '1/3' : '1/6');
 // Miejsce domyślne z ujęcia: plan ogólny – duże, zbliżenie i detal – małe. Książka + slajdy: tylko 1/3 albo 1/6.
 const MIEJSCE_Z_UJECIA = { ogolny: '1/2', pelny: '1/4', sredni: '1/3', zblizenie: '1/6', detal: '1/6', zGory: '1/3', zDolu: '1/4', zaPlecami: '1/3' };
 export function miejsceAuto(ujecie, tryb = 'ksiazka') {

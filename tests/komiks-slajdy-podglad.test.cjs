@@ -85,24 +85,27 @@ test('slajdy: połówki parami, liczba slajdów, bez pustych slajdów z szablonu
   assert.equal(await strona.locator('#podglad-wersja').isVisible(), false);
   await strona.evaluate(async () => (await import('./js/app/podglad-ekran.js')).zamknijPodglad());
   await strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).ustawTrybKomiksu('ksiazka-slajdy'));
-  // książka + slajdy: w wersji slajdów też bez samotnej połówki – jedno ujęcie na slajdzie zajmuje cały slajd
+  // książka + slajdy (#467 – dwie sekcje): w sekcji slajdów bez samotnej połówki – jedno ujęcie na slajdzie zajmuje cały slajd
   await strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).zlozStrony({ zPlotna: false, sila: true }));
   const samotne = await strona.evaluate(async () => {
     const K = await import('./js/app/komiks-narzedzia.js');
-    const p = window.seriodruk.stan.projekt; const w = p.sekcje.find((x) => x.typ === 'komiks').wydruk.szerokosc_mm;
-    return K.stronyKomiksu(p).map((s) => (s.obiekty || []).filter((o) => o.z_ujecia)).filter((k) => k.length === 1 && k[0].width * (k[0].scaleX || 1) < w * 0.9).length;
+    const p = window.seriodruk.stan.projekt; const sek = K.sekcjaSlajdow(p); const w = sek.wydruk.szerokosc_mm;
+    const sl = p.strony.filter((s) => s.sekcja === sek.id);
+    return { ile: sl.length, samotne: sl.map((s) => (s.obiekty || []).filter((o) => o.z_ujecia)).filter((k) => k.length === 1 && k[0].width * (k[0].scaleX || 1) < w * 0.9).length };
   });
-  assert.equal(samotne, 0, 'bez pustej połowy slajdu w trybie książka + slajdy');
+  assert.ok(samotne.ile > 0);
+  assert.equal(samotne.samotne, 0, 'bez pustej połowy slajdu w trybie książka + slajdy');
+  // podgląd: obie sekcje; przełącznik przewija do wybranej wersji
   await strona.evaluate(async () => (await import('./js/app/podglad-ekran.js')).pokazPodglad());
   const grupa = strona.locator('#podglad-wersja');
   await grupa.waitFor();
-  assert.equal(await grupa.locator('[data-akcja="podglad-slajdy"]').getAttribute('aria-pressed'), 'true');
-  await grupa.locator('[data-akcja="podglad-druk"]').click();
-  await strona.waitForFunction(() => document.querySelector('#podglad-wersja [data-akcja="podglad-druk"]').getAttribute('aria-pressed') === 'true', null, { timeout: 15000 });
-  const druk = await strona.evaluate(async () => { const K = await import('./js/app/komiks-narzedzia.js'); return { w: K.wersjaKomiksu(), ekran: document.body.dataset.ekran }; });
-  assert.deepEqual(druk, { w: 'druk', ekran: 'podglad' }, 'druk w podglądzie, bez wyjścia do edytora');
+  assert.equal(await grupa.locator('[data-akcja="podglad-druk"]').getAttribute('aria-pressed'), 'true');
+  const pierwszySlajd = await strona.evaluate(async () => { const K = await import('./js/app/komiks-narzedzia.js'); const p = window.seriodruk.stan.projekt; return p.strony.find((s) => s.sekcja === K.sekcjaSlajdow(p).id).id; });
   await grupa.locator('[data-akcja="podglad-slajdy"]').click();
-  await strona.waitForFunction(() => document.querySelector('#podglad-wersja [data-akcja="podglad-slajdy"]').getAttribute('aria-pressed') === 'true', null, { timeout: 15000 });
-  assert.equal(await strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).wersjaKomiksu()), '16:9', 'powrót do ostatniego formatu slajdów');
+  await strona.waitForFunction(() => document.querySelector('#podglad-wersja [data-akcja="podglad-slajdy"]').getAttribute('aria-pressed') === 'true');
+  await strona.waitForFunction((id) => { const e = document.querySelector(`#podglad-tresc .podglad-strona[data-id="${id}"]`); const r = e?.getBoundingClientRect(); return r && r.top < innerHeight && r.bottom > 0; }, pierwszySlajd, { timeout: 5000 });
+  await grupa.locator('[data-akcja="podglad-druk"]').click();
+  await strona.waitForFunction(() => document.querySelector('#podglad-wersja [data-akcja="podglad-druk"]').getAttribute('aria-pressed') === 'true');
+  assert.equal(await strona.evaluate(() => document.body.dataset.ekran), 'podglad', 'bez wyjścia do edytora');
   assert.deepEqual(bledy, []);
 });

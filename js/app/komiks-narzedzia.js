@@ -3,7 +3,7 @@
 // układy z rynną, kadry na spad), podział kadru dwoma kliknięciami (także ukośny), scenariusz (tabela) i „Ustaw dymki”
 // (dymki z tabeli, js/dialogi.js). Działa bez AI; AI korzysta z tych samych kadrów, tabeli i dymków.
 
-import { siatkaKadrow, podzielKadr, naSpad, numerujKadry, UKLADY_KADROW, kawalkiWebtoonu, UKLADY_SLAJDOW, NAJWIECEJ_NA_SLAJDZIE, wygladKadrow, rynnaWygladu, obszarKadrow, stylKadru } from '../kadry.js';
+import { siatkaKadrow, podzielKadr, naSpad, numerujKadry, UKLADY_KADROW, kawalkiWebtoonu, UKLADY_SLAJDOW, NAJWIECEJ_NA_SLAJDZIE, wygladKadrow as wygladKadrowProjektu, rynnaWygladu, obszarKadrow, stylKadru } from '../kadry.js';
 import { dymkiZTabeli, kolumnyDialogu, kolumnyTekstu, bezOgonkow as bezOgonkowDialogu } from '../dialogi.js';
 import { zapiszBiezacyCel, zaladujCel, zaplanujZapis } from './zapis.js';
 import { typSekcji } from '../typ-sekcji.js';
@@ -16,7 +16,7 @@ import { domyslnyDymek } from '../dymek.js';
 import { oknoPostaci } from './komiks-postacie.js';
 import { planImportu, wstawStrone, wstawDoKadru, pusteKadry } from '../import-stron.js';
 import { przyjmijPlik, wymiaryPliku, poNazwie } from '../obrazy-projektu.js';
-import { nowaStrona, uid, uporzadkujStrony, wymiaryFormatu } from '../projekt.js';
+import { nowaStrona, nowaSekcja, uid, uporzadkujStrony, wymiaryFormatu } from '../projekt.js';
 import { zmienFormat } from '../format-projektu.js';
 import { przeliczOkladki } from '../okladka.js';
 import { biblioteka } from '../biblioteki.js';
@@ -29,7 +29,7 @@ import { czytajPlikTekstu } from '../import-tekstu.js';
 import { otwartySejf } from './sejf-ai.js';
 import { elementKadru } from '../kadry.js';
 import { KOLUMNY_SCENARIUSZA, scenariuszZTabeli, scenariuszDoTabeli } from '../komiks-scenariusz.js';
-import { proporcjaLiczbowo, KSZTALTY, ksztaltAuto, TRYBY_KOMIKSU, MIEJSCA, MIEJSCA_SLAJDU, MIEJSCA_KSIAZKA_SLAJDY, MIEJSCA_KSIAZKI, miejscaTrybu, miejsceAuto, miejsceNaSlajdzie, ksztaltMiejsca, najblizszyKsztalt, wymiarUjecia, poleMiejsca, podpowiedzMiejsca, pakujUjecia, kadryZCzesci, UKLADY_STRON } from '../komiks-ujecia.js';
+import { proporcjaLiczbowo, KSZTALTY, ksztaltAuto, TRYBY_KOMIKSU, MIEJSCA, MIEJSCA_SLAJDU, MIEJSCA_KSIAZKA_SLAJDY, MIEJSCA_KSIAZKI, miejscaTrybu, miejsceAuto, miejsceNaSlajdzie, miejsceKsiazkiSlajdow, ksztaltMiejsca, najblizszyKsztalt, wymiarUjecia, poleMiejsca, podpowiedzMiejsca, pakujUjecia, kadryZCzesci, UKLADY_STRON } from '../komiks-ujecia.js';
 import { menuPrzy } from './menu-przycisku.js';
 import { generujIWstaw } from './generuj-obraz.js';
 import { JAKOSCI_OBRAZU, szacujObraz, opisKosztu } from '../ai-koszty.js';
@@ -166,7 +166,7 @@ export function ustawFormatSlajdu(id) {
   const f = FORMATY_SLAJDU[id];
   if (!f) return false;
   const p = stan.projekt;
-  for (const sekcja of p.sekcje.filter((x) => typSekcji(x) === 'komiks')) {
+  for (const sekcja of dwieWersje(p) ? [sekcjaSlajdow(p)] : p.sekcje.filter((x) => typSekcji(x) === 'komiks')) {
     sekcja.wydruk = { ...sekcja.wydruk, format: 'wlasny', szerokosc_mm: f[0], wysokosc_mm: f[1], spad_mm: 0, marginesy: { gora: 0, dol: 0, wewnetrzny: 0, zewnetrzny: 0 }, znaki_ciecia: false };
     sekcja.uklad = 'pojedyncze';
   }
@@ -332,8 +332,39 @@ export async function otworzScenariusz({ bezOkna = false } = {}) {
 
 // Dymki ze scenariusza na stronach komiksu: strona 1 w tabeli = pierwsza strona sekcji „Komiks” (okładka i inne
 // sekcje się nie liczą); projekt bez sekcji komiksu – numer strony w projekcie.
+// Dwie wersje naraz (#467, tryb książka + slajdy): sekcja druku i osobna sekcja slajdów (sekcja.komiks_wersja = 'slajdy'),
+// składane z tych samych ujęć. Wersja robocza – ta, w której jest bieżąca strona edytora (albo wymuszona na czas
+// operacji); narzędzia komiksu (sekcja, strony, wygląd kadrów) działają w niej.
+const sekcjeKomiksu = (p) => (p?.sekcje || []).filter((x) => typSekcji(x) === 'komiks');
+export const sekcjaSlajdow = (p = stan.projekt) => sekcjeKomiksu(p).find((x) => x.komiks_wersja === 'slajdy') || null;
+const sekcjaDruku = (p) => sekcjeKomiksu(p).find((x) => x.komiks_wersja !== 'slajdy') || null;
+export const dwieWersje = (p = stan.projekt) => p?.komiks_kadry?.tryb === 'ksiazka-slajdy' && Boolean(sekcjaSlajdow(p)) && Boolean(sekcjaDruku(p));
+let wymuszonaWersja = null;
+export function wersjaRobocza(p = stan.projekt) {
+  if (!dwieWersje(p)) return null;
+  if (wymuszonaWersja) return wymuszonaWersja;
+  const st = p.strony?.[stan.indeks];
+  const sek = st && p.sekcje.find((x) => x.id === st.sekcja);
+  if (sek && typSekcji(sek) === 'komiks') return sek.komiks_wersja === 'slajdy' ? 'slajdy' : 'druk';
+  return 'druk';
+}
+export async function wWersji(wersja, fn) {
+  const przed = wymuszonaWersja;
+  wymuszonaWersja = wersja;
+  try { return await fn(); } finally { wymuszonaWersja = przed; }
+}
+function wWersjiTeraz(wersja, fn) { const przed = wymuszonaWersja; wymuszonaWersja = wersja; try { return fn(); } finally { wymuszonaWersja = przed; } }
+// Wygląd kadrów wersji: slajdy – zawsze „slajdy”, druk – zapisany wygląd druku.
+function wygladKadrow(p) {
+  const w = wersjaRobocza(p);
+  const g = wygladKadrowProjektu(p);
+  if (w === 'slajdy') return 'slajdy';
+  if (w === 'druk' && g === 'slajdy') return p.komiks_kadry?.druk?.wyglad && p.komiks_kadry.druk.wyglad !== 'slajdy' ? p.komiks_kadry.druk.wyglad : 'ramki';
+  return g;
+}
 export const stronyKomiksu = (p) => {
-  const sekcje = new Set(p.sekcje.filter((s) => typSekcji(s) === 'komiks').map((s) => s.id));
+  const w = wersjaRobocza(p);
+  const sekcje = new Set((w ? [w === 'slajdy' ? sekcjaSlajdow(p) : sekcjaDruku(p)] : sekcjeKomiksu(p)).map((s) => s.id));
   return sekcje.size ? p.strony.filter((s) => sekcje.has(s.sekcja)) : p.strony;
 };
 export async function ustawDymki({ kolumnaTekstu = null } = {}) {
@@ -343,6 +374,7 @@ export async function ustawDymki({ kolumnaTekstu = null } = {}) {
   const p = stan.projekt;
   zapamietajUkladyDymkow(p); // dymki przesunięte na stronie – ułożenie ujęcia (#462)
   const wynik = dymkiZKwestii(p, { kolumnaTekstu });
+  if (dwieWersje(p) && !wymuszonaWersja) wWersjiTeraz(wersjaRobocza(p) === 'slajdy' ? 'druk' : 'slajdy', () => dymkiZKwestii(p, { kolumnaTekstu })); // #467
   await zaladujCel();
   zaplanujZapis();
   powiadom(t('komiks.ustawionoDymki', { dodane: wynik.dodane, zmienione: wynik.zmienione, usuniete: wynik.usuniete }) + (wynik.pominiete.length ? ` ${t('komiks.pominieto', { lista: wynik.pominiete.slice(0, 3).join('; ') })}` : ''), wynik.pominiete.length > 0);
@@ -361,7 +393,10 @@ function dymkiZKwestii(p, { kolumnaTekstu = null } = {}) {
   let n = 0;
   const dialog = stylKomiksu(p, 'dialog');
   const wynik = dymkiZTabeli({ strony: stronyKomiksu(p) }, tb, { kolorPostaci: (imie) => kolorPostaci(p, imie), styl: { id: dialog.id, wartosci: wartosciStylu(dialog) }, kolumnaTekstu, wymiaryStrony, noweId: () => `dym_${Date.now().toString(36)}_${(n += 1)}`, uklad: (klucz) => zapisanyUklad(p, klucz) });
-  // każdy dymek z ułożeniem – według obrazu ujęcia w swoim kadrze (#464), także nowy
+  ulozDymkiWedlugUjec(p); // każdy dymek z ułożeniem – według obrazu ujęcia w swoim kadrze (#464), także nowy
+  return wynik;
+}
+function ulozDymkiWedlugUjec(p) {
   for (const st of stronyKomiksu(p)) {
     for (const d of st.obiekty || []) {
       const u = d.z_dialogu?.klucz && zapisanyUklad(p, d.z_dialogu.klucz);
@@ -371,7 +406,12 @@ function dymkiZKwestii(p, { kolumnaTekstu = null } = {}) {
       if (kadr) ulozDymek(d, prostokatObrazu(p, kadr), u);
     }
   }
-  return wynik;
+}
+// Dwie wersje (#467): dymki przesunięte w wersji roboczej – ułożenie ujęcia – i te same dymki w drugiej wersji.
+export function synchronizujWersje(p = stan.projekt) {
+  if (!dwieWersje(p)) return;
+  zapamietajUkladyDymkow(p);
+  wWersjiTeraz(wersjaRobocza(p) === 'slajdy' ? 'druk' : 'slajdy', () => ulozDymkiWedlugUjec(p));
 }
 
 // Wybór wersji językowej przed ustawieniem dymków, gdy scenariusz ma kilka kolumn tekstu (tekst_pl, tekst_en…).
@@ -874,7 +914,7 @@ export function obsluzAkcjeKomiksu(akcja) {
 }
 
 // ── Najpierw ujęcia, potem strony (#451), tryby i miejsca na stronie (#454) ─────────────────────────────────────
-const sekcjaKomiksu = (p) => p.sekcje.find((x) => typSekcji(x) === 'komiks') || p.sekcje[0];
+const sekcjaKomiksu = (p) => { const w = wersjaRobocza(p); return (w ? (w === 'slajdy' ? sekcjaSlajdow(p) : sekcjaDruku(p)) : sekcjeKomiksu(p)[0]) || p.sekcje[0]; };
 const naSlajdach = (p) => wygladKadrow(p) === 'slajdy';
 // Tryb komiksu (#454): ksiazka | slajdy | ksiazka-slajdy | swobodny; bez wyboru – z obecnej wersji.
 export const trybKomiksu = (p = stan.projekt) => (TRYBY_KOMIKSU.includes(p?.komiks_kadry?.tryb) ? p.komiks_kadry.tryb : naSlajdach(p) ? 'slajdy' : 'ksiazka');
@@ -887,6 +927,8 @@ function obszarZWydruku(w, wyglad) {
 const obszarDanych = (sekcja, wyglad) => obszarZWydruku(sekcja.wydruk, wyglad);
 // Obszar kadrów książki i slajdu – także tej wersji, której teraz nie widać (kształty obu obrazów ujęcia).
 function obszarWersji(p, slajd) {
+  // dwie sekcje (#467): każda wersja ze swojej sekcji
+  if (dwieWersje(p)) return slajd ? obszarZWydruku(sekcjaSlajdow(p).wydruk, 'slajdy') : obszarZWydruku(sekcjaDruku(p).wydruk, wWersjiTeraz('druk', () => wygladKadrow(p)));
   const w = sekcjaKomiksu(p).wydruk;
   if (slajd) return naSlajdach(p) ? obszarZWydruku(w, 'slajdy') : { x: 0, y: 0, w: FORMATY_SLAJDU['16:9'][0], h: FORMATY_SLAJDU['16:9'][1] };
   const druk = naSlajdach(p) ? p.komiks_kadry?.druk : null;
@@ -952,7 +994,7 @@ export function uzupelnijAuto(strony, p = stan.projekt) {
   for (const s of strony) {
     const kad = s.kadry;
     const auto = kad.map((k) => !MIEJSCA[k.naStronie]);
-    const start = kad.map((k) => (MIEJSCA[k.naStronie] ? String(k.naStronie) : miejsceAuto(k.ujecie, tryb)));
+    const start = kad.map((k) => (MIEJSCA[k.naStronie] ? (tryb === 'ksiazka-slajdy' ? miejsceKsiazkiSlajdow(String(k.naStronie)) : String(k.naStronie)) : miejsceAuto(k.ujecie, tryb)));
     const cur = dobierzMiejsca(start, auto, tryb, miesciSie, pole);
     kad.forEach((k, i) => { if (MIEJSCA[k.naStronie]) delete k._auto; else k._auto = cur[i]; });
     // książka + slajdy (#460): w wersji slajdów samotna połówka (bez drugiej obok) dostaje cały slajd
@@ -972,7 +1014,8 @@ export function uzupelnijAuto(strony, p = stan.projekt) {
 export function miejsceKadru(k, p = stan.projekt, slajd = naSlajdach(p)) {
   const tryb = trybKomiksu(p);
   if (tryb === 'swobodny') return null;
-  const m = MIEJSCA[k?.naStronie] ? String(k.naStronie) : (MIEJSCA[k?._auto] ? k._auto : miejsceAuto(k?.ujecie, tryb));
+  const m0 = MIEJSCA[k?.naStronie] ? String(k.naStronie) : (MIEJSCA[k?._auto] ? k._auto : miejsceAuto(k?.ujecie, tryb));
+  const m = tryb === 'ksiazka-slajdy' ? miejsceKsiazkiSlajdow(m0) : m0;
   if (tryb === 'slajdy') return MIEJSCA_SLAJDU.includes(m) ? m : miejsceNaSlajdzie(m);
   return slajd && tryb === 'ksiazka-slajdy' ? (MIEJSCA_SLAJDU.includes(k?._slajd) ? k._slajd : miejsceNaSlajdzie(m)) : m;
 }
@@ -1105,6 +1148,7 @@ export async function rysujUjecia(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = (
       poKazdym(wynik);
     }
   }
+  if (odswiezObrazyUjec()) await zaladujCel(); // #467 – obraz od razu na stronach obu wersji
   zaplanujZapis();
   if (wynik.puste.length) throw new Error(t('komiks.kadryPuste', { kadry: wynik.puste.join(', '), zl: opisKosztu(wynik.zl, biezacyJezyk()) }));
   // nic się nie udało – jak dawniej błąd (np. zły klucz), z komunikatem dostawcy
@@ -1125,10 +1169,29 @@ export function podsumowanieUjec(w) {
     w.pominiete.length ? t('komiks.ujeciaPominiete', { n: MAX_BLEDOW_Z_RZEDU, lista: w.pominiete.join(', ') }) : '',
   ].filter(Boolean).join(' ');
 }
+// Nowy obraz ujęcia od razu w kadrach złożonych stron (#467) – w każdej wersji ten, który do niej należy (slajdy – obraz
+// dla slajdów, gdy jest). Kadr z innym obrazem dostaje nowy obraz z kadrowaniem od nowa.
+function odswiezObrazyUjec(p = stan.projekt) {
+  const wersje = dwieWersje(p) ? ['druk', 'slajdy'] : [null];
+  let zmiana = false;
+  for (const w of wersje) {
+    const zmien = () => {
+      const slajd = naSlajdach(p);
+      for (const st of stronyKomiksu(p)) for (const o of st.obiekty || []) {
+        if (!o.z_ujecia || o.kadr_nr == null) continue;
+        const id = obrazUjecia(p, o.z_ujecia.strona, o.z_ujecia.kadr, slajd);
+        if (id && o.zasob !== id) { o.zasob = id; o.obraz_kadr = { x: 0, y: 0, skala: 1 }; zmiana = true; }
+      }
+    };
+    if (w) wWersjiTeraz(w, zmien); else zmien();
+  }
+  return zmiana;
+}
 // Obraz z urządzenia jako ujęcie kadru (podmiana obrazu z AI); slajd – obraz dla slajdów.
 export async function wgrajUjecie(plik, strona, kadr, { slajd = false } = {}) {
   const { id } = await przyjmijPlik(stan.projekt, plik, plik.name);
   stan.projekt.zasoby[id].ujecie = { strona, kadr, ...(slajd ? { wersja: 'slajdy' } : {}) };
+  if (odswiezObrazyUjec()) await zaladujCel(); // #467
   zaplanujZapis();
   return id;
 }
@@ -1302,7 +1365,18 @@ function dzielnikSlajdu(a, b) {
   const y = Math.max(a.y, b.y); const x = Math.min(a.x, b.x);
   return { ...wspolne, left: x, top: y - g / 2, width: Math.max(a.x + a.w, b.x + b.w) - x, height: g };
 }
-export async function zlozStrony({ strony: wybrane = null, warianty = {}, zPlotna = true, sila = false, wymusStrony = [], zapamietaj = true } = {}) {
+// Złożenie stron; w dwóch wersjach (#467) – obie: najpierw wersja robocza (wybrane strony i warianty dotyczą jej), potem druga.
+export async function zlozStrony(opcje = {}) {
+  const p = stan.projekt;
+  if (!dwieWersje(p) || wymuszonaWersja) return zlozWersje(opcje);
+  if (opcje.zPlotna !== false) zapiszBiezacyCel();
+  if (opcje.zapamietaj !== false) zapamietajUkladyDymkow(p);
+  const aktywna = wersjaRobocza(p);
+  const wynik = await wWersji(aktywna, () => zlozWersje({ ...opcje, zPlotna: false, zapamietaj: false }));
+  if (!opcje.strony?.length) await wWersji(aktywna === 'slajdy' ? 'druk' : 'slajdy', () => zlozWersje({ ...opcje, warianty: {}, wymusStrony: [], zPlotna: false, zapamietaj: false }));
+  return wynik;
+}
+async function zlozWersje({ strony: wybrane = null, warianty = {}, zPlotna = true, sila = false, wymusStrony = [], zapamietaj = true } = {}) {
   if (zPlotna) zapiszBiezacyCel();
   const p = stan.projekt;
   if (zapamietaj) zapamietajUkladyDymkow(p); // dymki przesunięte na stronie – ułożenie ujęcia (#462)
@@ -1317,7 +1391,7 @@ export async function zlozStrony({ strony: wybrane = null, warianty = {}, zPlotn
   // gdzie były kadry ujęć (do przeniesienia dymków)
   const stare = new Map();
   for (const st of stronyKomiksu(p)) for (const o of st.obiekty || []) if (o.z_ujecia && o.kadr_nr != null) stare.set(refUjecia(o.z_ujecia.strona, o.z_ujecia.kadr), prostokat(o));
-  for (let n = stronyKomiksu(p).length + 1; n <= Math.max(...doZlozenia.map((e) => e.nr)); n += 1) p.strony.push(nowaStrona(`Strona ${n}`, sekcja.id));
+  for (let n = stronyKomiksu(p).length + 1; n <= Math.max(...doZlozenia.map((e) => e.nr)); n += 1) p.strony.push(nowaStrona(dwieWersje(p) && slajd ? t('komiks.slajdNr', { nr: n }) : `Strona ${n}`, sekcja.id));
   uporzadkujStrony(p);
   const strony = stronyKomiksu(p);
   const wyglad = wygladKadrow(p);
@@ -1390,7 +1464,7 @@ export async function zlozStrony({ strony: wybrane = null, warianty = {}, zPlotn
 export const wersjaKomiksu = (p = stan.projekt) => (naSlajdach(p) ? formatSlajdu(sekcjaKomiksu(p)) || '16:9' : 'druk');
 // Formaty druku w przełączniku wersji (#453): popularne formaty komiksów i A4, A5, B5.
 export const FORMATY_DRUKU_KOMIKSU = ['komiks-us', 'komiks-album', 'komiks-gn', 'komiks-manga', 'A4', 'A5', 'B5'];
-export const formatDrukuKomiksu = (p = stan.projekt) => (naSlajdach(p) ? p.komiks_kadry?.druk?.wydruk?.format || '' : sekcjaKomiksu(p).wydruk.format || '');
+export const formatDrukuKomiksu = (p = stan.projekt) => (dwieWersje(p) ? sekcjaDruku(p).wydruk.format || '' : naSlajdach(p) ? p.komiks_kadry?.druk?.wydruk?.format || '' : sekcjaKomiksu(p).wydruk.format || '');
 // cel: „druk”, „druk:<format>” (np. druk:komiks-us – zmiana formatu stron, elementy skalowane) albo „16:9” / „4:3”.
 // zloz=false – bez składania stron (zmiana trybu na swobodny).
 // Wersja, na którą przełącza podgląd w trybie książka + slajdy (#460): ostatni format slajdów albo 16:9.
@@ -1400,6 +1474,7 @@ export async function przelaczWersje(celWersji, { zloz = true } = {}) {
   const obecna = wersjaKomiksu(p);
   const [cel, format] = String(celWersji).startsWith('druk:') ? ['druk', String(celWersji).slice(5)] : [String(celWersji), null];
   if (!['druk', ...Object.keys(FORMATY_SLAJDU)].includes(cel) || (format && (cel !== 'druk' || !wymiaryFormatu(format)))) return null;
+  if (dwieWersje(p)) return przelaczWDwochWersjach(cel, format);
   if (cel === obecna && (!format || format === sekcjaKomiksu(p).wydruk.format)) return null;
   zapiszBiezacyCel();
   zapamietajUkladyDymkow(p); // przed zmianą formatu – dymki w częściach kadru (#462)
@@ -1428,6 +1503,65 @@ export async function przelaczWersje(celWersji, { zloz = true } = {}) {
   if (!zloz || trybKomiksu(p) === 'swobodny') { await zaladujCel(); zaplanujZapis(); return { stron: 0, obrazow: 0, kadrow: 0, pominiete: [] }; }
   return zlozStrony({ zPlotna: false, sila: true, zapamietaj: false }); // nowa wersja – wszystkie strony od nowa
 }
+// Dwie wersje (#467): przełączenie to przejście do drugiej sekcji (strona z tym samym ujęciem); zmiana formatu
+// (druku albo slajdów) przebudowuje tylko tę wersję. Dymki przesunięte w wersji roboczej idą do drugiej.
+async function przelaczWDwochWersjach(cel, format) {
+  const p = stan.projekt;
+  zapiszBiezacyCel();
+  synchronizujWersje(p);
+  const docelowa = cel === 'druk' ? 'druk' : 'slajdy';
+  const biezaca = p.strony[stan.indeks];
+  // ujęcie zaznaczone na płótnie (kadr albo jego dymek), inaczej pierwsze na stronie
+  const zazn = edytor.aktywny;
+  const [za, zb] = String(zazn?.z_dialogu?.klucz || '').split('|').map(Number);
+  const ujecie = (zazn?.z_ujecia && zazn) || (za && zb ? { z_ujecia: { strona: za, kadr: zb } } : null) || (biezaca?.obiekty || []).find((o) => o.z_ujecia);
+  let wynik = { stron: 0, obrazow: 0, kadrow: 0, pominiete: [] };
+  if (docelowa === 'slajdy' && formatSlajdu(sekcjaSlajdow(p)) !== cel) {
+    p.komiks_kadry = { ...(p.komiks_kadry || {}), slajd: cel };
+    wynik = await wWersji('slajdy', async () => { ustawFormatSlajdu(cel); return zlozWersje({ zPlotna: false, sila: true, zapamietaj: false }); });
+  }
+  if (docelowa === 'druk' && format && format !== sekcjaDruku(p).wydruk.format) {
+    const [w, h] = wymiaryFormatu(format);
+    const sek = sekcjaDruku(p);
+    zmienFormat(p, [sek.id], { szerokosc_mm: w, wysokosc_mm: h }, { sposob: 'skaluj', dopasowanie: 'zmiesc' });
+    sek.wydruk = { ...sek.wydruk, format };
+    przeliczOkladki(p);
+    stan.miniatury?.clear?.();
+    wynik = await wWersji('druk', () => zlozWersje({ zPlotna: false, sila: true, zapamietaj: false }));
+  }
+  // strona drugiej wersji z tym samym ujęciem (albo pierwsza strona tej wersji)
+  const strony = wWersjiTeraz(docelowa, () => stronyKomiksu(p));
+  const cel2 = (ujecie && strony.find((st) => (st.obiekty || []).some((o) => o.z_ujecia?.strona === ujecie.z_ujecia.strona && o.z_ujecia.kadr === ujecie.z_ujecia.kadr))) || strony[0];
+  if (cel2 && cel2 !== biezaca) {
+    const { przejdzDoStrony } = await import('./lista-stron.js');
+    await przejdzDoStrony(p.strony.indexOf(cel2));
+  } else await zaladujCel();
+  zaplanujZapis();
+  return wynik;
+}
+// Sekcja slajdów obok sekcji druku (#467): ten sam typ (komiks), format slajdu (ostatni albo 16:9), bez marginesów i spadu.
+function utworzSekcjeSlajdow(p) {
+  const druk = sekcjaDruku(p);
+  const f = FORMATY_SLAJDU[p.komiks_kadry?.slajd] || FORMATY_SLAJDU['16:9'];
+  const s = { ...nowaSekcja(t('komiks.sekcjaSlajdow'), { ...druk.wydruk, format: 'wlasny', szerokosc_mm: f[0], wysokosc_mm: f[1], spad_mm: 0, marginesy: { gora: 0, dol: 0, wewnetrzny: 0, zewnetrzny: 0 }, znaki_ciecia: false }),
+    typ: druk.typ, komiks_wersja: 'slajdy', numeracja: { tryb: 'brak' } };
+  p.sekcje.splice(p.sekcje.indexOf(druk) + 1, 0, s);
+  return s;
+}
+// Bez trybu książka + slajdy – sekcja slajdów i jej strony znikają (strony składa się z ujęć, więc nic nie przepada).
+async function usunSekcjeSlajdow(p) {
+  const s = sekcjaSlajdow(p);
+  if (!s) return;
+  const biezaca = p.strony[stan.indeks];
+  p.strony = p.strony.filter((st) => st.sekcja !== s.id);
+  p.sekcje = p.sekcje.filter((x) => x !== s);
+  uporzadkujStrony(p);
+  const i = p.strony.indexOf(biezaca);
+  stan.indeks = i >= 0 ? i : Math.max(0, p.strony.indexOf(stronyKomiksu(p)[0]));
+  stan.miniatury?.clear?.();
+  await zaladujCel();
+  (await import('./lista-stron.js')).renderujListe();
+}
 // Przełącznik Druk / Slajdy w edytorze (#462): ta sama strona po zmianie – pierwsza strona komiksu.
 export async function przelaczWersjeEdytora(naSlajdy) {
   const p = stan.projekt;
@@ -1441,6 +1575,12 @@ export async function ustawTrybKomiksu(tryb) {
   const p = stan.projekt;
   if (!TRYBY_KOMIKSU.includes(tryb) || tryb === trybKomiksu(p)) return null;
   zapiszBiezacyCel();
+  // dwie wersje (#467): wejście – sekcja slajdów obok druku (druk wraca, gdy była jedna sekcja na slajdach); wyjście – bez niej
+  if (dwieWersje(p)) { synchronizujWersje(p); await usunSekcjeSlajdow(p); }
+  if (tryb === 'ksiazka-slajdy' && !sekcjaSlajdow(p)) {
+    if (naSlajdach(p)) await przelaczWersje('druk', { zloz: false });
+    utworzSekcjeSlajdow(p);
+  }
   p.komiks_kadry = { ...(p.komiks_kadry || {}), tryb };
   zaplanujZapis();
   import('./panel-strony.js').then((m) => m.odswiezPasekEdytora()).catch(() => {}); // przełącznik Druk / Slajdy (#462)
@@ -1594,6 +1734,7 @@ export async function zapiszUkladDymkow(uklady) {
       zmienione += 1;
     }
   }
+  if (dwieWersje(p)) wWersjiTeraz(wersjaRobocza(p) === 'slajdy' ? 'druk' : 'slajdy', () => ulozDymkiWedlugUjec(p)); // #467
   await zaladujCel();
   zaplanujZapis();
   return zmienione;

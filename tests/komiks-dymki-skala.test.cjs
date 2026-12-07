@@ -121,7 +121,7 @@ test('slajd z dwoma ujęciami: lekka czarna linia na styku, jedna; w druku bez l
   assert.deepEqual(bledy, []);
 });
 
-test('przełączenie na druk z ostatniego slajdu – bez błędu, edytor na stronie komiksu (#466)', async (t) => {
+test('przełączenie na druk z ostatniego slajdu – bez błędu, strona druku z tym samym ujęciem (#466, #467)', async (t) => {
   const { strona, bledy } = await otworz(t);
   const wyjatki = [];
   strona.on('pageerror', (e) => wyjatki.push(e.message));
@@ -131,15 +131,21 @@ test('przełączenie na druk z ostatniego slajdu – bez błędu, edytor na stro
     const p = window.seriodruk.stan.projekt;
     await K.ustawTrybKomiksu('ksiazka-slajdy');
     await K.rysujUjecia(K.pozycjeUjec(K.listaUjec().map((u) => ({ strona: u.strona, kadr: u.kadr }))));
-    await K.przelaczWersje('16:9');
-    const slajdy = K.stronyKomiksu(p);
-    await window.seriodruk.przejdzDoStrony(p.strony.indexOf(slajdy.at(-1))); // ostatni slajd – w druku tej strony nie ma
+    await K.zlozStrony({ zPlotna: false, sila: true });
+    // dwie sekcje (#467): ostatni slajd sekcji slajdów → [Druk] – strona druku z tym samym ujęciem
+    const sekSl = K.sekcjaSlajdow(p);
+    const slajdy = p.strony.filter((x) => x.sekcja === sekSl.id);
+    await window.seriodruk.przejdzDoStrony(p.strony.indexOf(slajdy.at(-1)));
+    const ref = slajdy.at(-1).obiekty.find((o) => o.z_ujecia).z_ujecia;
     await K.przelaczWersjeEdytora(false);
     const st = p.strony[window.seriodruk.stan.indeks];
-    return { slajdow: slajdy.length, stron: K.stronyKomiksu(p).length, sekcja: p.sekcje.find((s) => s.id === st?.sekcja)?.typ };
+    const sek = p.sekcje.find((x) => x.id === st?.sekcja);
+    return { slajdow: slajdy.length, stron: K.stronyKomiksu(p).filter((x) => (x.obiekty || []).some((o) => o.z_ujecia)).length, sekcja: sek?.typ, druk: sek?.komiks_wersja !== 'slajdy', toSamo: (st.obiekty || []).some((o) => o.z_ujecia?.strona === ref.strona && o.z_ujecia.kadr === ref.kadr) };
   });
   assert.ok(w.slajdow > w.stron, `slajdów więcej niż stron (${w.slajdow} / ${w.stron})`);
   assert.equal(w.sekcja, 'komiks');
+  assert.equal(w.druk, true);
+  assert.equal(w.toSamo, true, 'strona druku z tym samym ujęciem');
   assert.deepEqual(wyjatki, []);
   assert.deepEqual(bledy, []);
 });

@@ -1582,8 +1582,10 @@ Karty to zwykłe tabele **Postacie** i **Miejsca** – zobaczysz je też w oknie
 |---|---|---|---|
 | **Książka** | cała, 1/2, 1/3, 2/3, 1/4, 1/6 | samo albo z gotowych układów | druk w formatach |
 | **Slajdy** | cały slajd, pół slajdu | samo albo z gotowych układów | ekran 16:9, rzutnik 4:3 |
-| **Książka + slajdy** | podpowiedzi 1/3 i 1/6 – w slajdach 1/3 to cały slajd, 1/6 pół | samo albo z gotowych układów | druk ↔ slajdy |
+| **Książka + slajdy** | tylko 1/3 i 1/6 – w slajdach 1/3 to cały slajd, 1/6 pół; strona druku = 3 slajdy | samo albo z gotowych układów | obie naraz: sekcja druku i sekcja **Komiks – slajdy** |
 | **Swobodny** | kształt albo wymiar ujęcia | ręcznie: [Wstaw na stronę] | – (wersję na slajdy zrobisz w kopii projektu) |
+
+W trybie **Książka + slajdy** projekt ma dwie wersje naraz: sekcję druku i obok niej sekcję **Komiks – slajdy** (16:9 albo 4:3). [Złóż strony] składa obie z tych samych ujęć, lista stron i podgląd pokazują obie, a eksport PDF wybiera je w **Zakres → Wybrane sekcje** (np. sama sekcja slajdów – bez okładki). Przełącznik **Druk / Slajdy** w edytorze przechodzi do strony drugiej wersji z tym samym ujęciem (zaznaczonym albo pierwszym na stronie); w podglądzie przewija do drugiej wersji. Ręczne zmiany kadrów zostają w swojej wersji, a dymki są wspólne – przesunięty w jednej wersji przesuwa się i w drugiej. Wyjście z trybu usuwa sekcję slajdów (składa się ją od nowa z ujęć). Nowy obraz ujęcia (także [Narysuj dla slajdów]) od razu trafia do kadrów złożonych stron.
 
 Miejsca automatyczne (bez wyboru w scenariuszu) dobierane są razem dla całej strony: ujęcia mogą się zmniejszyć albo powiększyć, żeby strona była pełna – bez pustego pola obok mniejszego ujęcia. Miejsca wybrane ręcznie zostają, a automatyczne dopasowują się do nich.
 

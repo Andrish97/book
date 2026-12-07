@@ -3208,6 +3208,8 @@ export default {
   "komiks.scenAiZapisano": "Сценарій збережено: {wierszy|# рядок|# рядки|# рядків} на {stron|# сторінці|# сторінках|# сторінках}. Тепер «Розставити бульбашки» або «Намалювати кадри».",
   "komiks.scenAiZapisz": "Зберегти сценарій",
   "komiks.scenariusz": "Сценарій",
+  "komiks.sekcjaSlajdow": "Комікс – слайди",
+  "komiks.slajdNr": "Слайд {nr}",
   "komiks.stroj": "Костюм",
   "komiks.strojPostaci": "Костюм персонажа: {imie}",
   "komiks.strojPrzyklad": "напр. шкільний, піжама, зимовий",

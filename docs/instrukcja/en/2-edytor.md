@@ -1592,8 +1592,10 @@ stay). The cards are ordinary **Postacie** (characters) and **Miejsca** (places)
 |---|---|---|---|
 | **Book** | full, 1/2, 1/3, 2/3, 1/4, 1/6 | automatic or from ready layouts | print in formats |
 | **Slides** | full slide, half a slide | automatic or from ready layouts | screen 16:9, projector 4:3 |
-| **Book + slides** | tips 1/3 and 1/6 – in slides 1/3 is a full slide, 1/6 half | automatic or from ready layouts | print ↔ slides |
+| **Book + slides** | only 1/3 and 1/6 – in slides 1/3 is a full slide, 1/6 half; one print page = 3 slides | automatic or from ready layouts | both at once: the print section and the **Comic – slides** section |
 | **Free** | shot shape or size | by hand: [Place on page] | – (make the slide version in a copy of the project) |
+
+In **Book + slides** mode the project has both versions at once: the print section and next to it the **Comic – slides** section (16:9 or 4:3). [Compose pages] composes both from the same shots, the page list and the preview show both, and PDF export picks them under **Range → Chosen sections** (e.g. just the slides section – without the cover). The **Print / Slides** switch in the editor goes to the page of the other version with the same shot (the selected one or the first on the page); in the preview it scrolls to the other version. Manual panel changes stay in their version, while bubbles are shared – a bubble moved in one version moves in the other too. Leaving the mode removes the slides section (it is composed again from the shots). A new shot image (also [Draw for slides]) goes straight into the panels of composed pages.
 
 Automatic places (not chosen in the script) are picked together for the whole page: shots may shrink or grow so the page is full – no empty area next to a smaller shot. Places chosen by hand stay, and the automatic ones fit around them.
 

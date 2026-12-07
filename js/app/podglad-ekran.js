@@ -32,6 +32,7 @@ export async function doEdycji(idStrony) {
 // opcje.nrStrony: numer strony w wydruku, na której podgląd ma się otworzyć (z listy uwag przed drukiem).
 export async function pokazPodglad(opcje = null) {
   if (!stan.projekt) return;
+  if (stan.projekt.sekcje?.some((x) => x.komiks_wersja === 'slajdy')) (await import('./komiks-narzedzia.js')).synchronizujWersje(); // dymki w obu wersjach (#467)
   const nrStrony = Number.isInteger(opcje?.nrStrony) ? opcje.nrStrony : null;
   await zapiszTeraz();
   const biezaca = stan.tryb === 'strona' ? biezacaStrona().id : null;
@@ -53,13 +54,24 @@ async function odswiezWersjePodgladu() {
   if (!komiks) { grupa.hidden = true; return; }
   const K = await import('./komiks-narzedzia.js');
   grupa.hidden = K.trybKomiksu(p) !== 'ksiazka-slajdy';
-  const slajdy = K.wersjaKomiksu(p) !== 'druk';
+  const slajdy = K.dwieWersje(p) ? wersjaWPodgladzie === 'slajdy' : K.wersjaKomiksu(p) !== 'druk';
   for (const b of grupa.querySelectorAll('button')) b.setAttribute('aria-pressed', String((b.dataset.akcja === 'podglad-slajdy') === slajdy));
 }
+let wersjaWPodgladzie = 'druk';
 export async function przelaczWersjePodgladu(naSlajdy) {
   const K = await import('./komiks-narzedzia.js');
   const p = stan.projekt;
-  if (!p || K.trybKomiksu(p) !== 'ksiazka-slajdy' || (K.wersjaKomiksu(p) !== 'druk') === naSlajdy) return;
+  if (!p || K.trybKomiksu(p) !== 'ksiazka-slajdy') return;
+  // dwie sekcje (#467): w podglądzie są obie – przełącznik przewija do pierwszej strony wybranej wersji
+  if (K.dwieWersje(p)) {
+    wersjaWPodgladzie = naSlajdy ? 'slajdy' : 'druk';
+    const sek = naSlajdy ? K.sekcjaSlajdow(p) : p.sekcje.find((x) => x.typ === 'komiks' && x.komiks_wersja !== 'slajdy');
+    const pierwsza = p.strony.find((st) => st.sekcja === sek?.id);
+    if (pierwsza) document.querySelector(`#podglad-tresc .podglad-strona[data-id="${pierwsza.id}"]`)?.scrollIntoView({ block: 'start' });
+    odswiezWersjePodgladu();
+    return;
+  }
+  if ((K.wersjaKomiksu(p) !== 'druk') === naSlajdy) return;
   const grupa = $('#podglad-wersja');
   for (const b of grupa.querySelectorAll('button')) b.disabled = true;
   try {

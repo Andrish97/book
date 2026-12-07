@@ -24,7 +24,7 @@ import './ostrzezenia-danych.js';
 import { zasadyPl } from '../zasady-skladu.js'; // ostrzeżenia przy stronie po przeliczeniu danych (#418)
 import { otworzKomentarze, narzedzieKomentarz } from './komentarze.js'; // komentarze na stronach (#131D)
 import { obsluzAkcje, podlaczSkladanke } from './skladanka-narzedzia.js'; // narzędzia składanki (#233)
-import { obsluzAkcjeKomiksu, podlaczKomiks } from './komiks-narzedzia.js'; // narzędzia komiksu (#364)
+import { obsluzAkcjeKomiksu, podlaczKomiks, synchronizujWersje } from './komiks-narzedzia.js'; // narzędzia komiksu (#364)
 import { oknoGenerowania, menuAi, akcjaAi } from './generuj-obraz.js';
 import { menuPrzy } from './menu-przycisku.js'; // obraz z AI (#372), menu AI (#377)
 import { oknoKomiksu } from './komiks-okno.js'; // okno „Komiks” krok po kroku (#377)
@@ -304,7 +304,8 @@ async function otworzOknoPdf() {
       oknoPdf ||= new OknoPdf({
         projekt: () => stan.projekt,
         sekcja: () => (stan.tryb === 'strona' ? biezacaSekcja() : stan.projekt.sekcje[0]),
-        przedEksportem: zapiszBiezacyCel,
+        // komiks w dwóch wersjach (#467): dymki przesunięte w jednej – także w drugiej, zanim powstanie plik
+        przedEksportem: () => { zapiszBiezacyCel(); synchronizujWersje(); },
       });
     } catch (e) {
       powiadom(t('edytorStart.nieUdaloSieWczytac', { message: e.message }), true);

@@ -3208,6 +3208,8 @@ export default {
   "komiks.scenAiZapisano": "Scenariusz zapisany: {wierszy|# wiersz|# wiersze|# wierszy} na {stron|# stronie|# stronach|# stronach}. Teraz „Ustaw dymki” albo „Rysuj kadry”.",
   "komiks.scenAiZapisz": "Zapisz scenariusz",
   "komiks.scenariusz": "Scenariusz",
+  "komiks.sekcjaSlajdow": "Komiks – slajdy",
+  "komiks.slajdNr": "Slajd {nr}",
   "komiks.stroj": "Strój",
   "komiks.strojPostaci": "Strój postaci: {imie}",
   "komiks.strojPrzyklad": "np. szkolny, piżama, zimowy",

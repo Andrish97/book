@@ -3208,6 +3208,8 @@ export default {
   "komiks.scenAiZapisano": "Script saved: {wierszy|# row|# rows} on {stron|# page|# pages}. Now Place bubbles or Draw panels.",
   "komiks.scenAiZapisz": "Save script",
   "komiks.scenariusz": "Script",
+  "komiks.sekcjaSlajdow": "Comic – slides",
+  "komiks.slajdNr": "Slide {nr}",
   "komiks.stroj": "Costume",
   "komiks.strojPostaci": "Costume of: {imie}",
   "komiks.strojPrzyklad": "e.g. school, pyjamas, winter",
