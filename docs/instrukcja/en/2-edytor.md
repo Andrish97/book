@@ -1583,6 +1583,8 @@ stay). The cards are ordinary **Postacie** (characters) and **Miejsca** (places)
 | **Book + slides** | tips 1/3 and 1/6 – in slides 1/3 is a full slide, 1/6 half | automatic or from ready layouts | print ↔ slides |
 | **Free** | shot shape or size | by hand: [Place on page] | – (make the slide version in a copy of the project) |
 
+In **Slides** mode halves go in pairs: a shot that would be alone on half a slide automatically gets a full slide, and a hand-picked “half a slide” takes the next shot as its other half. The script shows next to each page how many slides it will take. After [Compose pages], spare empty pages from the template are removed and page thumbnails are redrawn. In **Book + slides** mode the **Preview** has a **Print / Slides** switch – the same shots straight away as print pages or slides (slides come back in their last format, 16:9 or 4:3).
+
 1. [Draw missing shots] – the AI draws the shots without an image (after asking about the cost). Each shot also has
    [Draw] or [Again] (AI) and [Upload…] (your own image from the device). In **book + slides** mode – also [Draw for
    slides]: a separate image in the slide's shape (without it the book image goes onto the slide cropped; such a shot

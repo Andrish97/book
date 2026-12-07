@@ -40,6 +40,34 @@ export async function pokazPodglad(opcje = null) {
   document.title = t('podgladEkran.podglad', { nazwa: stan.projekt.nazwa, NAZWA });
   podglad.pokazProjekt(stan.projekt, biezaca, nrStrony, odciskPodgladu);
   $('#podglad-tresc').focus({ preventScroll: true });
+  odswiezWersjePodgladu();
+}
+
+// Komiks w trybie „książka + slajdy” (#460): w podglądzie przełącznik Druk / Slajdy – te same ujęcia składają się
+// w strony albo w slajdy, podgląd pokazuje wynik od razu.
+async function odswiezWersjePodgladu() {
+  const grupa = $('#podglad-wersja');
+  if (!grupa) return;
+  const p = stan.projekt;
+  const komiks = p?.sekcje?.some((s) => s.typ === 'komiks');
+  if (!komiks) { grupa.hidden = true; return; }
+  const K = await import('./komiks-narzedzia.js');
+  grupa.hidden = K.trybKomiksu(p) !== 'ksiazka-slajdy';
+  const slajdy = K.wersjaKomiksu(p) !== 'druk';
+  for (const b of grupa.querySelectorAll('button')) b.setAttribute('aria-pressed', String((b.dataset.akcja === 'podglad-slajdy') === slajdy));
+}
+export async function przelaczWersjePodgladu(naSlajdy) {
+  const K = await import('./komiks-narzedzia.js');
+  const p = stan.projekt;
+  if (!p || K.trybKomiksu(p) !== 'ksiazka-slajdy' || (K.wersjaKomiksu(p) !== 'druk') === naSlajdy) return;
+  const grupa = $('#podglad-wersja');
+  for (const b of grupa.querySelectorAll('button')) b.disabled = true;
+  try {
+    await K.przelaczWersje(naSlajdy ? K.wersjaSlajdow(p) : 'druk');
+    await pokazPodglad();
+  } finally {
+    for (const b of grupa.querySelectorAll('button')) b.disabled = false;
+  }
 }
 
 // Otwarty podgląd po zmianie projektu z innego urządzenia albo od AI (js/app/zapis.js: polaczZKontem).

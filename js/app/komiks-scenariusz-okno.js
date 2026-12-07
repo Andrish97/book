@@ -301,7 +301,10 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {} } = {})
       const info = miejscaStron.find((x) => x.nr === s.nr);
       const naglowek = el('header', { class: 'naglowek-strony' }, el('h3', { tekst: t('scenariusz.strona', { nr: s.nr }) }));
       // zajętość strony (#454) – ile miejsca zajmują ujęcia; więcej niż strona – reszta przejdzie na następną
-      if (tryb !== 'swobodny' && info) {
+      // slajdy (#460): strona scenariusza zajmuje tyle slajdów, ile trzeba – liczba slajdów zamiast „nie zmieści się”
+      if (tryb === 'slajdy' && info) {
+        naglowek.append(el('span', { class: 'zajetosc-strony slajdy', 'data-slajdow': String(Math.max(1, Math.ceil(info.zajete - 1e-6))) }, t('scenariusz.zajeteSlajdy', { ile: Math.max(1, Math.ceil(info.zajete - 1e-6)) })));
+      } else if (tryb !== 'swobodny' && info) {
         const z = info.zajete;
         naglowek.append(el('span', { class: `zajetosc-strony${z > 1 + 1e-6 ? ' ponad' : Math.abs(z - 1) < 1e-6 ? ' pelna' : ''}`, 'data-zajete': ulamek(z) },
           el('span', { class: 'pasek-zajetosci', style: `--zajete: ${Math.min(1, z) * 100}%` }),

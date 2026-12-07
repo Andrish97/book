@@ -421,3 +421,4 @@ Runda 3 (uwagi z 18.11) – pełny plan z kolejnością: [PLAN-RUNDA-3.md](PLAN-
 - 07.12.2026 (#457; test łącznika: pusty kadr 4 mimo „narysowano”, ogonki nie w mówiącego, zadanie wiszące „w trakcie”, twarz postaci spoza kadru): ✅ zapis przed „gotowe”, dymek nad mówiącym, limity czasu, „w kadrze” decyduje.
 - 07.12.2026 (#458; rysowanie się zawiesza): ✅ limity czekania na konto (20 s) i na położenie twarzy (30 s, bez okna hasła); czekamy na potwierdzenie użytkownika.
 - 07.12.2026 (#459; dymki „nad głową” myliły się; niejasny postęp i błędy w trakcie rysowania): ✅ położenie twarzy usunięte, postęp z krokiem i czasem, błąd ujęcia nie przerywa reszty, znaczek i podsumowanie.
+- 07.12.2026 (#460; przełącznik Druk / Slajdy w podglądzie; pusta połowa slajdu, mylące „nie zmieści się”, slajdy-widma z szablonu, stare miniatury): ✅.

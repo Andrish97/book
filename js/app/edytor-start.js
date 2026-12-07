@@ -372,6 +372,9 @@ export const akcje = {
   'podglad-minus': () => podglad.powieksz(0.8),
   'podglad-dopasuj': () => podglad.dopasuj(),
   'podglad-prezentacja': () => podglad.prezentuj(),
+  // komiks książka + slajdy (#460): wersja w podglądzie
+  'podglad-druk': async () => (await import('./podglad-ekran.js')).przelaczWersjePodgladu(false),
+  'podglad-slajdy': async () => (await import('./podglad-ekran.js')).przelaczWersjePodgladu(true),
   // Podgląd separacji (#131C) – strona widoczna w środku podglądu.
   'podglad-separacje': async () => {
     const tresc = $('#podglad-tresc');

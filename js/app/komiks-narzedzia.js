@@ -880,7 +880,23 @@ function obszarWersji(p, slajd) {
 const DRABINA_MIEJSC = { '1/2': '1/3', '1/3': '1/4', '1/4': '1/6', '1/3k': '1/6k', '2/3': '1/2', 1: '2/3' };
 export function uzupelnijAuto(strony, p = stan.projekt) {
   const tryb = trybKomiksu(p);
-  if (tryb === 'swobodny' || tryb === 'slajdy') return strony;
+  if (tryb === 'swobodny') return strony;
+  // Slajdy (#460): połówki idą parami na jeden slajd. Samotna automatyczna połówka dostaje cały slajd; ręcznie wybrana
+  // połówka dobiera automatycznego sąsiada (też połówka) – bez pustej połowy slajdu.
+  if (tryb === 'slajdy') {
+    for (const s of strony) {
+      const auto = s.kadry.map((k) => !MIEJSCA[k.naStronie]);
+      const m = s.kadry.map((k, i) => (auto[i] ? miejsceAuto(k.ujecie, tryb) : MIEJSCA_SLAJDU.includes(String(k.naStronie)) ? String(k.naStronie) : miejsceNaSlajdzie(String(k.naStronie))));
+      for (let i = 0; i < m.length; i += 1) {
+        if (m[i] === '1') continue;
+        if (i + 1 < m.length && m[i + 1] !== '1') { i += 1; continue; }
+        if (auto[i]) m[i] = '1';
+        else if (i + 1 < m.length && auto[i + 1]) { m[i + 1] = m[i]; i += 1; }
+      }
+      s.kadry.forEach((k, i) => { if (auto[i]) k._auto = m[i]; else delete k._auto; });
+    }
+    return strony;
+  }
   const miesciSie = (lista) => pakujUjecia(lista.map((m, i) => ({ ref: String(i), miejsce: m }))).length <= 1;
   for (const s of strony) {
     const kad = s.kadry;
@@ -914,7 +930,7 @@ export function uzupelnijAuto(strony, p = stan.projekt) {
 export function miejsceKadru(k, p = stan.projekt, slajd = naSlajdach(p)) {
   const tryb = trybKomiksu(p);
   if (tryb === 'swobodny') return null;
-  const m = MIEJSCA[k?.naStronie] ? String(k.naStronie) : (MIEJSCA[k?._auto] && tryb !== 'slajdy' ? k._auto : miejsceAuto(k?.ujecie, tryb));
+  const m = MIEJSCA[k?.naStronie] ? String(k.naStronie) : (MIEJSCA[k?._auto] ? k._auto : miejsceAuto(k?.ujecie, tryb));
   if (tryb === 'slajdy') return MIEJSCA_SLAJDU.includes(m) ? m : miejsceNaSlajdzie(m);
   return slajd && tryb === 'ksiazka-slajdy' ? miejsceNaSlajdzie(m) : m;
 }
@@ -1289,10 +1305,17 @@ export async function zlozStrony({ strony: wybrane = null, warianty = {}, zPlotn
   // całość: zbędne strony na końcu, złożone wcześniej z ujęć (same kadry ujęć i dymki ze scenariusza), znikają;
   // strony użytkownika (puste, z szablonu, z innymi elementami) zostają
   if (!wybrane?.length) {
-    const nadmiar = stronyKomiksu(p).slice(plan.length).filter((st) => (st.obiekty || []).some((o) => o.z_ujecia) && st.obiekty.every((o) => o.z_ujecia || o.z_dialogu));
+    // slajdy (#460): także puste strony z szablonu (same kadry bez obrazów) – bez nich zostawały slajdy-widma
+    const pustaZSzablonu = (st) => slajd && (st.obiekty || []).every((o) => (o.kadr_nr != null && !o.zasob) || o.z_dialogu);
+    const nadmiar = stronyKomiksu(p).slice(plan.length).filter((st) => ((st.obiekty || []).some((o) => o.z_ujecia) && st.obiekty.every((o) => o.z_ujecia || o.z_dialogu)) || pustaZSzablonu(st));
     if (nadmiar.length) { p.strony = p.strony.filter((st) => !nadmiar.includes(st)); uporzadkujStrony(p); }
   }
   await zaladujCel();
+  // miniatury złożonych stron od nowa (#460) – inaczej lista stron pokazywała dawne układy kadrów
+  const L = await import('./lista-stron.js');
+  for (const st of strony) stan.miniatury?.delete?.(st.id);
+  L.renderujListe();
+  L.odrysujMiniaturyWTle(stronyKomiksu(p).map((st) => st.id));
   zaplanujZapis();
   return wynik;
 }
@@ -1305,6 +1328,8 @@ export const FORMATY_DRUKU_KOMIKSU = ['komiks-us', 'komiks-album', 'komiks-gn', 
 export const formatDrukuKomiksu = (p = stan.projekt) => (naSlajdach(p) ? p.komiks_kadry?.druk?.wydruk?.format || '' : sekcjaKomiksu(p).wydruk.format || '');
 // cel: „druk”, „druk:<format>” (np. druk:komiks-us – zmiana formatu stron, elementy skalowane) albo „16:9” / „4:3”.
 // zloz=false – bez składania stron (zmiana trybu na swobodny).
+// Wersja, na którą przełącza podgląd w trybie książka + slajdy (#460): ostatni format slajdów albo 16:9.
+export const wersjaSlajdow = (p = stan.projekt) => (FORMATY_SLAJDU[p?.komiks_kadry?.slajd] ? p.komiks_kadry.slajd : '16:9');
 export async function przelaczWersje(celWersji, { zloz = true } = {}) {
   const p = stan.projekt;
   const obecna = wersjaKomiksu(p);
@@ -1315,6 +1340,7 @@ export async function przelaczWersje(celWersji, { zloz = true } = {}) {
   const kk = { ...(p.komiks_kadry || {}) };
   const sekcje = p.sekcje.filter((x) => typSekcji(x) === 'komiks');
   if (obecna === 'druk' && cel !== 'druk') kk.druk = { wydruk: JSON.parse(JSON.stringify(sekcjaKomiksu(p).wydruk)), uklad: sekcjaKomiksu(p).uklad, wyglad: wygladKadrow(p) };
+  if (obecna !== 'druk' && cel === 'druk') kk.slajd = obecna; // ostatni format slajdów – powrót z podglądu (#460)
   if (cel === 'druk') {
     if (kk.druk) for (const s of sekcje) { s.wydruk = JSON.parse(JSON.stringify(kk.druk.wydruk)); s.uklad = kk.druk.uklad || s.uklad; }
     kk.wyglad = kk.druk?.wyglad && kk.druk.wyglad !== 'slajdy' ? kk.druk.wyglad : 'ramki';

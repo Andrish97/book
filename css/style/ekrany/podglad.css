@@ -193,3 +193,11 @@ button.podglad-kartka { cursor: pointer; }
 .lista-linkow .przycisk-ikona { margin-right: 4px; }
 #udostepnij-nazwa-pole .z-przyciskiem { display: flex; gap: 8px; align-items: center; } #udostepnij-nazwa-pole .z-przyciskiem input { flex: 1; min-width: 0; } #udostepnij-nazwa-pole .z-przyciskiem .przycisk { position: static; flex: none; }
 #udostepnij-nazwa-pole .z-przyciskiem input { padding-right: 12px; }
+
+/* Komiks książka + slajdy (#460): przełącznik wersji Druk / Slajdy w pasku podglądu. */
+.przelacznik-wersji { display: inline-flex; gap: 0; }
+.przelacznik-wersji[hidden] { display: none; }
+.przelacznik-wersji .przycisk { border-radius: 0; }
+.przelacznik-wersji .przycisk:first-child { border-radius: var(--r-m) 0 0 var(--r-m); }
+.przelacznik-wersji .przycisk:last-child { border-radius: 0 var(--r-m) var(--r-m) 0; margin-left: -1px; }
+.przelacznik-wersji .przycisk[aria-pressed="true"] { background: var(--akcent-tlo); color: var(--akcent); font-weight: 600; }
