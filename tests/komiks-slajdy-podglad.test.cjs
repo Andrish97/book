@@ -85,6 +85,14 @@ test('slajdy: połówki parami, liczba slajdów, bez pustych slajdów z szablonu
   assert.equal(await strona.locator('#podglad-wersja').isVisible(), false);
   await strona.evaluate(async () => (await import('./js/app/podglad-ekran.js')).zamknijPodglad());
   await strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).ustawTrybKomiksu('ksiazka-slajdy'));
+  // książka + slajdy: w wersji slajdów też bez samotnej połówki – jedno ujęcie na slajdzie zajmuje cały slajd
+  await strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).zlozStrony({ zPlotna: false, sila: true }));
+  const samotne = await strona.evaluate(async () => {
+    const K = await import('./js/app/komiks-narzedzia.js');
+    const p = window.seriodruk.stan.projekt; const w = p.sekcje.find((x) => x.typ === 'komiks').wydruk.szerokosc_mm;
+    return K.stronyKomiksu(p).map((s) => (s.obiekty || []).filter((o) => o.z_ujecia)).filter((k) => k.length === 1 && k[0].width * (k[0].scaleX || 1) < w * 0.9).length;
+  });
+  assert.equal(samotne, 0, 'bez pustej połowy slajdu w trybie książka + slajdy');
   await strona.evaluate(async () => (await import('./js/app/podglad-ekran.js')).pokazPodglad());
   const grupa = strona.locator('#podglad-wersja');
   await grupa.waitFor();

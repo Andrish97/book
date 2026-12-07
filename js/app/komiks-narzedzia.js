@@ -923,6 +923,16 @@ export function uzupelnijAuto(strony, p = stan.projekt) {
       cur = najlepszy ? najlepszy.lista : start;
     }
     kad.forEach((k, i) => { if (MIEJSCA[k.naStronie]) delete k._auto; else k._auto = cur[i]; });
+    // książka + slajdy (#460): w wersji slajdów samotna połówka (bez drugiej obok) dostaje cały slajd
+    if (tryb === 'ksiazka-slajdy') {
+      const sl = cur.map((m) => miejsceNaSlajdzie(m));
+      for (let i = 0; i < sl.length; i += 1) {
+        if (sl[i] === '1') continue;
+        if (i + 1 < sl.length && sl[i + 1] !== '1') { i += 1; continue; }
+        sl[i] = '1';
+      }
+      kad.forEach((k, i) => { k._slajd = sl[i]; });
+    }
   }
   return strony;
 }
@@ -932,7 +942,7 @@ export function miejsceKadru(k, p = stan.projekt, slajd = naSlajdach(p)) {
   if (tryb === 'swobodny') return null;
   const m = MIEJSCA[k?.naStronie] ? String(k.naStronie) : (MIEJSCA[k?._auto] ? k._auto : miejsceAuto(k?.ujecie, tryb));
   if (tryb === 'slajdy') return MIEJSCA_SLAJDU.includes(m) ? m : miejsceNaSlajdzie(m);
-  return slajd && tryb === 'ksiazka-slajdy' ? miejsceNaSlajdzie(m) : m;
+  return slajd && tryb === 'ksiazka-slajdy' ? (MIEJSCA_SLAJDU.includes(k?._slajd) ? k._slajd : miejsceNaSlajdzie(m)) : m;
 }
 // Kształt obrazu ujęcia: wybrany; w trybie swobodnym – z wymiaru albo z ujęcia; inaczej – z miejsca na stronie.
 export function ksztaltUjecia(k, p = stan.projekt, slajd = naSlajdach(p)) {

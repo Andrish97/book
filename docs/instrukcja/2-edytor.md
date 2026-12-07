@@ -1573,7 +1573,7 @@ Karty to zwykłe tabele **Postacie** i **Miejsca** – zobaczysz je też w oknie
 | **Książka + slajdy** | podpowiedzi 1/3 i 1/6 – w slajdach 1/3 to cały slajd, 1/6 pół | samo albo z gotowych układów | druk ↔ slajdy |
 | **Swobodny** | kształt albo wymiar ujęcia | ręcznie: [Wstaw na stronę] | – (wersję na slajdy zrobisz w kopii projektu) |
 
-W trybie **Slajdy** połówki idą parami: ujęcie, które samo zostałoby na pół slajdu, automatycznie dostaje cały slajd, a ręcznie wybrane „pół slajdu” dobiera sąsiednie ujęcie jako drugą połowę. Scenariusz pokazuje przy stronie, ile zajmie slajdów. Po [Złóż strony] zbędne puste strony z szablonu znikają, a miniatury stron rysują się od nowa. W trybie **Książka + slajdy** w **Podglądzie** jest przełącznik **Druk / Slajdy** – te same ujęcia od razu jako strony do druku albo slajdy (slajdy wracają w ostatnim formacie, 16:9 albo 4:3).
+W trybie **Slajdy** (i w slajdach trybu **Książka + slajdy**) połówki idą parami: ujęcie, które samo zostałoby na pół slajdu, automatycznie dostaje cały slajd, a ręcznie wybrane „pół slajdu” dobiera sąsiednie ujęcie jako drugą połowę. Scenariusz pokazuje przy stronie, ile zajmie slajdów. Po [Złóż strony] zbędne puste strony z szablonu znikają, a miniatury stron rysują się od nowa. W trybie **Książka + slajdy** w **Podglądzie** jest przełącznik **Druk / Slajdy** – te same ujęcia od razu jako strony do druku albo slajdy (slajdy wracają w ostatnim formacie, 16:9 albo 4:3).
 
 1. [Narysuj brakujące ujęcia] – AI rysuje ujęcia bez obrazu (po pytaniu o koszt). Przy każdym ujęciu jest też
    [Narysuj] albo [Jeszcze raz] (AI) oraz [Wgraj…] (własny obraz z urządzenia). W trybie **książka + slajdy** –
