@@ -75,3 +75,109 @@ export function rodzajKsztaltu(k) {
   if (r < 1) return r < 0.6 ? 'wysoki' : 'pionowy';
   return r > 2 ? 'szeroki' : 'poziomy';
 }
+
+// ── Tryby i miejsca na stronie (#454) ──────────────────────────────────────────────────────────────────────────────
+// Tryb komiksu: książka (miejsca na stronie, układy), slajdy (cały slajd / pół), książka + slajdy (podpowiedzi 1/3 i 1/6
+// – pasują i do strony, i do slajdu), swobodny (proporcja albo wymiar ujęcia, układanie ręczne).
+export const TRYBY_KOMIKSU = ['ksiazka', 'slajdy', 'ksiazka-slajdy', 'swobodny'];
+// Miejsce na stronie: [część szerokości, część wysokości] obszaru kadrów. Pas – na całą szerokość, kolumna – wysoka.
+export const MIEJSCA = {
+  1: [1, 1], '1/2': [1, 1 / 2], '1/2k': [1 / 2, 1], '1/3': [1, 1 / 3], '1/3k': [1 / 3, 1], '2/3': [1, 2 / 3], '2/3k': [2 / 3, 1],
+  '1/4': [1 / 2, 1 / 2], '1/4p': [1, 1 / 4], '1/6': [1 / 2, 1 / 3], '1/6k': [1 / 3, 1 / 2],
+};
+export const MIEJSCA_KSIAZKI = ['1', '1/2', '1/2k', '1/3', '1/3k', '2/3', '2/3k', '1/4', '1/4p', '1/6', '1/6k'];
+export const MIEJSCA_SLAJDU = ['1', '1/2k'];
+export const MIEJSCA_KSIAZKA_SLAJDY = ['1/3', '1/6'];
+export const poleMiejsca = (m) => (MIEJSCA[m] ? MIEJSCA[m][0] * MIEJSCA[m][1] : 0);
+export const miejscaTrybu = (tryb) => (tryb === 'slajdy' ? MIEJSCA_SLAJDU : tryb === 'swobodny' ? [] : MIEJSCA_KSIAZKI);
+// Miejsce domyślne z ujęcia: plan ogólny – duże, zbliżenie i detal – małe. Książka + slajdy: tylko 1/3 albo 1/6.
+const MIEJSCE_Z_UJECIA = { ogolny: '1/2', pelny: '1/4', sredni: '1/3', zblizenie: '1/6', detal: '1/6', zGory: '1/3', zDolu: '1/4', zaPlecami: '1/3' };
+export function miejsceAuto(ujecie, tryb = 'ksiazka') {
+  const id = idUjecia(ujecie);
+  if (tryb === 'slajdy') return ['zblizenie', 'detal', 'pelny', 'zDolu'].includes(id) ? '1/2k' : '1';
+  if (tryb === 'ksiazka-slajdy') return ['zblizenie', 'detal', 'pelny', 'zDolu'].includes(id) ? '1/6' : '1/3';
+  return MIEJSCE_Z_UJECIA[id] || '1/3';
+}
+// Miejsce ujęcia z książki na slajdzie (książka + slajdy): od 1/3 strony – cały slajd, mniejsze – pół slajdu.
+export const miejsceNaSlajdzie = (m) => (poleMiejsca(m) >= 1 / 3 - 1e-6 ? '1' : '1/2k');
+// Najbliższy kształt obrazu (proporcje Gemini) dla prostokąta w × h.
+const PROPORCJE_OBRAZU = ['1:1', '2:3', '3:2', '3:4', '4:3', '4:5', '5:4', '9:16', '16:9', '21:9'];
+export function najblizszyKsztalt(w, h) {
+  const r = Math.log(w / h);
+  return PROPORCJE_OBRAZU.reduce((a, k) => (Math.abs(Math.log(proporcjaLiczbowo(k)) - r) < Math.abs(Math.log(proporcjaLiczbowo(a)) - r) ? k : a), '1:1');
+}
+export const ksztaltMiejsca = (m, obszar) => { const [fw, fh] = MIEJSCA[m] || MIEJSCA['1/3']; return najblizszyKsztalt(fw * obszar.w, fh * obszar.h); };
+// Wymiar ujęcia w trybie swobodnym: „120×80” (mm) → [120, 80] albo null.
+export function wymiarUjecia(t) {
+  const m = /^\s*(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d+(?:[.,]\d+)?)\s*(mm)?\s*$/i.exec(String(t || ''));
+  return m ? [Number(m[1].replace(',', '.')), Number(m[2].replace(',', '.'))] : null;
+}
+// Podpowiedź miejsca, które dopełni stronę: zostało – wolna część strony bez tego kadru; dozwolone – miejsca trybu.
+// Zwraca { miejsce, dopelnia } albo null (strona pełna albo nic nie pasuje).
+export function podpowiedzMiejsca(zostalo, dozwolone) {
+  if (zostalo <= 1e-6) return null;
+  const pasujace = dozwolone.filter((m) => poleMiejsca(m) <= zostalo + 1e-6).sort((a, b) => poleMiejsca(b) - poleMiejsca(a));
+  if (!pasujace.length) return null;
+  return { miejsce: pasujace[0], dopelnia: Math.abs(poleMiejsca(pasujace[0]) - zostalo) < 1e-6 };
+}
+// Pakowanie ujęć na strony (półki): rzędy w kolejności czytania; w rzędzie kolumny obok siebie, w kolumnie ujęcia tej
+// samej szerokości jedno pod drugim. elementy: [{ ref, miejsce, nowaStrona }] → strony: [[{ ref, x, y, w, h }]] (części
+// obszaru 0–1). Ujęcie, które się nie mieści, przechodzi na następną stronę.
+export function pakujUjecia(elementy) {
+  const E = 1e-6;
+  const strony = [];
+  let rzedy = []; let rzad = null; let wysokosc = 0;
+  const zamknijRzad = () => { if (rzad) { rzedy.push(rzad); wysokosc += rzad.h; rzad = null; } };
+  const zamknijStrone = () => { zamknijRzad(); if (rzedy.length) strony.push(rzedy); rzedy = []; wysokosc = 0; };
+  for (const el of elementy) {
+    const [fw, fh] = MIEJSCA[el.miejsce] || MIEJSCA['1/3'];
+    if (el.nowaStrona) zamknijStrone();
+    const kol = rzad?.kolumny.at(-1);
+    if (kol && Math.abs(kol.w - fw) < E && kol.zajete + fh <= rzad.h + E) { kol.el.push({ ...el, fw, fh }); kol.zajete += fh; continue; }
+    const szer = rzad ? rzad.kolumny.reduce((a, k) => a + k.w, 0) : 0;
+    if (rzad && szer + fw <= 1 + E && wysokosc + Math.max(rzad.h, fh) <= 1 + E) {
+      rzad.kolumny.push({ w: fw, zajete: fh, el: [{ ...el, fw, fh }] }); rzad.h = Math.max(rzad.h, fh); continue;
+    }
+    zamknijRzad();
+    if (wysokosc + fh > 1 + E) zamknijStrone();
+    rzad = { h: fh, kolumny: [{ w: fw, zajete: fh, el: [{ ...el, fw, fh }] }] };
+  }
+  zamknijStrone();
+  return strony.map((rz) => {
+    const wynik = [];
+    let y = 0;
+    for (const r of rz) {
+      let x = 0;
+      for (const k of r.kolumny) {
+        let yy = y;
+        for (const e of k.el) { wynik.push({ ref: e.ref, x, y: yy, w: e.fw, h: e.fh }); yy += e.fh; }
+        x += k.w;
+      }
+      y += r.h;
+    }
+    return wynik;
+  });
+}
+// Prostokąty części strony → punkty kadrów w obszarze (mm), z przerwą między kadrami (nie przy krawędzi obszaru).
+// lustro – układ odbity w poziomie (wariant „Inny układ”).
+export function kadryZCzesci(czesci, obszar, rynna = 4, lustro = false) {
+  const E = 1e-6;
+  return czesci.map((c) => {
+    const x0 = lustro ? 1 - c.x - c.w : c.x;
+    let l = obszar.x + x0 * obszar.w; let p = obszar.x + (x0 + c.w) * obszar.w;
+    let g = obszar.y + c.y * obszar.h; let d = obszar.y + (c.y + c.h) * obszar.h;
+    if (x0 > E) l += rynna / 2;
+    if (x0 + c.w < 1 - E) p -= rynna / 2;
+    if (c.y > E) g += rynna / 2;
+    if (c.y + c.h < 1 - E) d -= rynna / 2;
+    const z = (v) => Math.round(v * 100) / 100;
+    return { ref: c.ref, punkty: [{ x: z(l), y: z(g) }, { x: z(p), y: z(g) }, { x: z(p), y: z(d) }, { x: z(l), y: z(d) }] };
+  });
+}
+// Gotowe układy stron (#454): ciągi miejsc – wybór układu ustawia miejsca ujęć strony po kolei.
+export const UKLADY_STRON = {
+  ksiazka: [['1'], ['1/2', '1/2'], ['1/3', '1/3', '1/3'], ['2/3', '1/3'], ['1/2', '1/4', '1/4'], ['1/4', '1/4', '1/2'], ['1/3k', '2/3k'],
+    ['1/4', '1/4', '1/4', '1/4'], ['1/3', '1/6', '1/6', '1/3'], ['1/3', '1/6', '1/6', '1/6', '1/6'], ['1/6', '1/6', '1/6', '1/6', '1/6', '1/6'], ['1/4p', '1/4p', '1/4p', '1/4p']],
+  slajdy: [['1'], ['1/2k', '1/2k']],
+  'ksiazka-slajdy': [['1/3', '1/3', '1/3'], ['1/3', '1/6', '1/6', '1/3'], ['1/6', '1/6', '1/3', '1/3'], ['1/3', '1/6', '1/6', '1/6', '1/6'], ['1/6', '1/6', '1/6', '1/6', '1/6', '1/6']],
+};

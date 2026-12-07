@@ -83,12 +83,13 @@ test('ujęcia: rysowanie bez stron, złożenie stron, inny układ, wersja slajdy
   const ujecia = () => strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).listaUjec());
   const lista = await ujecia();
   assert.ok(lista.length >= 3 && lista.every((u) => !u.obraz));
-  // Scenariusz: kształt kadru 1 wybrany ręcznie (9:16).
+  // Scenariusz (#454): miejsce kadru 1 na stronie – 1/3 strony jako kolumna (wysoki obraz, 9:16).
   await strona.evaluate(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('historia'));
   const dlg = strona.locator('#dlg-komiks');
   const kadr1 = dlg.locator('[data-strona="1"] [data-kadr="1"]');
-  assert.match(await kadr1.locator('select[name="ksztalt"] option').first().textContent(), /^Kształt: auto – /);
-  await kadr1.locator('select[name="ksztalt"]').selectOption('9:16');
+  assert.match(await kadr1.locator('select[name="na-stronie"] option').first().textContent(), /^Na stronie: auto – /);
+  await kadr1.locator('select[name="na-stronie"]').selectOption('1/3k');
+  assert.match(await kadr1.locator('.ksztalt-z-miejsca').textContent(), /9:16/);
   await strona.waitForFunction(() => document.querySelector('.stan-zapisu-scenariusza').textContent === 'Zapisano.');
 
   // Kadry i obrazy: galeria, rysowanie brakujących (z potwierdzeniem kosztu).
@@ -100,7 +101,7 @@ test('ujęcia: rysowanie bez stron, złożenie stron, inny układ, wersja slajdy
   await strona.click('#potwierdz-tak');
   await strona.waitForFunction((n) => document.querySelectorAll('.galeria-ujec .obraz-ujecia img').length === n, lista.length, { timeout: 30000 });
   assert.equal(zapytania.length, lista.length);
-  assert.equal(zapytania[0].generationConfig.imageConfig.aspectRatio, '9:16', 'kształt wybrany w scenariuszu');
+  assert.equal(zapytania[0].generationConfig.imageConfig.aspectRatio, '9:16', 'kształt z miejsca wybranego w scenariuszu');
   const po = await ujecia();
   assert.ok(po.every((u) => u.obraz), 'każde ujęcie ma obraz');
   assert.equal(new Set(po.map((u) => u.obraz)).size, po.length);
@@ -141,14 +142,14 @@ test('ujęcia: rysowanie bez stron, złożenie stron, inny układ, wersja slajdy
   const slajdy = await strony();
   assert.deepEqual(slajdy.format, [338.67, 190.5]);
   assert.ok(slajdy.strony.every((s) => s.kadry.length <= 2), 'najwyżej 2 ujęcia na slajdzie');
-  const ileSlajdow = await strona.evaluate(async () => { const { scenariuszZTabeli } = await import('./js/komiks-scenariusz.js'); const K = await import('./js/app/komiks-narzedzia.js'); return scenariuszZTabeli(K.scenariuszProjektu()).reduce((a, s) => a + Math.ceil(s.kadry.length / 2), 0); });
+  const ileSlajdow = await strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).liczbaStronPlanu());
   assert.equal(slajdy.strony.length, ileSlajdow);
   assert.deepEqual(slajdy.strony.flatMap((s) => s.kadry.map((k) => k.zasob)).sort(), naStronach.filter((k) => k.u).map((k) => k.zasob).sort(), 'te same obrazy');
   await strona.waitForFunction((n) => window.seriodruk.stan.projekt.strony.reduce((a, s) => a + (s.obiekty || []).filter((o) => o.z_dialogu).length, 0) === n, kwestii);
   // Z powrotem do druku – format wraca.
   await dlg.locator('select[name="wersja-komiksu"]').selectOption('druk');
   await strona.click('#potwierdz-tak');
-  await strona.waitForFunction(() => document.querySelector('select[name="wersja-komiksu"]').value.startsWith('druk'));
+  await strona.waitForFunction((w) => !document.querySelector('#dlg-potwierdz').open && window.seriodruk.stan.projekt.komiks_kadry?.wyglad !== 'slajdy' && window.seriodruk.stan.projekt.sekcje.find((s) => s.typ === 'komiks').wydruk.szerokosc_mm === w, druk.format[0]);
   const znow = await strony();
   assert.deepEqual(znow.format, druk.format);
   assert.equal(znow.strony.length, druk.strony.length);
@@ -192,6 +193,13 @@ test('ujęcia: przeciąganie między stronami, nowa strona, strzałki, kolejnoś
     await window.seriodruk.przejdzDoStrony(x.strony.findIndex((q) => q.sekcja === x.sekcje.find((s2) => s2.typ === 'komiks').id));
   });
   await strona.waitForFunction(() => document.body.classList.contains('w-komiksie'));
+  // wszystkie ujęcia 1/6 strony – przeniesione ujęcia mieszczą się na stronach
+  await strona.evaluate(async () => {
+    const S = await import('./js/komiks-scenariusz.js'); const K = await import('./js/app/komiks-narzedzia.js');
+    const tb = K.scenariuszProjektu(); const sc = S.scenariuszZTabeli(tb);
+    for (const s of sc) for (const k of s.kadry) k.naStronie = '1/6';
+    S.scenariuszDoTabeli(tb, sc);
+  });
   // obrazy ujęć z urządzenia (bez AI), strony złożone
   const pliki = (await strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).listaUjec())).map((u, i) => ({ ...u, dane: png(8, 6, [30 * i, 120, 200]).toString('base64') }));
   await strona.evaluate(async (lista) => {

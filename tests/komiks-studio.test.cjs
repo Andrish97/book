@@ -35,7 +35,7 @@ test('studio komiksu: cały ekran, sekcje, scenariusz zapisuje się sam, karty o
   await dlg.locator('.menu-studia').waitFor();
   const r = await dlg.boundingBox();
   assert.deepEqual([Math.round(r.width), Math.round(r.height)], [1280, 800], 'okno na cały ekran');
-  assert.deepEqual(await dlg.locator('.pozycja-studia .nazwa').allTextContents(), ['Przegląd', 'Historia', 'Postacie i świat', 'Kadry i obrazy', 'Dymki', 'Gotowe']);
+  assert.deepEqual(await dlg.locator('.pozycja-studia .nazwa').allTextContents(), ['Przegląd', 'Scenariusz i ujęcia', 'Postacie i świat', 'Strony', 'Dymki', 'Gotowe']);
   assert.equal(await dlg.locator('.pozycja-studia[aria-current]').getAttribute('data-sekcja'), 'przeglad');
   assert.match(await dlg.locator('.pozycja-studia[data-sekcja="postacie"] .znacznik-studia').textContent(), /^\d+ · \d+$/);
 
@@ -46,7 +46,7 @@ test('studio komiksu: cały ekran, sekcje, scenariusz zapisuje się sam, karty o
   assert.ok(stron >= 1);
   assert.match(await dlg.locator('.spis-stron .pozycja-spisu').first().textContent(), /Strona 1.*kadr/);
   const kadr = dlg.locator('[data-strona="1"] [data-kadr="1"]');
-  assert.ok(await kadr.locator('.podglad-kadru').count(), 'podgląd kadru');
+  assert.ok(await kadr.locator('.ujecie-kadru').count(), 'ujęcie obok kadru (#454)');
   assert.ok(await kadr.locator('.chip-postaci .buzia').count() + await kadr.locator('.obecna .buzia').count() > 0, 'postacie z buzią');
   assert.match(await dlg.locator('.stan-zapisu-scenariusza').textContent(), /zapisują się same/);
   // zapis na bieżąco: bez zamykania i bez przycisku Zapisz

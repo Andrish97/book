@@ -177,7 +177,7 @@ export async function oknoKomiksu(sekcja = null) {
       if (id === 'obrazy') {
         const galeria = el('div', { class: 'ujecia-studio' });
         tresc.append(galeria, el('h4', { class: 'inna-droga', tekst: t('komiksOkno.innaDroga') }));
-        galeriaUjec(galeria, { poZmianie: rysujMenu });
+        galeriaUjec(galeria, { poZmianie: rysujMenu, zamknijStudio: () => dlg.close() });
       }
       tresc.append(el('ol', { class: 'kroki-komiksu' }, ...obrazyDymkiGotowe(s, false, id)));
       if (id === 'obrazy') { const st = stronyKomiksu(); if (st) tresc.append(st); }

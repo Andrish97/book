@@ -1446,8 +1446,8 @@ pages** and **Webtoon – for reading on a phone**. It is a good way on a phone,
 
 ### Comic step by step
 
-[Comic] opens the **full-screen comic studio**. On the left, a menu of sections: **Overview**, **Story**, **Characters and
-world**, **Panels and images**, **Speech bubbles**, **Finished** – each with a small badge showing what is already there (e.g.
+[Comic] opens the **full-screen comic studio**. On the left, a menu of sections: **Overview**, **Script and shots**, **Characters and
+world**, **Pages**, **Speech bubbles**, **Finished** – each with a small badge showing what is already there (e.g.
 the number of lines or “4/9” drawn panels). On the right, the chosen section. **Overview** shows the five steps with their
 state (e.g. “Done: 5 lines on 2 pages.”) – do them in order or go back to any of them. The script and the character cards
 open inside the studio; buttons that change pages (panel layout, drawing, bubbles, PDF) close the studio so you can see the
@@ -1455,21 +1455,32 @@ result. [Done] at the top closes the studio. On a phone the section menu is a ba
 
 ![The Comic step by step window](k-komiks-okno.png)
 
-1. **Story** – [Open the script] (the **Script** window, below) or [Write with AI…] (Script with AI, below).
+1. **Script and shots** – [Open the script] (the **Script** window, below) or [Write with AI…] (Script with AI, below).
 2. **Characters, places and props** – [Characters, places and props…]: character, place and prop cards and the **Drawing style**.
    The thumbnails show the reference images.
-3. **Panels and images** – [Panel layout…], [Draw this page's panels…] (AI) or [Upload finished pages…].
+3. **Pages** – shots on pages (below), [Panel layout…], [Draw this page's panels…] (AI) or [Upload finished pages…].
 4. **Speech bubbles** – [Place bubbles]: texts from the script go into bubbles in the panels.
 5. **Finished comic** – [Preview], [PDF…] (for print or for the screen) and [Webtoon] (a strip for reading on a phone).
 
 ### Step 1. Script
 
-The **Story** section shows the comic's script page by page: panels in each page, lines in each panel. You don't have to
+The **Script and shots** section shows the comic's script page by page: panels in each page, lines in each panel. You don't have to
 type numbers or remember column names. On the left, a **page list** (e.g. “Page 2 · 3 panels · 5 lines”) – a click scrolls
 to the page. Each panel is a card: shot and place at the top, then **What's in the panel**, characters in the panel as tiles
 with a face from the character card (a character in the panel unfolds emotion, costume and what they do), props, and lines
-like a chat – the speaker's face, bubble type and text. On the right, a preview of the panel once it has an image. [Draw
-this page’s panels…] next to a page goes to it and opens panel drawing (AI).
+like a chat – the speaker's face, bubble type and text.
+
+**The shot next to the panel.** On the right of each panel is its **shot** – the image (or a frame in its shape), below
+it **Place on the page** and the [Draw] / [Again] (AI) and [Upload…] buttons. You write a panel and see its shot at once.
+- **Place on the page**: full page, 1/2, 1/3, 2/3 (a strip across the width or a column), 1/4 (quarter or strip), 1/6
+  (box or column); in slides – a full slide or half a slide. **Auto** takes the place from the shot: wide shot – 1/2,
+  full shot – 1/4, close-up and detail – 1/6, the rest – 1/3. The image shape follows from the place and the page
+  format (e.g. 1/3 of an A4 page as a strip – a wide image, about 2:1).
+- **Tip**: each page shows how much space its shots use (**Used: 5/6 of the page**, a full page in green, too much in
+  orange). Next to a panel Makietka suggests the place that completes the page (e.g. **Tip: 1/6 page – box –
+  completes the page**) – a click sets it.
+- [Draw this page's shots] next to a page draws its shots without an image (after asking about the cost).
+- In **free** mode, instead of the place there is **Image shape** and **Size (mm)**, e.g. 120×80.
 
 ![The Script window: page, panels, shot, place, who is in the panel and the lines](k-komiks-scenariusz.png)
 
@@ -1551,29 +1562,39 @@ stay). The cards are ordinary **Postacie** (characters) and **Miejsca** (places)
 
 ### Step 3. Panels and images
 
-**Shots first, pages later.** The **Panels and images** section of the studio has a gallery of shots: all the script
-panels as one list (**Shot 1, 2, 3…**), spread over the comic pages. The images don't depend on the page layout, so the
-same set works for print and for slides.
+**Pages from shots.** The **Pages** section shows the shots on the comic pages: all the script panels as one list
+(**Shot 1, 2, 3…**). The images don't depend on the page layout, so the same set works for print and for slides.
 
-![Shot gallery: comic version, shots assigned to pages, Compose pages](k-komiks-ujecia.png)
+![Pages: comic mode and version, shots on pages, ready layouts, Compose pages](k-komiks-ujecia.png)
 
-1. You choose the **shot shape** in the script next to the panel (**Image shape**). **Auto** takes it from the shot:
-   a wide shot is wide (16:9), a full shot portrait (3:4), close-up and detail square, the rest landscape (4:3). In
-   slides one shot has the slide's shape, and two shots side by side split it in half.
-2. [Draw missing shots] – the AI draws the shots without an image (after asking about the cost). Each shot also has
-   [Draw] or [Again] (AI) and [Upload…] (your own image from the device).
-3. [Compose pages] – Makietka picks a layout for each page to fit the shapes of its images (rows in reading order, as
-   little cropping as possible) and puts the images into the panels. Missing pages are added; bubbles and other
-   elements stay. [Compose this page] composes one page, and [Another layout] next to a page switches to the next
-   layout variant – the images stay, nothing has to be redrawn. A thumbnail of the layout is shown next to it.
-   **You assign shots to pages**: at first the comic pages follow the script pages (in slides – at most 2 shots per
-   slide). [New page from this shot] starts a new page with it, and [Join the previous page] moves it (with the next
-   shots of its page) to the previous page. Composed pages are then recomposed, and the bubbles follow their panels.
-   Each version (print, slides) remembers its own split.
+**Comic mode** (at the top of the section):
+
+| Mode | Shot places | Composing pages | Versions |
+|---|---|---|---|
+| **Book** | full, 1/2, 1/3, 2/3, 1/4, 1/6 | automatic or from ready layouts | print in formats |
+| **Slides** | full slide, half a slide | automatic or from ready layouts | screen 16:9, projector 4:3 |
+| **Book + slides** | tips 1/3 and 1/6 – in slides 1/3 is a full slide, 1/6 half | automatic or from ready layouts | print ↔ slides |
+| **Free** | shot shape or size | by hand: [Place on page] | – (make the slide version in a copy of the project) |
+
+1. [Draw missing shots] – the AI draws the shots without an image (after asking about the cost). Each shot also has
+   [Draw] or [Again] (AI) and [Upload…] (your own image from the device). In **book + slides** mode – also [Draw for
+   slides]: a separate image in the slide's shape (without it the book image goes onto the slide cropped; such a shot
+   has a **Cropped in slides** badge).
+2. [Compose pages] – Makietka lays the shots out on the pages by their places (rows in reading order; what doesn't fit
+   moves to the next page) and puts the images into the panels. Missing pages are added; bubbles and other elements
+   stay. [Compose this page] composes one page, [Another layout] – the layout mirrored horizontally. A thumbnail is shown
+   next to it. **Ready layouts** next to a page (e.g. 1/2 + 1/4 + 1/4, 3 × 1/3, 6 × 1/6) – a click sets the places of the
+   page's shots in order and recomposes it.
+   **You assign shots to pages**: at first the comic pages follow the script pages. [New page from this shot] starts a
+   new page with it, and [Join the previous page] moves it (with the next shots of its page) to the previous page.
+   Composed pages are then recomposed, and the bubbles follow their panels. Each version (print, slides) remembers its
+   own split.
    **Dragging:** a shot dragged onto another shot goes before it (also on another page), dropped on a page – to its
    end, and on the **Drop a shot here – new page** area below the last page – onto a new page. Without a mouse (e.g. on
    a phone) the **‹ ›** arrows next to the shot move it one place earlier or later, at a page edge – to the next page.
    The shot order is shared by print and slides.
+3. **Free** mode: [Place on page] next to a shot puts a panel with the shot's image in the middle of the current page
+   (in the shot's size or 100 mm wide); then move and resize it.
 4. Finally, **speech bubbles from the lines** (step 4).
 
 **Comic version** (at the top of the gallery): **print** in one of the popular formats – **US comic book** (168 × 260
@@ -1582,8 +1603,7 @@ slides: **Screen 16:9 (1920 × 1080)** or **Projector 4:3 (1440 × 1080)**. The 
 format are two different things: the images stay, and Makietka lays them out on the page of the new format (page
 elements are scaled). The same comic formats are in the section settings and in format change (the **Comic** group in the
 format list). You can switch one comic between versions: the pages are recomposed from the same images, and the script speech
-bubbles follow their panels (to the same place in the panel). In slides, a script page with
-more than two panels becomes several slides of 2 shots. The print format comes back when you switch back to
+bubbles follow their panels (to the same place in the panel). In slides a shot takes a full slide or half a slide. The print format comes back when you switch back to
 **Print**. Undo with Ctrl+Z.
 
 The other way – the panel layout first, then images in the frames – is further down in the same section. Changing the

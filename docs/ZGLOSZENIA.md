@@ -415,3 +415,4 @@ Runda 3 (uwagi z 18.11) – pełny plan z kolejnością: [PLAN-RUNDA-3.md](PLAN-
 - 07.12.2026 (#451; ujęcia niezależne od układu, slajdy jak ekran, przełączanie wersji, przypisywanie ujęć do stron, zrzuty instrukcji): ✅ najpierw ujęcia, potem strony; slajdy 16:9 / 4:3; wersja druk ↔ slajdy; zrzuty studia w instrukcji.
 - 07.12.2026 (#452; przeciąganie ujęć między stronami): ✅ przeciąganie, pole „nowa strona”, strzałki.
 - 07.12.2026 (#453; popularne formaty druku komiksu): ✅ zeszyt amerykański, album europejski, powieść graficzna, manga B6.
+- 07.12.2026 (#454; etap 1 – tryby komiksu, miejsca na stronie z podpowiedziami, scenariusz z ujęciami obok, gotowe układy, obraz dla slajdów, tryb swobodny): ✅. Etap 2 (dymki przy ujęciach, grupa obraz + dymki, panel ujęć, ochrona ręcznych stron) – do zrobienia.

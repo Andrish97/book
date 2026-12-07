@@ -1,12 +1,11 @@
-// Galeria ujęć w studiu komiksu (#451, sekcja „Kadry i obrazy”): najpierw ujęcia, potem strony. Ujęcia ze scenariusza
-// pogrupowane stronami – obraz (z AI w kształcie ujęcia albo z urządzenia), [Narysuj] / [Jeszcze raz], [Wgraj…].
-// [Narysuj brakujące ujęcia] (AI), [Złóż strony] – układ dobrany do kształtów obrazów, przy stronie [Inny układ]
-// (te same obrazy w innym układzie), na końcu dymki z kwestii. Obrazy rysuje AI w tle studia; strony zmieniają
-// się w danych projektu.
+// Galeria ujęć w studiu komiksu (#451, #454 – sekcja „Strony”): tryb komiksu (książka, slajdy, książka + slajdy,
+// swobodny), wersja (druk w formatach albo slajdy), ujęcia na stronach z miejscami (1/3, 1/6…), gotowe układy przy
+// stronie, [Złóż strony], [Inny układ], przeciąganie ujęć (#452), obraz dla slajdów (książka + slajdy). Tryb swobodny –
+// lista ujęć z [Wstaw na stronę] (układanie ręczne). Obrazy rysuje AI; strony zmieniają się w danych projektu.
 
-import { listaUjec, pozycjeUjec, szacujUjecia, rysujUjecia, wgrajUjecie, zlozStrony, ukladyStrony, stronyKomiksu, wersjaKomiksu, przelaczWersje, FORMATY_DRUKU_KOMIKSU, formatDrukuKomiksu, ustawPoczatekStrony, przeniesUjecie, przesunUjecie } from './komiks-narzedzia.js';
-import { wygladKadrow, NAJWIECEJ_NA_SLAJDZIE } from '../kadry.js';
-import { rodzajKsztaltu } from '../komiks-ujecia.js';
+import { listaUjec, pozycjeUjec, szacujUjecia, rysujUjecia, wgrajUjecie, zlozStrony, ukladyStrony, stronyKomiksu, wersjaKomiksu, przelaczWersje, FORMATY_DRUKU_KOMIKSU, formatDrukuKomiksu, ustawPoczatekStrony, przeniesUjecie, przesunUjecie, trybKomiksu, ustawTrybKomiksu, gotoweUkladyStrony, ustawUkladStrony, wstawUjecieNaStrone } from './komiks-narzedzia.js';
+import { NAJWIECEJ_NA_SLAJDZIE } from '../kadry.js';
+import { rodzajKsztaltu, TRYBY_KOMIKSU, pakujUjecia, kadryZCzesci } from '../komiks-ujecia.js';
 import { wymiaryFormatu } from '../projekt.js';
 import { etykietaFormatu } from './formaty-opcje.js';
 import { JAKOSC_KOMIKSU } from '../komiks-ai.js';
@@ -31,6 +30,19 @@ const przycisk = (tekst, ikonaN, fn, { klasa = 'przycisk maly', ...atr } = {}) =
   return b;
 };
 export const nazwaKsztaltu = (k) => `${t(`aiObraz.ksztalt_${rodzajKsztaltu(k)}`)} (${k})`;
+// Nazwa miejsca na stronie (#454): „1/3 strony – pas”, w slajdach „Cały slajd” / „Pół slajdu”.
+const KLUCZE_MIEJSC = { 1: 'cala', '1/2': 'pol', '1/2k': 'polK', '1/3': 'trzecia', '1/3k': 'trzeciaK', '2/3': 'dwieTrzecie', '2/3k': 'dwieTrzecieK', '1/4': 'cwierc', '1/4p': 'cwiercP', '1/6': 'szosta', '1/6k': 'szostaK' };
+export const nazwaMiejsca = (m, tryb = trybKomiksu()) => (tryb === 'slajdy' ? t(`komiks.miejsceSlajdu_${KLUCZE_MIEJSC[m] || 'cala'}`) : t(`komiks.miejsce_${KLUCZE_MIEJSC[m] || 'trzecia'}`));
+
+// Rysowanie ujęć z pytaniem o koszt (galeria i scenariusz). slajd – obraz dla slajdów. Zwraca wynik albo null.
+export async function rysujZPotwierdzeniem(wybrane, { jakosc = JAKOSC_KOMIKSU, slajd = null, postep = () => {} } = {}) {
+  const poz = pozycjeUjec(wybrane, { slajd });
+  const zl = opisKosztu(szacujUjecia(poz, jakosc), biezacyJezyk());
+  if (!await potwierdz(t('komiks.ujeciaRysujTytul'), t('komiks.ujeciaRysujPytanie', { ile: poz.length, zl }), t('komiks.ujeciaRysujTak'))) return null;
+  const w = await rysujUjecia(poz, { jakosc, postep: (i) => postep(i, poz.length) });
+  powiadom(t('komiks.ujeciaGotowe', { ile: w.gotowe, zl: opisKosztu(w.zl, biezacyJezyk()) }));
+  return w;
+}
 
 // Miniatura układu strony (SVG): prostokąty kadrów w proporcjach strony.
 function miniaturaUkladu(u, strona) {
@@ -42,9 +54,14 @@ function miniaturaUkladu(u, strona) {
   sp.innerHTML = `<svg viewBox="0 0 ${w.toFixed(1)} ${h.toFixed(1)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}"><rect x=".5" y=".5" width="${(w - 1).toFixed(1)}" height="${(h - 1).toFixed(1)}" fill="none" stroke="currentColor" stroke-opacity=".4"/>${prost}</svg>`;
   return sp;
 }
+// Miniatura gotowego układu (ciąg miejsc) na stronie o formacie strona.
+function miniaturaGotowego(miejsca, strona) {
+  const czesci = pakujUjecia(miejsca.map((m, i) => ({ ref: String(i), miejsce: m })))[0] || [];
+  return miniaturaUkladu({ kadry: kadryZCzesci(czesci, { x: 0, y: 0, w: strona.w, h: strona.h }, 0).map((k) => k.punkty) }, strona);
+}
 
-// Galeria w kontenerze; poZmianie – odświeżenie menu studia.
-export function galeriaUjec(kontener, { poZmianie = () => {} } = {}) {
+// Galeria w kontenerze; poZmianie – odświeżenie menu studia; zamknijStudio – po wstawieniu ujęcia na stronę.
+export function galeriaUjec(kontener, { poZmianie = () => {}, zamknijStudio = null } = {}) {
   let jakosc = JAKOSC_KOMIKSU;
   let trwa = false;
   let bezKlucza = false; // bez klucza Gemini przyciski AI wyszarzone (uwaga F3)
@@ -52,16 +69,12 @@ export function galeriaUjec(kontener, { poZmianie = () => {} } = {}) {
   const blad = el('p', { class: 'blad-ai', role: 'alert', hidden: '' });
   const pokazBlad = (e) => { blad.textContent = e?.message || String(e); blad.hidden = false; };
 
-  async function rysuj(wybrane) {
+  async function rysuj(wybrane, slajd = null) {
     if (trwa || !wybrane.length) return;
     blad.hidden = true;
     try {
-      const poz = pozycjeUjec(wybrane);
-      const zl = opisKosztu(szacujUjecia(poz, jakosc), biezacyJezyk());
-      if (!await potwierdz(t('komiks.ujeciaRysujTytul'), t('komiks.ujeciaRysujPytanie', { ile: poz.length, zl }), t('komiks.ujeciaRysujTak'))) return;
-      trwa = true; odswiez();
-      const w = await rysujUjecia(poz, { jakosc, postep: (i) => { stanTekst.textContent = t('komiks.ujeciaRysuje', { i, ile: poz.length }); } });
-      powiadom(t('komiks.ujeciaGotowe', { ile: w.gotowe, zl: opisKosztu(w.zl, biezacyJezyk()) }));
+      trwa = true;
+      await rysujZPotwierdzeniem(wybrane, { jakosc, slajd, postep: (i, ile) => { stanTekst.textContent = t('komiks.ujeciaRysuje', { i, ile }); odswiezPrzyciski(); } });
     } catch (e) { pokazBlad(e); } finally { trwa = false; stanTekst.textContent = ''; odswiez(); poZmianie(); }
   }
   async function zloz(strony = null, warianty = {}) {
@@ -71,19 +84,6 @@ export function galeriaUjec(kontener, { poZmianie = () => {} } = {}) {
       powiadom(t('komiks.ujeciaZlozone', { stron: w.stron, obrazow: w.obrazow, kadrow: w.kadrow }));
     } catch (e) { pokazBlad(e); }
     odswiez(); poZmianie();
-  }
-
-  // Przeciąganie ujęć (#452): przeciągane ujęcie w dataTransfer; cel podświetlony, upuszczenie przenosi.
-  function upuszczanie(elem, fn) {
-    const jestUjecie = (e) => [...(e.dataTransfer?.types || [])].includes('text/x-ujecie');
-    elem.addEventListener('dragover', (e) => { if (!jestUjecie(e)) return; e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'move'; for (const x of lista.querySelectorAll('.cel-upuszczenia')) x.classList.remove('cel-upuszczenia'); elem.classList.add('cel-upuszczenia'); });
-    elem.addEventListener('dragleave', (e) => { if (!elem.contains(e.relatedTarget)) elem.classList.remove('cel-upuszczenia'); });
-    elem.addEventListener('drop', (e) => {
-      if (!jestUjecie(e)) return;
-      e.preventDefault(); e.stopPropagation();
-      elem.classList.remove('cel-upuszczenia');
-      fn(e.dataTransfer.getData('text/x-ujecie'));
-    });
   }
   async function przenies(fn) {
     if (trwa) return;
@@ -98,12 +98,9 @@ export function galeriaUjec(kontener, { poZmianie = () => {} } = {}) {
     if (wylaczony) b.disabled = true;
     return b;
   };
-  async function przypisz(ref, czy) {
-    blad.hidden = true;
-    try { await ustawPoczatekStrony(ref, czy); } catch (e) { pokazBlad(e); }
-    odswiez(); poZmianie();
-  }
+
   const lista = el('div', { class: 'galeria-ujec' });
+  // Przeciąganie ujęć (#452): przeciągane ujęcie w dataTransfer; cel podświetlony, upuszczenie przenosi.
   lista.addEventListener('dragstart', (e) => {
     const f = e.target.closest?.('.ujecie[data-ref]');
     if (!f || trwa) return;
@@ -112,63 +109,110 @@ export function galeriaUjec(kontener, { poZmianie = () => {} } = {}) {
     f.classList.add('przeciagane');
   });
   lista.addEventListener('dragend', () => { for (const x of lista.querySelectorAll('.przeciagane, .cel-upuszczenia')) x.classList.remove('przeciagane', 'cel-upuszczenia'); });
+  function upuszczanie(elem, fn) {
+    const jestUjecie = (e) => [...(e.dataTransfer?.types || [])].includes('text/x-ujecie');
+    elem.addEventListener('dragover', (e) => { if (!jestUjecie(e)) return; e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'move'; for (const x of lista.querySelectorAll('.cel-upuszczenia')) x.classList.remove('cel-upuszczenia'); elem.classList.add('cel-upuszczenia'); });
+    elem.addEventListener('dragleave', (e) => { if (!elem.contains(e.relatedTarget)) elem.classList.remove('cel-upuszczenia'); });
+    elem.addEventListener('drop', (e) => {
+      if (!jestUjecie(e)) return;
+      e.preventDefault(); e.stopPropagation();
+      elem.classList.remove('cel-upuszczenia');
+      fn(e.dataTransfer.getData('text/x-ujecie'));
+    });
+  }
+
+  // Kafelek ujęcia: obraz, opis, miejsce, przyciski.
+  function kafelek(u, ujecia, { slajdy, tryb }) {
+    const adres = u.obraz ? adresZasobu(stan.projekt.zasoby[u.obraz]) : null;
+    const [a, b] = u.ksztalt.split(':');
+    const obraz = el('div', { class: `obraz-ujecia${adres ? '' : ' pusty'}` }, adres ? el('img', { src: adres, alt: t('komiks.ujecieNr', { nr: u.nr }) })
+      : el('span', { class: 'ciche ksztalt-ujecia', style: `aspect-ratio: ${a} / ${b}`, tekst: t('komiks.ujecieBezObrazu') }));
+    const plik = el('input', { type: 'file', accept: 'image/*', hidden: '', name: 'plik-ujecia' });
+    plik.addEventListener('change', async () => {
+      const f = plik.files?.[0];
+      if (!f) return;
+      if (!f.type.startsWith('image/')) { powiadom(t('edytorStart.toNieJestPlik'), true); return; }
+      await wgrajUjecie(f, u.strona, u.kadr); odswiez(); poZmianie();
+    });
+    const swobodny = tryb === 'swobodny';
+    // przypisanie do stron: od tego ujęcia nowa strona albo dołączenie do poprzedniej (w slajdach – gdy jest miejsce)
+    const poprzednia = ujecia.filter((x) => x.naStronie === u.naStronie - 1).length;
+    const podzial = swobodny || u.nr === 1 ? null : !u.poczatek
+      ? przycisk(t('komiks.ujecieNowaStrona'), 'strony', () => przenies(() => ustawPoczatekStrony(u.ref, true)), { 'data-ujecia-akcja': 'nowa-strona' })
+      : (!slajdy || poprzednia < NAJWIECEJ_NA_SLAJDZIE ? przycisk(t('komiks.ujecieDoPoprzedniej'), 'strony', () => przenies(() => ustawPoczatekStrony(u.ref, false)), { 'data-ujecia-akcja': 'do-poprzedniej' }) : null);
+    // kolejność bez myszy (#452): o jedno miejsce wcześniej / później, także na sąsiednią stronę
+    const wczesniej = przyciskIkona('wstecz', t('komiks.ujecieWczesniej', { nr: u.nr }), () => przenies(() => przesunUjecie(u.ref, -1)), u.nr === 1);
+    const pozniej = przyciskIkona('dalej', t('komiks.ujeciePozniej', { nr: u.nr }), () => przenies(() => przesunUjecie(u.ref, 1)), u.nr === ujecia.length);
+    // książka + slajdy: obraz dla slajdów (gdy obraz z książki byłby na slajdzie mocno przycięty)
+    const dlaSlajdow = tryb === 'ksiazka-slajdy' ? przycisk(u.obrazSlajdu ? t('komiks.ujecieSlajdJeszczeRaz') : t('komiks.ujecieDlaSlajdow'), 'iskry', () => rysuj([u], true), { 'data-ujecia-akcja': 'rysuj-slajd', 'data-ai': '' }) : null;
+    const wstaw = swobodny ? przycisk(t('komiks.ujecieWstawNaStrone'), 'strony', async () => { await przenies(() => wstawUjecieNaStrone(u.ref)); zamknijStudio?.(); }, { 'data-ujecia-akcja': 'wstaw' }) : null;
+    const trybMiejsca = slajdy && tryb === 'ksiazka-slajdy' ? 'slajdy' : tryb;
+    const opisMiejsca = `${u.miejsce ? nazwaMiejsca(u.miejsce, trybMiejsca) : nazwaKsztaltu(u.ksztalt)}${u.auto ? ` · ${t('komiks.ujecieAuto')}` : ''}`;
+    const fig = el('figure', { class: 'ujecie', draggable: 'true', 'data-ref': u.ref, 'data-ujecie': String(u.nr), 'data-strona': String(u.strona), 'data-kadr': String(u.kadr), title: t('komiks.ujeciePrzeciagnij') }, obraz,
+      el('figcaption', {}, el('b', { tekst: t('komiks.ujecieNr', { nr: u.nr }) }),
+        el('span', { class: 'ciche', tekst: `${opisMiejsca} · ${t('komiks.ujecieZeScenariusza', { strona: u.strona, kadr: u.kadr })}` }),
+        u.przyciete && slajdy ? el('span', { class: 'znacznik-uwagi', tekst: t('komiks.ujeciePrzycieteSlajd') }) : null,
+        u.opis ? el('span', { class: 'ciche opis-ujecia', tekst: u.opis }) : null),
+      el('div', { class: 'przyciski-ujecia' },
+        przycisk(u.obrazGlowny ? t('komiks.ujecieJeszczeRaz') : t('komiks.ujecieNarysuj'), 'iskry', () => rysuj([u]), { 'data-ujecia-akcja': 'rysuj', 'data-ai': '' }),
+        przycisk(t('komiks.ujecieWgraj'), 'obraz', () => plik.click(), { 'data-ujecia-akcja': 'wgraj' }), plik, dlaSlajdow, wstaw, podzial, wczesniej, pozniej));
+    // upuszczone na ujęcie – staje przed nim
+    upuszczanie(fig, (ref) => (ref !== u.ref ? przenies(() => przeniesUjecie(ref, { przed: u.ref })) : null));
+    return fig;
+  }
+
+  function odswiezPrzyciski() {
+    for (const b of kontener.querySelectorAll('[data-ujecia-akcja]')) if (trwa) b.disabled = true;
+    for (const b of kontener.querySelectorAll('[data-ai]')) if (bezKlucza) { b.disabled = true; b.title = t('aiMenu.brakKluczaOpis'); }
+  }
   function odswiez() {
+    const tryb = trybKomiksu();
     const ujecia = listaUjec();
-    const strony = [...new Set(ujecia.map((u) => u.naStronie))];
-    const slajdy = wygladKadrow(stan.projekt) === 'slajdy';
-    const brak = ujecia.filter((u) => !u.obraz);
+    const slajdy = wersjaKomiksu() !== 'druk';
+    const swobodny = tryb === 'swobodny';
+    wyborTrybu.value = tryb;
+    opisTrybu.textContent = t(`komiks.trybOpis_${tryb.replace('-', '_')}`);
     opcjeWersji();
-    for (const b of kontener.querySelectorAll('[data-ujecia-akcja]')) b.disabled = trwa;
+    poleWersji.hidden = swobodny;
+    zlozWszystko.hidden = swobodny;
+    const brak = ujecia.filter((u) => !u.obrazGlowny);
     rysujBrak.querySelector('span').textContent = brak.length ? t('komiks.ujeciaRysujBrakujace', { ile: brak.length }) : t('komiks.ujeciaWszystkie');
     rysujBrak.disabled = trwa || !brak.length;
     zlozWszystko.disabled = trwa || !ujecia.length;
     lista.replaceChildren();
     if (!ujecia.length) { lista.append(el('p', { class: 'ciche', tekst: t('komiks.brakScenariusza') })); return; }
+    // tryb swobodny: jedna lista ujęć, wstawianie na bieżącą stronę
+    if (swobodny) {
+      const siatka = el('div', { class: 'siatka-ujec' }, ...ujecia.map((u) => kafelek(u, ujecia, { slajdy, tryb })));
+      lista.append(el('section', { class: 'strona-ujec', 'data-swobodny': '' }, el('p', { class: 'ciche', tekst: t('komiks.trybSwobodnyLista') }), siatka));
+      odswiezPrzyciski();
+      return;
+    }
+    const strony = [...new Set(ujecia.map((u) => u.naStronie))];
     for (const nr of strony) {
       const uklady = ukladyStrony(nr);
       const st = stronyKomiksu(stan.projekt)[nr - 1];
       const biezacy = Math.min(uklady.length - 1, st?.uklad_ujec ?? 0);
       const sekcja = stan.projekt.sekcje.find((x) => x.id === st?.sekcja) || stan.projekt.sekcje.find((x) => x.typ === 'komiks') || stan.projekt.sekcje[0];
       const format = { w: sekcja.wydruk.szerokosc_mm, h: sekcja.wydruk.wysokosc_mm };
-      const zlozona = (st?.obiekty || []).some((o) => o.kadr_nr != null);
+      const zlozona = (st?.obiekty || []).some((o) => o.z_ujecia);
       const inny = przycisk(t('komiks.ujeciaInnyUklad', { nr: biezacy + 1, ile: uklady.length }), 'kadry', () => zloz([nr], { [nr]: (biezacy + 1) % uklady.length }), { 'data-ujecia-akcja': 'inny-uklad' });
       inny.disabled = trwa || uklady.length < 2 || !zlozona;
+      // gotowe układy (#454): miniatury do kliknięcia – miejsca ujęć strony po kolei
+      const trybMiejsc = slajdy && tryb === 'ksiazka-slajdy' ? 'slajdy' : tryb;
+      const gotowe = el('div', { class: 'gotowe-uklady', role: 'group', 'aria-label': t('komiks.gotoweUklady') });
+      for (const g of gotoweUkladyStrony(nr)) {
+        const opis = g.map((m) => nazwaMiejsca(m, trybMiejsc)).join(' + ');
+        const b = el('button', { type: 'button', class: 'gotowy-uklad', 'data-ujecia-akcja': 'gotowy-uklad', 'data-uklad': g.join(' '), title: opis, 'aria-label': opis }, miniaturaGotowego(g, format));
+        b.addEventListener('click', () => przenies(() => ustawUkladStrony(nr, g)));
+        gotowe.append(b);
+      }
       const naglowek = el('header', { class: 'naglowek-strony-ujec' },
         el('h3', { tekst: t('scenariusz.strona', { nr }) }), miniaturaUkladu(uklady[biezacy], format),
         przycisk(t('komiks.ujeciaZlozStrone'), 'strony', () => zloz([nr]), { 'data-ujecia-akcja': 'zloz-strone' }), inny);
-      const siatka = el('div', { class: 'siatka-ujec' });
-      for (const u of ujecia.filter((x) => x.naStronie === nr)) {
-        const adres = u.obraz ? adresZasobu(stan.projekt.zasoby[u.obraz]) : null;
-        const [a, b] = u.ksztalt.split(':');
-        // bez obrazu – ramka w kształcie ujęcia
-        const obraz = el('div', { class: `obraz-ujecia${adres ? '' : ' pusty'}` }, adres ? el('img', { src: adres, alt: t('komiks.ujecieNr', { nr: u.nr }) })
-          : el('span', { class: 'ciche ksztalt-ujecia', style: `aspect-ratio: ${a} / ${b}`, tekst: t('komiks.ujecieBezObrazu') }));
-        const plik = el('input', { type: 'file', accept: 'image/*', hidden: '', name: 'plik-ujecia' });
-        plik.addEventListener('change', async () => {
-          const f = plik.files?.[0];
-          if (!f) return;
-          if (!f.type.startsWith('image/')) { powiadom(t('edytorStart.toNieJestPlik'), true); return; }
-          await wgrajUjecie(f, u.strona, u.kadr); odswiez(); poZmianie();
-        });
-        // przypisanie do stron: od tego ujęcia nowa strona albo dołączenie do poprzedniej (w slajdach – gdy jest miejsce)
-        const poprzednia = ujecia.filter((x) => x.naStronie === nr - 1).length;
-        const podzial = u.nr === 1 ? null : !u.poczatek
-          ? przycisk(t('komiks.ujecieNowaStrona'), 'strony', () => przypisz(u.ref, true), { 'data-ujecia-akcja': 'nowa-strona' })
-          : (!slajdy || poprzednia < NAJWIECEJ_NA_SLAJDZIE ? przycisk(t('komiks.ujecieDoPoprzedniej'), 'strony', () => przypisz(u.ref, false), { 'data-ujecia-akcja': 'do-poprzedniej' }) : null);
-        // kolejność bez myszy (#452): o jedno miejsce wcześniej / później, także na sąsiednią stronę
-        const wczesniej = przyciskIkona('wstecz', t('komiks.ujecieWczesniej', { nr: u.nr }), () => przenies(() => przesunUjecie(u.ref, -1)), u.nr === 1);
-        const pozniej = przyciskIkona('dalej', t('komiks.ujeciePozniej', { nr: u.nr }), () => przenies(() => przesunUjecie(u.ref, 1)), u.nr === ujecia.length);
-        const fig = el('figure', { class: 'ujecie', draggable: 'true', 'data-ref': u.ref, 'data-ujecie': String(u.nr), 'data-strona': String(u.strona), 'data-kadr': String(u.kadr), title: t('komiks.ujeciePrzeciagnij') }, obraz,
-          el('figcaption', {}, el('b', { tekst: t('komiks.ujecieNr', { nr: u.nr }) }), el('span', { class: 'ciche', tekst: `${nazwaKsztaltu(u.ksztalt)}${u.auto ? ` · ${t('komiks.ujecieAuto')}` : ''} · ${t('komiks.ujecieZeScenariusza', { strona: u.strona, kadr: u.kadr })}` }),
-            u.opis ? el('span', { class: 'ciche opis-ujecia', tekst: u.opis }) : null),
-          el('div', { class: 'przyciski-ujecia' },
-            przycisk(u.obraz ? t('komiks.ujecieJeszczeRaz') : t('komiks.ujecieNarysuj'), 'iskry', () => rysuj([u]), { 'data-ujecia-akcja': 'rysuj', 'data-ai': '' }),
-            przycisk(t('komiks.ujecieWgraj'), 'obraz', () => plik.click(), { 'data-ujecia-akcja': 'wgraj' }), plik, podzial, wczesniej, pozniej));
-        // upuszczone na ujęcie – staje przed nim
-        upuszczanie(fig, (ref) => (ref !== u.ref ? przenies(() => przeniesUjecie(ref, { przed: u.ref })) : null));
-        siatka.append(fig);
-      }
-      const sekcjaStrony = el('section', { class: 'strona-ujec', 'data-strona': String(nr) }, naglowek, siatka);
+      const siatka = el('div', { class: 'siatka-ujec' }, ...ujecia.filter((x) => x.naStronie === nr).map((u) => kafelek(u, ujecia, { slajdy, tryb })));
+      const sekcjaStrony = el('section', { class: 'strona-ujec', 'data-strona': String(nr) }, naglowek,
+        gotowe.childElementCount ? el('div', { class: 'wiersz-gotowych' }, el('span', { class: 'ciche', tekst: t('komiks.gotoweUklady') }), gotowe) : null, siatka);
       // upuszczone na stronę (poza ujęciami) – na koniec tej strony
       upuszczanie(sekcjaStrony, (ref) => przenies(() => przeniesUjecie(ref, { naStrone: nr })));
       lista.append(sekcjaStrony);
@@ -177,17 +221,19 @@ export function galeriaUjec(kontener, { poZmianie = () => {} } = {}) {
     const nowa = el('div', { class: 'nowa-strona-ujec', 'data-ujecia-cel': 'nowa-strona', tekst: t('komiks.ujecieUpuscNowaStrona') });
     upuszczanie(nowa, (ref) => przenies(() => przeniesUjecie(ref, { naStrone: strony.length + 1 })));
     lista.append(nowa);
-    for (const b of kontener.querySelectorAll('[data-ujecia-akcja]')) if (trwa) b.disabled = true;
-    for (const b of kontener.querySelectorAll('[data-ai]')) if (bezKlucza) { b.disabled = true; b.title = t('aiMenu.brakKluczaOpis'); }
+    odswiezPrzyciski();
   }
 
-  const wyborJakosci = el('select', { name: 'jakosc-ujec', 'aria-label': t('aiObraz.jakosc') },
-    el('option', { value: 'szkic', tekst: t('aiObraz.jakoscSzkic') }), el('option', { value: 'dokladny', tekst: t('aiObraz.jakoscDokladny') }));
-  wyborJakosci.value = jakosc;
-  wyborJakosci.addEventListener('change', () => { jakosc = wyborJakosci.value; });
-  const rysujBrak = przycisk('', 'iskry', () => rysuj(listaUjec().filter((u) => !u.obraz)), { klasa: 'przycisk', 'data-ujecia-akcja': 'rysuj-brakujace', 'data-ai': '' });
-  // Wersja komiksu (#451): druk albo slajdy – te same obrazy, strony i dymki składane od nowa.
-  // druk w popularnych formatach (#453) albo slajdy; „druk” – obecny format, gdy nie ma go na liście
+  // Tryb komiksu (#454).
+  const wyborTrybu = el('select', { name: 'tryb-komiksu', 'aria-label': t('komiks.tryb') }, ...TRYBY_KOMIKSU.map((x) => el('option', { value: x, tekst: t(`komiks.tryb_${x.replace('-', '_')}`) })));
+  const opisTrybu = el('span', { class: 'ciche' });
+  wyborTrybu.addEventListener('change', async () => {
+    const cel = wyborTrybu.value;
+    blad.hidden = true;
+    try { await ustawTrybKomiksu(cel); } catch (e) { pokazBlad(e); }
+    odswiez(); poZmianie();
+  });
+  // Wersja: druk w popularnych formatach (#453) albo slajdy – zależnie od trybu; „druk” – obecny format spoza listy.
   const wersja = el('select', { name: 'wersja-komiksu', 'aria-label': t('komiks.wersja') });
   const wartoscWersji = () => {
     const w = wersjaKomiksu();
@@ -196,13 +242,14 @@ export function galeriaUjec(kontener, { poZmianie = () => {} } = {}) {
     return FORMATY_DRUKU_KOMIKSU.includes(f) ? `druk:${f}` : 'druk';
   };
   const opcjeWersji = () => {
+    const tryb = stan.projekt.komiks_kadry?.tryb; // bez wybranego trybu – obie grupy
     const obecna = wartoscWersji();
     const druk = el('optgroup', { label: t('komiks.wersjaDruk') });
     if (obecna === 'druk') druk.append(el('option', { value: 'druk', tekst: t('komiks.wersjaDrukObecny') }));
     for (const f of FORMATY_DRUKU_KOMIKSU) { const [sz, wy] = wymiaryFormatu(f); druk.append(el('option', { value: `druk:${f}`, tekst: `${etykietaFormatu(f)} (${sz} × ${wy} mm)` })); }
     if (wersjaKomiksu() !== 'druk' && !FORMATY_DRUKU_KOMIKSU.includes(formatDrukuKomiksu())) druk.prepend(el('option', { value: 'druk', tekst: t('komiks.wersjaDrukPoprzedni') }));
     const slajdy = el('optgroup', { label: t('komiks.wersjaSlajdy') }, el('option', { value: '16:9', tekst: t('komiks.formatSlajdu169') }), el('option', { value: '4:3', tekst: t('komiks.formatSlajdu43') }));
-    wersja.replaceChildren(druk, slajdy);
+    wersja.replaceChildren(...(tryb === 'slajdy' ? [slajdy] : tryb === 'ksiazka' ? [druk] : [druk, slajdy]));
     wersja.value = obecna;
   };
   wersja.addEventListener('change', async () => {
@@ -212,10 +259,17 @@ export function galeriaUjec(kontener, { poZmianie = () => {} } = {}) {
     try { const w = await przelaczWersje(cel); if (w) powiadom(t('komiks.ujeciaZlozone', { stron: w.stron, obrazow: w.obrazow, kadrow: w.kadrow })); } catch (e) { pokazBlad(e); }
     odswiez(); poZmianie();
   });
+  const poleWersji = el('label', { class: 'pole wersja-komiksu' }, el('span', { tekst: t('komiks.wersja') }), wersja, el('span', { class: 'ciche', tekst: t('komiks.wersjaOpis') }));
+  const wyborJakosci = el('select', { name: 'jakosc-ujec', 'aria-label': t('aiObraz.jakosc') },
+    el('option', { value: 'szkic', tekst: t('aiObraz.jakoscSzkic') }), el('option', { value: 'dokladny', tekst: t('aiObraz.jakoscDokladny') }));
+  wyborJakosci.value = jakosc;
+  wyborJakosci.addEventListener('change', () => { jakosc = wyborJakosci.value; });
+  const rysujBrak = przycisk('', 'iskry', () => rysuj(listaUjec().filter((u) => !u.obrazGlowny)), { klasa: 'przycisk', 'data-ujecia-akcja': 'rysuj-brakujace', 'data-ai': '' });
   const zlozWszystko = przycisk(t('komiks.ujeciaZlozWszystkie'), 'strony', () => zloz(), { klasa: 'przycisk glowny', 'data-ujecia-akcja': 'zloz' });
   kontener.replaceChildren(
     el('p', { class: 'ciche' }, t('komiks.ujeciaOpis')),
-    el('label', { class: 'pole wersja-komiksu' }, el('span', { tekst: t('komiks.wersja') }), wersja, el('span', { class: 'ciche', tekst: t('komiks.wersjaOpis') })),
+    el('label', { class: 'pole tryb-komiksu' }, el('span', { tekst: t('komiks.tryb') }), wyborTrybu, opisTrybu),
+    poleWersji,
     el('div', { class: 'akcje-ujec' }, rysujBrak, wyborJakosci, zlozWszystko),
     stanTekst, blad, lista);
   odswiez();

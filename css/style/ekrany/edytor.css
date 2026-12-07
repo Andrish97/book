@@ -430,7 +430,7 @@ body.w-komiksie .pasek-narzedzi .tylko-komiks { display: inline-flex; }
 .naglowek-kadru b { min-width: 56px; font-size: 15px; }
 .naglowek-kadru select { flex: 1 1 140px; }
 .naglowek-kadru .przycisk-ikona { margin-left: auto; }
-.cialo-kadru { display: grid; grid-template-columns: 1fr 170px; gap: 14px; align-items: start; }
+.cialo-kadru { display: grid; grid-template-columns: 1fr 230px; gap: 14px; align-items: start; }
 .pola-kadru { display: grid; gap: 10px; min-width: 0; }
 .etykieta-kadru { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--cichy); }
 .opis-kadru textarea, .kwestia input[name="tekst"] { width: 100%; }
@@ -459,7 +459,7 @@ body.w-komiksie .pasek-narzedzi .tylko-komiks { display: inline-flex; }
 .kwestia.rodzaj-narracja { background: var(--uwaga-tlo); }
 .kwestia.rodzaj-mysl input[name="tekst"], .kwestia.rodzaj-szept input[name="tekst"] { font-style: italic; }
 .kwestia.rodzaj-krzyk input[name="tekst"] { font-weight: 700; }
-@media (max-width: 900px) { .cialo-kadru { grid-template-columns: 1fr; } .podglad-kadru { width: 120px; } }
+@media (max-width: 900px) { .cialo-kadru { grid-template-columns: 1fr; } }
 @media (max-width: 760px) {
   .uklad-scenariusza { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 8px; }
   .spis-stron { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
@@ -471,6 +471,29 @@ body.w-komiksie .pasek-narzedzi .tylko-komiks { display: inline-flex; }
   .kwestia { grid-template-columns: 30px 1fr 1fr auto; }
   .kwestia input[name="tekst"] { grid-column: 1 / -1; grid-row: 2; }
 }
+/* Ujęcie obok kadru scenariusza (#454) */
+.ujecie-kadru { margin: 0; display: grid; gap: 8px; padding: 8px; border-radius: var(--r-s); background: var(--powierzchnia-2); }
+.obraz-ujecia-kadru { height: 150px; display: flex; align-items: center; justify-content: center; min-width: 0; }
+.obraz-ujecia-kadru img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: var(--r-s); }
+.obraz-ujecia-kadru .ksztalt-ujecia { width: 100%; max-height: 100%; display: grid; place-items: center; padding: 6px; text-align: center; border: 1px dashed var(--linia-mocna); border-radius: var(--r-s); background: var(--powierzchnia); font-size: 12px; }
+.pola-ujecia { display: grid; gap: 6px; }
+.pola-ujecia select, .pola-ujecia input { width: 100%; }
+.ksztalt-z-miejsca { font-size: 12px; }
+.podpowiedz-miejsca { justify-self: start; padding: 4px 10px; border: 1px dashed var(--akcent); border-radius: 999px; background: var(--akcent-tlo); color: var(--na-akcencie-tle); font: inherit; font-size: 12px; cursor: pointer; text-align: left; }
+.zajetosc-strony { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--cichy); }
+.pasek-zajetosci { width: 80px; height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--akcent) var(--zajete), var(--wypelnienie) var(--zajete)); }
+.zajetosc-strony.pelna { color: var(--sukces); }
+.zajetosc-strony.pelna .pasek-zajetosci { background: var(--sukces); }
+.zajetosc-strony.ponad { color: var(--uwaga); }
+.zajetosc-strony.ponad .pasek-zajetosci { background: var(--uwaga); }
+/* Tryb komiksu, gotowe układy (#454) */
+.tryb-komiksu { max-width: 860px; }
+.tryb-komiksu select { width: auto; max-width: 100%; }
+.wiersz-gotowych { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.gotowe-uklady { display: flex; flex-wrap: wrap; gap: 6px; }
+.gotowy-uklad { padding: 3px; border: 1px solid var(--linia); border-radius: var(--r-s); background: var(--powierzchnia); color: var(--akcent); cursor: pointer; display: inline-flex; }
+.gotowy-uklad:hover { border-color: var(--akcent); background: var(--akcent-tlo); }
+.znacznik-uwagi { align-self: start; padding: 1px 8px; border-radius: 999px; background: var(--uwaga-tlo); color: var(--uwaga); font-size: 12px; }
 /* Galeria ujęć (#451): najpierw ujęcia, potem strony */
 .ujecia-studio { max-width: 1100px; display: grid; gap: 12px; }
 .ujecia-studio > .ciche { margin: 0; max-width: 860px; }
