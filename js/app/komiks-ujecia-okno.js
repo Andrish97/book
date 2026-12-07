@@ -4,7 +4,7 @@
 // (te same obrazy w innym układzie), na końcu dymki z kwestii. Obrazy rysuje AI w tle studia; strony zmieniają
 // się w danych projektu.
 
-import { listaUjec, pozycjeUjec, szacujUjecia, rysujUjecia, wgrajUjecie, zlozStrony, ukladyStrony, stronyKomiksu, wersjaKomiksu, przelaczWersje, ustawPoczatekStrony } from './komiks-narzedzia.js';
+import { listaUjec, pozycjeUjec, szacujUjecia, rysujUjecia, wgrajUjecie, zlozStrony, ukladyStrony, stronyKomiksu, wersjaKomiksu, przelaczWersje, ustawPoczatekStrony, przeniesUjecie, przesunUjecie } from './komiks-narzedzia.js';
 import { wygladKadrow, NAJWIECEJ_NA_SLAJDZIE } from '../kadry.js';
 import { rodzajKsztaltu } from '../komiks-ujecia.js';
 import { JAKOSC_KOMIKSU } from '../komiks-ai.js';
@@ -71,12 +71,45 @@ export function galeriaUjec(kontener, { poZmianie = () => {} } = {}) {
     odswiez(); poZmianie();
   }
 
+  // Przeciąganie ujęć (#452): przeciągane ujęcie w dataTransfer; cel podświetlony, upuszczenie przenosi.
+  function upuszczanie(elem, fn) {
+    const jestUjecie = (e) => [...(e.dataTransfer?.types || [])].includes('text/x-ujecie');
+    elem.addEventListener('dragover', (e) => { if (!jestUjecie(e)) return; e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'move'; for (const x of lista.querySelectorAll('.cel-upuszczenia')) x.classList.remove('cel-upuszczenia'); elem.classList.add('cel-upuszczenia'); });
+    elem.addEventListener('dragleave', (e) => { if (!elem.contains(e.relatedTarget)) elem.classList.remove('cel-upuszczenia'); });
+    elem.addEventListener('drop', (e) => {
+      if (!jestUjecie(e)) return;
+      e.preventDefault(); e.stopPropagation();
+      elem.classList.remove('cel-upuszczenia');
+      fn(e.dataTransfer.getData('text/x-ujecie'));
+    });
+  }
+  async function przenies(fn) {
+    if (trwa) return;
+    blad.hidden = true;
+    try { await fn(); } catch (e) { pokazBlad(e); }
+    odswiez(); poZmianie();
+  }
+  const przyciskIkona = (ikonaN, etykieta, fn, wylaczony) => {
+    const b = el('button', { type: 'button', class: 'przycisk-ikona maly', 'aria-label': etykieta, title: etykieta, 'data-ujecia-akcja': 'przesun' });
+    b.innerHTML = ikona(ikonaN, { rozmiar: 16 });
+    b.addEventListener('click', fn);
+    if (wylaczony) b.disabled = true;
+    return b;
+  };
   async function przypisz(ref, czy) {
     blad.hidden = true;
     try { await ustawPoczatekStrony(ref, czy); } catch (e) { pokazBlad(e); }
     odswiez(); poZmianie();
   }
   const lista = el('div', { class: 'galeria-ujec' });
+  lista.addEventListener('dragstart', (e) => {
+    const f = e.target.closest?.('.ujecie[data-ref]');
+    if (!f || trwa) return;
+    e.dataTransfer.setData('text/x-ujecie', f.dataset.ref);
+    e.dataTransfer.effectAllowed = 'move';
+    f.classList.add('przeciagane');
+  });
+  lista.addEventListener('dragend', () => { for (const x of lista.querySelectorAll('.przeciagane, .cel-upuszczenia')) x.classList.remove('przeciagane', 'cel-upuszczenia'); });
   function odswiez() {
     const ujecia = listaUjec();
     const strony = [...new Set(ujecia.map((u) => u.naStronie))];
@@ -120,15 +153,28 @@ export function galeriaUjec(kontener, { poZmianie = () => {} } = {}) {
         const podzial = u.nr === 1 ? null : !u.poczatek
           ? przycisk(t('komiks.ujecieNowaStrona'), 'strony', () => przypisz(u.ref, true), { 'data-ujecia-akcja': 'nowa-strona' })
           : (!slajdy || poprzednia < NAJWIECEJ_NA_SLAJDZIE ? przycisk(t('komiks.ujecieDoPoprzedniej'), 'strony', () => przypisz(u.ref, false), { 'data-ujecia-akcja': 'do-poprzedniej' }) : null);
-        siatka.append(el('figure', { class: 'ujecie', 'data-ujecie': String(u.nr), 'data-strona': String(u.strona), 'data-kadr': String(u.kadr) }, obraz,
+        // kolejność bez myszy (#452): o jedno miejsce wcześniej / później, także na sąsiednią stronę
+        const wczesniej = przyciskIkona('wstecz', t('komiks.ujecieWczesniej', { nr: u.nr }), () => przenies(() => przesunUjecie(u.ref, -1)), u.nr === 1);
+        const pozniej = przyciskIkona('dalej', t('komiks.ujeciePozniej', { nr: u.nr }), () => przenies(() => przesunUjecie(u.ref, 1)), u.nr === ujecia.length);
+        const fig = el('figure', { class: 'ujecie', draggable: 'true', 'data-ref': u.ref, 'data-ujecie': String(u.nr), 'data-strona': String(u.strona), 'data-kadr': String(u.kadr), title: t('komiks.ujeciePrzeciagnij') }, obraz,
           el('figcaption', {}, el('b', { tekst: t('komiks.ujecieNr', { nr: u.nr }) }), el('span', { class: 'ciche', tekst: `${nazwaKsztaltu(u.ksztalt)}${u.auto ? ` · ${t('komiks.ujecieAuto')}` : ''} · ${t('komiks.ujecieZeScenariusza', { strona: u.strona, kadr: u.kadr })}` }),
             u.opis ? el('span', { class: 'ciche opis-ujecia', tekst: u.opis }) : null),
           el('div', { class: 'przyciski-ujecia' },
             przycisk(u.obraz ? t('komiks.ujecieJeszczeRaz') : t('komiks.ujecieNarysuj'), 'iskry', () => rysuj([u]), { 'data-ujecia-akcja': 'rysuj', 'data-ai': '' }),
-            przycisk(t('komiks.ujecieWgraj'), 'obraz', () => plik.click(), { 'data-ujecia-akcja': 'wgraj' }), plik, podzial)));
+            przycisk(t('komiks.ujecieWgraj'), 'obraz', () => plik.click(), { 'data-ujecia-akcja': 'wgraj' }), plik, podzial, wczesniej, pozniej));
+        // upuszczone na ujęcie – staje przed nim
+        upuszczanie(fig, (ref) => (ref !== u.ref ? przenies(() => przeniesUjecie(ref, { przed: u.ref })) : null));
+        siatka.append(fig);
       }
-      lista.append(el('section', { class: 'strona-ujec', 'data-strona': String(nr) }, naglowek, siatka));
+      const sekcjaStrony = el('section', { class: 'strona-ujec', 'data-strona': String(nr) }, naglowek, siatka);
+      // upuszczone na stronę (poza ujęciami) – na koniec tej strony
+      upuszczanie(sekcjaStrony, (ref) => przenies(() => przeniesUjecie(ref, { naStrone: nr })));
+      lista.append(sekcjaStrony);
     }
+    // za ostatnią stroną – nowa strona
+    const nowa = el('div', { class: 'nowa-strona-ujec', 'data-ujecia-cel': 'nowa-strona', tekst: t('komiks.ujecieUpuscNowaStrona') });
+    upuszczanie(nowa, (ref) => przenies(() => przeniesUjecie(ref, { naStrone: strony.length + 1 })));
+    lista.append(nowa);
     for (const b of kontener.querySelectorAll('[data-ujecia-akcja]')) if (trwa) b.disabled = true;
     for (const b of kontener.querySelectorAll('[data-ai]')) if (bezKlucza) { b.disabled = true; b.title = t('aiMenu.brakKluczaOpis'); }
   }

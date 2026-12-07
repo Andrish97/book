@@ -797,9 +797,20 @@ export function obrazUjecia(p, strona, kadr) {
 // początek każdej strony scenariusza. W slajdach grupa większa niż 2 ujęcia dzieli się na slajdy po 2.
 const refUjecia = (strona, kadr) => `${strona}/${kadr}`;
 const kluczWersji = (p) => (wygladKadrow(p) === 'slajdy' ? 'slajdy' : 'druk');
+// Kolejność ujęć: scenariusza, chyba że ujęcia przeciągnięto (#452, komiks_kadry.kolejnosc – wspólna dla wersji);
+// nowe ujęcia, których nie ma w zapisanej kolejności, idą za ujęciem poprzedzającym je w scenariuszu.
 function kolejnoscUjec(p) {
   const tb = scenariuszProjektu();
-  return tb ? scenariuszZTabeli(tb).flatMap((s) => s.kadry.map((k) => ({ ref: refUjecia(s.nr, k.nr), s, k }))) : [];
+  const ujecia = tb ? scenariuszZTabeli(tb).flatMap((s) => s.kadry.map((k) => ({ ref: refUjecia(s.nr, k.nr), s, k }))) : [];
+  const zap = p.komiks_kadry?.kolejnosc;
+  if (!Array.isArray(zap) || !zap.length) return ujecia;
+  const wynik = zap.map((r) => ujecia.find((u) => u.ref === r)).filter(Boolean);
+  ujecia.forEach((u, i) => {
+    if (wynik.includes(u)) return;
+    const przed = i > 0 ? wynik.indexOf(ujecia[i - 1]) : -1;
+    wynik.splice(przed + 1, 0, u);
+  });
+  return wynik;
 }
 function poczatkiStron(p, ujecia = kolejnoscUjec(p)) {
   const zapisane = p.komiks_kadry?.podzial?.[kluczWersji(p)];
@@ -895,6 +906,12 @@ export function stronaZeScenariusza(nr, p = stan.projekt) {
   return strony.find((st) => (st.obiekty || []).some((o) => o.z_ujecia?.strona === nr)) || (wygladKadrow(p) === 'slajdy' ? null : strony[nr - 1]) || null;
 }
 const prostokat = (o) => ({ x: o.left || 0, y: o.top || 0, w: (o.width || 0) * Math.abs(o.scaleX ?? 1), h: (o.height || 0) * Math.abs(o.scaleY ?? 1) });
+// Kolejność ujęć podana wprost (łącznik, #452): refy „strona/kadr”; pozostałe ujęcia – za poprzednim ze scenariusza.
+export function ustawKolejnosc(refy) {
+  const p = stan.projekt;
+  p.komiks_kadry = { ...(p.komiks_kadry || {}), kolejnosc: [...refy] };
+  zaplanujZapis();
+}
 // Podział na strony podany wprost (łącznik): ujęcia „strona/kadr”, od których zaczynają się strony tej wersji.
 export function ustawPodzial(refy) {
   const p = stan.projekt;
@@ -915,6 +932,45 @@ export async function ustawPoczatekStrony(ref, czy) {
   zaplanujZapis();
   const zlozone = stronyKomiksu(p).some((st) => (st.obiekty || []).some((o) => o.z_ujecia));
   return zlozone ? zlozStrony() : null;
+}
+// Przeniesienie ujęcia (#452 – przeciąganie w galerii): przed inne ujęcie (przed – jego ref, na jego stronę) albo na
+// koniec strony naStrone (numer strony planu; za ostatnią – nowa strona). Zmienia kolejność ujęć i podział na strony
+// tej wersji; złożone strony składają się od nowa.
+export async function przeniesUjecie(ref, { przed = null, naStrone = null } = {}) {
+  const p = stan.projekt;
+  if (ref === przed) return null;
+  const grupy = planStron(p).map((e) => e.ujecia.map((u) => u.ref));
+  if (!grupy.some((g) => g.includes(ref))) throw new Error(t('komiks.ujecieBrakRef', { ref }));
+  // pusta grupa zostaje do końca, żeby numer strony docelowej się nie przesunął
+  for (const g of grupy) { const i = g.indexOf(ref); if (i >= 0) g.splice(i, 1); }
+  const cel = przed ? grupy.find((g) => g.includes(przed)) : null;
+  if (cel) cel.splice(cel.indexOf(przed), 0, ref);
+  else if (naStrone && grupy[naStrone - 1]) grupy[naStrone - 1].push(ref);
+  else grupy.push([ref]);
+  const pelne = grupy.filter((g) => g.length);
+  const kk = { ...(p.komiks_kadry || {}) };
+  kk.kolejnosc = pelne.flat();
+  kk.podzial = { ...(kk.podzial || {}), [kluczWersji(p)]: pelne.map((g) => g[0]) };
+  p.komiks_kadry = kk;
+  zaplanujZapis();
+  const zlozone = stronyKomiksu(p).some((st) => (st.obiekty || []).some((o) => o.z_ujecia));
+  return zlozone ? zlozStrony() : null;
+}
+// Ujęcie o jedno miejsce wcześniej (kierunek -1) albo później (+1) – bez myszy (telefon, klawiatura). Na granicy
+// strony przechodzi na koniec poprzedniej albo początek następnej strony.
+export function przesunUjecie(ref, kierunek) {
+  const plan = planStron(stan.projekt);
+  const e = plan.find((x) => x.ujecia.some((u) => u.ref === ref));
+  if (!e) return null;
+  const i = e.ujecia.findIndex((u) => u.ref === ref);
+  if (kierunek < 0) {
+    if (i > 0) return przeniesUjecie(ref, { przed: e.ujecia[i - 1].ref });
+    return e.nr > 1 ? przeniesUjecie(ref, { naStrone: e.nr - 1 }) : null;
+  }
+  if (i < e.ujecia.length - 2) return przeniesUjecie(ref, { przed: e.ujecia[i + 2].ref });
+  if (i === e.ujecia.length - 2) return przeniesUjecie(ref, { naStrone: e.nr });
+  const dalej = plan[e.nr]; // następna strona
+  return dalej ? przeniesUjecie(ref, { przed: dalej.ujecia[0].ref }) : null;
 }
 // Złożenie stron komiksu z ujęć: dla każdej strony planu kadry w wybranym układzie (wariant – numer z ukladyStrony,
 // domyślnie zapamiętany przy stronie albo najlepszy) z obrazami ujęć. Brakujące strony komiksu dochodzą, zbędne (same

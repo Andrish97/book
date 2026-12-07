@@ -176,3 +176,60 @@ test('ujęcia: rysowanie bez stron, złożenie stron, inny układ, wersja slajdy
   await assert.rejects(strona.evaluate(async () => (await import('./js/app/czat-narzedzia-lokalne.js')).wykonajLokalne('zloz_strony', { podzial: ['9/9'] }, {})), /Nie ma ujęć 9\/9/);
   assert.deepEqual(bledy, []);
 });
+
+test('ujęcia: przeciąganie między stronami, nowa strona, strzałki, kolejność z łącznika (#452)', async (t) => {
+  const { strona, bledy } = await otworz(t);
+  await strona.locator('[data-akcja="nowy-projekt"]:visible').first().click();
+  await strona.waitForSelector('#dlg-nowy[open]');
+  await strona.fill('#form-nowy [name="nazwa"]', 'Przeciąganie');
+  await strona.check('#form-nowy input[name="start"][value="szablon"]', { force: true });
+  await strona.click('#nowy-szablony .karta-szablonu[data-id="komiks"]');
+  await strona.waitForSelector('#nowy-szablony #gotowe-szczegoly:not([hidden])');
+  await strona.click('#gotowe-wstaw');
+  await strona.waitForFunction(() => !document.querySelector('#dlg-nowy').open && window.seriodruk.stan.projekt?.nazwa === 'Przeciąganie', null, { timeout: 15000 });
+  await strona.evaluate(async () => {
+    const x = window.seriodruk.stan.projekt;
+    await window.seriodruk.przejdzDoStrony(x.strony.findIndex((q) => q.sekcja === x.sekcje.find((s2) => s2.typ === 'komiks').id));
+  });
+  await strona.waitForFunction(() => document.body.classList.contains('w-komiksie'));
+  // obrazy ujęć z urządzenia (bez AI), strony złożone
+  const pliki = (await strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).listaUjec())).map((u, i) => ({ ...u, dane: png(8, 6, [30 * i, 120, 200]).toString('base64') }));
+  await strona.evaluate(async (lista) => {
+    const K = await import('./js/app/komiks-narzedzia.js');
+    for (const u of lista) await K.wgrajUjecie(new File([Uint8Array.from(atob(u.dane), (c) => c.charCodeAt(0))], `u${u.nr}.png`, { type: 'image/png' }), u.strona, u.kadr);
+    await K.zlozStrony();
+  }, pliki);
+  const plan = () => strona.evaluate(async () => { const K = await import('./js/app/komiks-narzedzia.js'); const l = K.listaUjec(); return [...new Set(l.map((u) => u.naStronie))].map((n) => l.filter((u) => u.naStronie === n).map((u) => u.ref)); });
+  const przed = await plan();
+  assert.ok(przed.length >= 2 && przed[0].length >= 2);
+  await strona.setViewportSize({ width: 1280, height: 2400 }); // całe strony galerii widoczne – przeciąganie myszą bez przewijania
+  await strona.evaluate(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('obrazy'));
+  const dlg = strona.locator('#dlg-komiks');
+  await dlg.locator('.galeria-ujec .ujecie').first().waitFor();
+  // pierwsze ujęcie strony 2 przeciągnięte na pierwsze ujęcie strony 1 – staje przed nim
+  const z2 = przed[1][0];
+  await dlg.locator(`.ujecie[data-ref="${z2}"]`).dragTo(dlg.locator(`.ujecie[data-ref="${przed[0][0]}"]`));
+  await strona.waitForFunction((r) => document.querySelector('.galeria-ujec .ujecie')?.dataset.ref === r, z2);
+  let po = await plan();
+  assert.deepEqual(po[0], [z2, ...przed[0]]);
+  assert.deepEqual(po.flat().filter((r) => r !== z2), przed.flat().filter((r) => r !== z2));
+  // strona komiksu złożona od nowa: kadr z ujęciem z2 na stronie 1
+  assert.equal(await strona.evaluate(async (r) => { const K = await import('./js/app/komiks-narzedzia.js'); return K.stronyKomiksu(window.seriodruk.stan.projekt)[0].obiekty.some((o) => o.z_ujecia && `${o.z_ujecia.strona}/${o.z_ujecia.kadr}` === r); }, z2), true);
+  // ostatnie ujęcie strony 1 na pole „nowa strona”
+  const ost = po[0].at(-1);
+  await dlg.locator(`.ujecie[data-ref="${ost}"]`).dragTo(dlg.locator('[data-ujecia-cel="nowa-strona"]'));
+  await strona.waitForFunction((n) => document.querySelectorAll('.galeria-ujec .strona-ujec').length === n + 1, po.length);
+  po = await plan();
+  assert.deepEqual(po.at(-1), [ost]);
+  // strzałki: z2 o jedno miejsce później – za dawne pierwsze ujęcie strony 1
+  await dlg.locator(`.ujecie[data-ref="${z2}"] [aria-label="Ujęcie 1 później"]`).click();
+  await strona.waitForFunction((r) => document.querySelectorAll('.galeria-ujec .ujecie')[1]?.dataset.ref === r, z2);
+  assert.deepEqual((await plan())[0].slice(0, 2), [przed[0][0], z2]);
+  // łącznik: kolejność ujęć wprost
+  const odwrotnie = [...przed.flat()].reverse();
+  const w = await strona.evaluate(async (k) => (await import('./js/app/czat-narzedzia-lokalne.js')).wykonajLokalne('zloz_strony', { kolejnosc: k, podzial: [k[0]] }, {}), odwrotnie);
+  assert.match(w, /Złożono/);
+  assert.deepEqual((await plan()).flat(), odwrotnie);
+  await assert.rejects(strona.evaluate(async () => (await import('./js/app/czat-narzedzia-lokalne.js')).wykonajLokalne('zloz_strony', { kolejnosc: ['7/7'] }, {})), /Nie ma ujęć 7\/7/);
+  assert.deepEqual(bledy, []);
+});

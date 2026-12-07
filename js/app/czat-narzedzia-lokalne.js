@@ -10,7 +10,7 @@ import { generujObraz, PROPORCJE } from '../ai-obrazy.js';
 import { zadanie } from '../ai-dostawcy.js';
 import { otwartySejf } from './sejf-ai.js';
 import { JAKOSCI_OBRAZU, szacujObraz, opisKosztu, kosztZUzycia, zapiszWydatek, wLimicie, wydatki } from '../ai-koszty.js';
-import { planKadrowStrony, rysujPozycje, szacujPozycje, ustawDymki, stronyKomiksu, listaUjec, pozycjeUjec, szacujUjecia, rysujUjecia, zlozStrony, ukladyStrony, ustawPodzial } from './komiks-narzedzia.js';
+import { planKadrowStrony, rysujPozycje, szacujPozycje, ustawDymki, stronyKomiksu, listaUjec, pozycjeUjec, szacujUjecia, rysujUjecia, zlozStrony, ukladyStrony, ustawPodzial, ustawKolejnosc } from './komiks-narzedzia.js';
 import { JAKOSC_KOMIKSU } from '../komiks-ai.js';
 import { stan } from './kontekst.js';
 import { biezacyJezyk, t } from '../jezyk.js';
@@ -35,8 +35,8 @@ export const NARZEDZIA_LOKALNE = [
   },
   {
     name: 'zloz_strony',
-    description: 'Komiks: składa strony z ujęć – ujęcia to lista w kolejności scenariusza, strony to kolejne grupy ujęć; układ dobrany do kształtów obrazów, obrazy w kadrach, dymki idą za kadrami. podzial – ujęcia „strona/kadr”, od których zaczynają się strony; strony – numery stron komiksu (domyślnie wszystkie); uklad – wariant układu (1 – najlepszy). Nic nie kosztuje.',
-    inputSchema: { type: 'object', properties: { podzial: { type: 'array', items: { type: 'string' } }, strony: { type: 'array', items: { type: 'integer' } }, uklad: { type: 'integer', minimum: 1 } } },
+    description: 'Komiks: składa strony z ujęć – ujęcia to lista (kolejność scenariusza albo kolejnosc), strony to kolejne grupy ujęć; układ dobrany do kształtów obrazów, obrazy w kadrach, dymki idą za kadrami. podzial – ujęcia „strona/kadr”, od których zaczynają się strony; strony – numery stron komiksu (domyślnie wszystkie); uklad – wariant układu (1 – najlepszy). Nic nie kosztuje.',
+    inputSchema: { type: 'object', properties: { podzial: { type: 'array', items: { type: 'string' } }, kolejnosc: { type: 'array', items: { type: 'string' } }, strony: { type: 'array', items: { type: 'integer' } }, uklad: { type: 'integer', minimum: 1 } } },
   },
   {
     name: 'ustaw_dymki',
@@ -149,6 +149,13 @@ export async function wykonajLokalne(nazwa, a, { informuj = () => {}, wolaj }) {
     return `Narysowano ${w.gotowe} ujęć (${wybrane.map((u) => `${u.strona}/${u.kadr} ${u.ksztalt}`).join(', ')}), koszt ok. ${opisKosztu(w.zl, j)}. Teraz zloz_strony.`;
   }
   if (nazwa === 'zloz_strony') {
+    const czysty = (l) => l.map((r) => String(r).replace(/\s/g, ''));
+    if (a.kolejnosc?.length) {
+      const znane = new Set(listaUjec().map((u) => u.ref));
+      const zle = czysty(a.kolejnosc).filter((r) => !znane.has(r));
+      if (zle.length) throw new Error(`Nie ma ujęć ${zle.join(', ')} – ujęcia to „strona/kadr” scenariusza: ${[...znane].join(', ')}.`);
+      ustawKolejnosc(czysty(a.kolejnosc));
+    }
     if (a.podzial?.length) {
       const znane = new Set(listaUjec().map((u) => u.ref));
       const zle = a.podzial.filter((r) => !znane.has(String(r).replace(/\s/g, '')));

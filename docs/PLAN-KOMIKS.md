@@ -310,3 +310,4 @@ I asystent jest w 3 miejscach, podejrzewam że niektóre rzeczy też. Trzeba to 
 - „Dziewczynka null – coś takiego widzę przy postaci” – ✅ naprawione (#449).
 - „Kreator komiksu działa dobrze, ale jest niewygodny, trzeba zrobić pełnoekranowy, podzielić ładnie na sekcje, a scenariusz zrobić też ładniej” + „tak, może być zapis automatyczny” – ✅ studio komiksu na cały ekran, nowy scenariusz (#450). Następny krok: przeciąganie kadrów i stron.
 - „Może nie uzależniać ujęć od układów, tylko generować w pewnej proporcji, a potem dodawać na stronę, i tak samo dymki” + „prezentacja jak ekrany czy rzutniki, 16:9 lub 3:4, 1080p” + „jeden komiks będzie można przełączyć pomiędzy” + „przypisuj ujęcia do stron” – ✅ najpierw ujęcia, potem strony; slajdy 16:9/4:3; wersja druk ↔ slajdy (#451). Do zrobienia: przeciąganie ujęć między stronami myszą.
+- „Tak rób” (przeciąganie ujęć między stronami) – ✅ #452.

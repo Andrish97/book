@@ -1560,6 +1560,10 @@ zestaw posłuży do druku i do slajdów.
    2 ujęcia na slajd). [Od tego ujęcia nowa strona] zaczyna od niego nową stronę, a [Dołącz do poprzedniej strony]
    przenosi je (z kolejnymi ujęciami tej strony) na poprzednią. Złożone strony składają się wtedy od nowa, a dymki idą
    za swoimi kadrami. Każda wersja (druk, slajdy) pamięta swój podział.
+   **Przeciąganie:** ujęcie przeciągnięte na inne ujęcie staje przed nim (także na innej stronie), upuszczone na
+   stronę – trafia na jej koniec, a na pole **Upuść tutaj ujęcie – nowa strona** pod ostatnią stroną – na nową
+   stronę. Bez myszy (np. na telefonie) przesuwają je strzałki **‹ ›** przy ujęciu: o jedno miejsce wcześniej albo
+   później, na granicy strony – na sąsiednią stronę. Kolejność ujęć jest wspólna dla druku i slajdów.
 4. Na końcu **dymki z kwestii** (krok 4).
 
 **Wersja komiksu** (u góry galerii): **Druk**, **Ekran 16:9 (1920 × 1080)** albo **Rzutnik 4:3 (1440 × 1080)**.

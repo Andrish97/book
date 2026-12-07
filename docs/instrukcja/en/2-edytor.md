@@ -1570,6 +1570,10 @@ same set works for print and for slides.
    slide). [New page from this shot] starts a new page with it, and [Join the previous page] moves it (with the next
    shots of its page) to the previous page. Composed pages are then recomposed, and the bubbles follow their panels.
    Each version (print, slides) remembers its own split.
+   **Dragging:** a shot dragged onto another shot goes before it (also on another page), dropped on a page – to its
+   end, and on the **Drop a shot here – new page** area below the last page – onto a new page. Without a mouse (e.g. on
+   a phone) the **‹ ›** arrows next to the shot move it one place earlier or later, at a page edge – to the next page.
+   The shot order is shared by print and slides.
 4. Finally, **speech bubbles from the lines** (step 4).
 
 **Comic version** (at the top of the gallery): **Print**, **Screen 16:9 (1920 × 1080)** or **Projector 4:3 (1440 ×
