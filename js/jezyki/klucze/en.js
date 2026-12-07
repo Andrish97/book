@@ -3072,6 +3072,7 @@ export default {
   "komiks.dymkiUjeciaTytul": "Bubbles – shot {nr} (p. {strona}, panel {kadr})",
   "komiks.dymkiZapisane": "Bubble arrangement saved (changed on pages: {ile}).",
   "komiks.dymkiZapisz": "Save arrangement",
+  "komiks.dzielnikSlajdu": "Shot divider",
   "komiks.efektOpis": "A big outlined “BOOM!”",
   "komiks.efektTekst": "BOOM!",
   "komiks.formatSlajdu": "Slide format",

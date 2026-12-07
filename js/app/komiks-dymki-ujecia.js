@@ -1,3 +1,4 @@
+/* global fabric */
 // Etap 2 ujęć (#455): okno „Dymki ujęcia” – podgląd ujęcia z dymkami z kwestii (tekst z scenariusza), dymki
 // przesuwane myszą albo palcem, uchwyt szerokości i czubek ogonka; ułożenie zapisuje się w częściach kadru
 // (komiks_kadry.dymki), więc pasuje do każdego układu strony, i przechodzi na dymki, które już są na stronach.
@@ -31,6 +32,9 @@ export async function oknoDymkowUjecia(nrStrony, nrKadru) {
   const u = K.listaUjec().find((x) => x.strona === nrStrony && x.kadr === nrKadru);
   const [a, b] = (u?.ksztalt || '4:3').split(':').map(Number);
   const uklady = new Map(kwestie.map((x, i) => [x.klucz, K.ukladDymka(x.klucz, i, x.q.postac ? x.q.rodzaj : 'narracja')]));
+  // prawdziwe dymki (#464): styl projektu, kolor postaci, kształt rodzaju, pismo w skali obrazu ujęcia
+  const { szerokoscMm, wzory } = K.dymkiUjeciaWzor(nrStrony, nrKadru, kwestie);
+  for (const [klucz, uk] of uklady) if (!(uk.f > 0)) uklady.set(klucz, { ...uk, f: wzory.get(klucz).f });
 
   let dlg = $('#dlg-dymki-ujecia');
   if (!dlg) { dlg = el('dialog', { id: 'dlg-dymki-ujecia', class: 'okno-dymkow-ujecia' }); document.body.append(dlg); }
@@ -42,6 +46,36 @@ export async function oknoDymkowUjecia(nrStrony, nrKadru) {
   ogonki.setAttribute('viewBox', '0 0 100 100');
   ogonki.setAttribute('preserveAspectRatio', 'none');
   scena.append(ogonki);
+  const plotno = el('canvas', { class: 'dymki-prawdziwe', 'aria-hidden': 'true' });
+  scena.append(plotno);
+  let sc = null; let numer = 0; let klatka = 0;
+  // Dymki rysowane tym samym kodem co na stronie (fabric, w milimetrach; zoom – px na mm obrazu).
+  const rysujPrawdziwe = async () => {
+    const r = scena.getBoundingClientRect();
+    if (!r.width || typeof fabric === 'undefined') return;
+    const nr = (numer += 1);
+    const mmW = szerokoscMm; const mmH = (mmW * r.height) / r.width;
+    const jsony = kwestie.map(({ klucz }) => {
+      const uk = uklady.get(klucz); const wz = wzory.get(klucz);
+      const left = uk.x * mmW; const top = uk.y * mmH;
+      const { id, ...o } = wz.obiekt;
+      return { ...o, left, top, width: uk.w * mmW, scaleX: 1, scaleY: 1, angle: 0, fontSize: (uk.f || wz.f) * mmW,
+        dymek: { ...(o.dymek || {}), ogonek: uk.ox == null ? null : { x: uk.ox * mmW - left, y: uk.oy * mmH - top } } };
+    });
+    const obiekty = await fabric.util.enlivenObjects(jsony);
+    if (nr !== numer) return;
+    if (!sc) sc = new fabric.StaticCanvas(plotno, { renderOnAddRemove: false });
+    sc.setDimensions({ width: r.width, height: r.height });
+    sc.setZoom(r.width / mmW);
+    sc.clear();
+    for (const o of obiekty) sc.add(o);
+    sc.renderAll();
+    obiekty.forEach((o, i) => {
+      const h = scena.querySelector(`.dymek-ujecia[data-klucz="${CSS.escape(kwestie[i].klucz)}"]`);
+      if (h) h.style.height = `${(o.height * r.width) / mmW}px`;
+    });
+  };
+  const naKlatke = () => { cancelAnimationFrame(klatka); klatka = requestAnimationFrame(() => { rysujPrawdziwe(); }); };
 
   const rysuj = () => {
     for (const x of scena.querySelectorAll('.dymek-ujecia, .czubek-ogonka')) x.remove();
@@ -53,15 +87,11 @@ export async function oknoDymkowUjecia(nrStrony, nrKadru) {
       el('span', { class: 'tekst-dymka', tekst: q.tekst }), el('span', { class: 'uchwyt-szerokosci', 'data-uchwyt': 'szerokosc', 'aria-hidden': 'true' }));
       scena.append(d);
       if (uk.ox != null) {
-        // ogonek: trójkąt od środka dolnej krawędzi dymka do czubka
-        const cx = (uk.x + uk.w / 2) * 100; const cy = (uk.y + 0.06) * 100;
-        const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-        poly.setAttribute('points', `${cx - 2},${cy} ${cx + 2},${cy} ${uk.ox * 100},${uk.oy * 100}`);
-        poly.setAttribute('class', 'ogonek-dymka');
-        ogonki.append(poly);
+        // ogonek rysuje prawdziwy dymek; tu tylko uchwyt czubka
         scena.append(el('span', { class: 'czubek-ogonka', 'data-klucz': klucz, 'data-uchwyt': 'ogonek', title: t('komiks.dymekOgonek'), style: `left:${uk.ox * 100}%;top:${uk.oy * 100}%` }));
       }
     });
+    naKlatke();
   };
   // Przeciąganie: dymek (przesunięcie), uchwyt szerokości, czubek ogonka – w częściach sceny.
   let ciag = null;
@@ -109,7 +139,7 @@ export async function oknoDymkowUjecia(nrStrony, nrKadru) {
   odNowa.addEventListener('click', () => {
     kwestie.forEach((x, i) => {
       const domyslny = { ...K.ukladDymka(`__brak__${i}`, i, x.q.postac ? x.q.rodzaj : 'narracja', { komiks_kadry: {} }) };
-      uklady.set(x.klucz, domyslny);
+      uklady.set(x.klucz, { ...domyslny, f: wzory.get(x.klucz).f });
     });
     rysuj();
   });
@@ -133,6 +163,7 @@ export async function oknoDymkowUjecia(nrStrony, nrKadru) {
     dlg.addEventListener('close', () => ok(dlg.returnValue === 'tak'), { once: true });
     dlg.returnValue = '';
     dlg.showModal();
+    rysuj();
   });
 }
 

@@ -1487,6 +1487,11 @@ kadru – pod pola kadru; nic się nie nakłada.
   stronie do druku, na slajdzie i w oknie **Dymki ujęcia**. Osobne ułożenie jest tylko wtedy, gdy slajd ma własny obraz
   ([Narysuj dla slajdów]) – na start takie jak w druku. W trybie **Książka + slajdy** u góry edytora (i w podglądzie)
   jest przełącznik **Druk / Slajdy**.
+  Położenie i wielkość pisma liczą się względem samego obrazu ujęcia: na slajdzie (obraz większy) dymek jest
+  proporcjonalnie większy i stoi w tym samym miejscu obrazu co w druku, a gdy kadr przycina obraz, dymek zostaje w kadrze.
+  Okno **Dymki ujęcia** pokazuje prawdziwe dymki – kształt (mowa, krzyk, myśl, szept, narracja), styl „Dialog”, kolor
+  postaci i wielkość pisma jak na stronie. Na slajdzie z dwoma ujęciami między nimi jest lekka czarna linia (zablokowana;
+  w druku jej nie ma).
 
 ![Okno Dymki ujęcia: dymki z kwestii na obrazie ujęcia, uchwyt szerokości i czubek ogonka](k-komiks-dymki-ujecia.png)
 

@@ -12,6 +12,7 @@ import { stan, edytor, biezacaSekcja } from './kontekst.js';
 import { t, biezacyJezyk } from '../jezyk.js';
 import { stylKomiksu, wartosciStylu, zastosujStyl } from '../style-tekstu.js';
 import { kolorPostaci } from '../postacie.js';
+import { domyslnyDymek } from '../dymek.js';
 import { oknoPostaci } from './komiks-postacie.js';
 import { planImportu, wstawStrone, wstawDoKadru, pusteKadry } from '../import-stron.js';
 import { przyjmijPlik, wymiaryPliku, poNazwie } from '../obrazy-projektu.js';
@@ -360,6 +361,16 @@ function dymkiZKwestii(p, { kolumnaTekstu = null } = {}) {
   let n = 0;
   const dialog = stylKomiksu(p, 'dialog');
   const wynik = dymkiZTabeli({ strony: stronyKomiksu(p) }, tb, { kolorPostaci: (imie) => kolorPostaci(p, imie), styl: { id: dialog.id, wartosci: wartosciStylu(dialog) }, kolumnaTekstu, wymiaryStrony, noweId: () => `dym_${Date.now().toString(36)}_${(n += 1)}`, uklad: (klucz) => zapisanyUklad(p, klucz) });
+  // każdy dymek z ułożeniem – według obrazu ujęcia w swoim kadrze (#464), także nowy
+  for (const st of stronyKomiksu(p)) {
+    for (const d of st.obiekty || []) {
+      const u = d.z_dialogu?.klucz && zapisanyUklad(p, d.z_dialogu.klucz);
+      if (!u) continue;
+      const [a, b] = d.z_dialogu.klucz.split('|').map(Number);
+      const kadr = (st.obiekty || []).find((o) => o.kadr_nr != null && o.z_ujecia?.strona === a && o.z_ujecia.kadr === b);
+      if (kadr) ulozDymek(d, prostokatObrazu(p, kadr), u);
+    }
+  }
   return wynik;
 }
 
@@ -1278,6 +1289,19 @@ export async function wstawUjecieNaStrone(ref) {
 // aktualne. Strony ułożone ręcznie (kadr ujęcia zmieniony na stronie – z_ujecia.reczny, #455) zostają, chyba że
 // sila = true. Tryb swobodny – błąd (układanie ręczne). Zwraca { stron, obrazow, kadrow, pominiete: [nr strony] }.
 export const stronaReczna = (st) => (st?.obiekty || []).some((o) => o.z_ujecia?.reczny);
+// Dzielnik dwóch ujęć na slajdzie (#465): lekka czarna linia na wspólnej krawędzi (pionowa albo pozioma), zablokowana;
+// przy składaniu od nowa zastępowana, w druku jej nie ma.
+export const GRUBOSC_DZIELNIKA_MM = 0.8;
+function dzielnikSlajdu(a, b) {
+  const g = GRUBOSC_DZIELNIKA_MM;
+  const pion = Math.abs(a.x + a.w - b.x) < 1 || Math.abs(b.x + b.w - a.x) < 1;
+  const poziom = Math.abs(a.y + a.h - b.y) < 1 || Math.abs(b.y + b.h - a.y) < 1;
+  if (!pion && !poziom) return null;
+  const wspolne = { type: 'rect', id: uid('o'), fill: '#000000', opacity: 0.85, strokeWidth: 0, zablokowany: true, dzielnik_slajdu: true, nazwa: t('komiks.dzielnikSlajdu') };
+  if (pion) { const x = Math.max(a.x, b.x); const y = Math.min(a.y, b.y); return { ...wspolne, left: x - g / 2, top: y, width: g, height: Math.max(a.y + a.h, b.y + b.h) - y }; }
+  const y = Math.max(a.y, b.y); const x = Math.min(a.x, b.x);
+  return { ...wspolne, left: x, top: y - g / 2, width: Math.max(a.x + a.w, b.x + b.w) - x, height: g };
+}
 export async function zlozStrony({ strony: wybrane = null, warianty = {}, zPlotna = true, sila = false, wymusStrony = [], zapamietaj = true } = {}) {
   if (zPlotna) zapiszBiezacyCel();
   const p = stan.projekt;
@@ -1310,11 +1334,13 @@ export async function zlozStrony({ strony: wybrane = null, warianty = {}, zPlotn
       const id = obrazUjecia(p, x.s.nr, x.k.nr, slajd);
       if (id) wynik.obrazow += 1;
       const o = { ...elementKadru(q, j + 1, { id: uid('o'), ...stylKadru(wyglad) }), z_ujecia: { strona: x.s.nr, kadr: x.k.nr }, ...(id ? { zasob: id, obraz_kadr: { x: 0, y: 0, skala: 1 } } : {}) };
-      nowe.set(x.ref, { st, r: prostokat(o) });
+      nowe.set(x.ref, { st, r: prostokat(o), obraz: prostokatObrazu(p, o) });
       return o;
     });
     // na stronie zostaje wszystko poza kadrami
-    st.obiekty = [...kadry, ...(st.obiekty || []).filter((o) => o.kadr_nr == null)];
+    // slajd z dwoma ujęciami (#465): cienka czarna linia na styku – nad obrazami, pod dymkami
+    const dzielnik = slajd && kadry.length === 2 ? dzielnikSlajdu(prostokat(kadry[0]), prostokat(kadry[1])) : null;
+    st.obiekty = [...kadry, ...(dzielnik ? [dzielnik] : []), ...(st.obiekty || []).filter((o) => o.kadr_nr == null && !o.dzielnik_slajdu)];
     st.uklad_ujec = nr;
     wynik.stron += 1;
     wynik.kadrow += kadry.length;
@@ -1328,7 +1354,7 @@ export async function zlozStrony({ strony: wybrane = null, warianty = {}, zPlotn
       if (!cel) continue;
       const z = stare.get(ref);
       const u = zapisanyUklad(p, o.z_dialogu.klucz, slajd); // dymek należy do ujęcia (#462)
-      if (u) ulozDymek(o, cel.r, u);
+      if (u) ulozDymek(o, cel.obraz, u);
       else if (z && z.w > 0 && z.h > 0) {
         o.left = Math.round((cel.r.x + ((o.left || 0) - z.x) * (cel.r.w / z.w)) * 100) / 100;
         o.top = Math.round((cel.r.y + ((o.top || 0) - z.y) * (cel.r.h / z.h)) * 100) / 100;
@@ -1340,8 +1366,8 @@ export async function zlozStrony({ strony: wybrane = null, warianty = {}, zPlotn
   // strony użytkownika (puste, z szablonu, z innymi elementami) zostają
   if (!wybrane?.length) {
     // slajdy (#460): także puste strony z szablonu (same kadry bez obrazów) – bez nich zostawały slajdy-widma
-    const pustaZSzablonu = (st) => slajd && (st.obiekty || []).every((o) => (o.kadr_nr != null && !o.zasob) || o.z_dialogu);
-    const nadmiar = stronyKomiksu(p).slice(plan.length).filter((st) => ((st.obiekty || []).some((o) => o.z_ujecia) && st.obiekty.every((o) => o.z_ujecia || o.z_dialogu)) || pustaZSzablonu(st));
+    const pustaZSzablonu = (st) => slajd && (st.obiekty || []).every((o) => (o.kadr_nr != null && !o.zasob) || o.z_dialogu || o.dzielnik_slajdu);
+    const nadmiar = stronyKomiksu(p).slice(plan.length).filter((st) => ((st.obiekty || []).some((o) => o.z_ujecia) && st.obiekty.every((o) => o.z_ujecia || o.z_dialogu || o.dzielnik_slajdu)) || pustaZSzablonu(st));
     if (nadmiar.length) { p.strony = p.strony.filter((st) => !nadmiar.includes(st)); uporzadkujStrony(p); }
   }
   // dymki z kwestii zawsze razem z ujęciem (#462): brakujące dochodzą w miejscu z ułożenia ujęcia
@@ -1456,20 +1482,43 @@ export function zapisanyUklad(p, klucz, slajd = naSlajdach(p)) {
   const m = magazynDymkow(p, klucz, slajd);
   return p.komiks_kadry?.[m]?.[klucz] || (m === 'dymkiSlajdy' ? p.komiks_kadry?.dymki?.[klucz] : null) || null;
 }
-// Dymek d w prostokącie kadru r według ułożenia u (części kadru).
-function ulozDymek(d, r, u) {
-  d.left = Math.round((r.x + u.x * r.w) * 100) / 100;
-  d.top = Math.round((r.y + u.y * r.h) * 100) / 100;
-  d.width = Math.max(10, Math.round(u.w * r.w * 100) / 100);
+// Obraz ujęcia w kadrze (#464): prostokąt całego obrazu (także części ucięte przez kadr) – kadr pokazuje obraz „cover”
+// razy obraz_kadr.skala, przesunięty o obraz_kadr.x / y (części kadru). Bez wymiarów obrazu – sam kadr.
+function prostokatObrazu(p, kadr) {
+  const r = prostokat(kadr);
+  const z = kadr.zasob && p.zasoby?.[kadr.zasob];
+  const nw = Number(z?.szer); const nh = Number(z?.wys);
+  if (!(nw > 0 && nh > 0) || !(r.w > 0 && r.h > 0)) return { ...r, ramka: r };
+  const k = kadr.obraz_kadr || {};
+  const sk = Math.max(r.w / nw, r.h / nh) * (k.skala || 1);
+  const w = nw * sk; const h = nh * sk;
+  return { x: r.x + r.w / 2 + (k.x || 0) * r.w - w / 2, y: r.y + r.h / 2 + (k.y || 0) * r.h - h / 2, w, h, ramka: r };
+}
+// Dymek d na obrazie o (prostokąt obrazu z ramką kadru) według ułożenia u (części obrazu; stare – części kadru).
+// Pismo rośnie i maleje z obrazem (u.f – wielkość pisma / szerokość obrazu): na slajdzie i w druku dymek wygląda tak samo
+// względem obrazu. Dymek zostaje w ramce kadru (obraz bywa przycięty).
+function ulozDymek(d, o, u) {
+  const r = u.wzgl === 'obraz' ? o : (o.ramka || o);
+  const ramka = o.ramka || o;
+  if (u.f > 0 && r.w > 0) d.fontSize = Math.round(u.f * r.w * 1000) / 1000;
+  const w = Math.max(10, Math.min(ramka.w, Math.round(u.w * r.w * 100) / 100));
+  let x = r.x + u.x * r.w; let y = r.y + u.y * r.h;
+  const wys = (d.fontSize || 4) * 2.4;
+  x = Math.min(Math.max(x, ramka.x), ramka.x + ramka.w - w);
+  y = Math.min(Math.max(y, ramka.y), Math.max(ramka.y, ramka.y + ramka.h - wys));
+  d.left = Math.round(x * 100) / 100;
+  d.top = Math.round(y * 100) / 100;
+  d.width = Math.round(w * 100) / 100;
   d.scaleX = 1;
   if (d.dymek) d.dymek = { ...d.dymek, ogonek: u.ox == null ? null : { x: Math.round((r.x + u.ox * r.w - d.left) * 100) / 100, y: Math.round((r.y + u.oy * r.h - d.top) * 100) / 100 } };
 }
-// Ułożenie dymka odczytane ze strony (części kadru) – po przesunięciu dymka na stronie.
+// Ułożenie dymka odczytane ze strony (części obrazu ujęcia, wielkość pisma) – po przesunięciu dymka na stronie.
 function ukladZeStrony(d, r) {
   const ok = (v) => Math.round(v * 10000) / 10000;
   const og = d.dymek?.ogonek;
-  return { x: ok(((d.left || 0) - r.x) / r.w), y: ok(((d.top || 0) - r.y) / r.h), w: ok(((d.width || 0) * Math.abs(d.scaleX ?? 1)) / r.w),
-    ox: og ? ok(((d.left || 0) + og.x - r.x) / r.w) : null, oy: og ? ok(((d.top || 0) + og.y - r.y) / r.h) : null };
+  return { wzgl: 'obraz', x: ok(((d.left || 0) - r.x) / r.w), y: ok(((d.top || 0) - r.y) / r.h), w: ok(((d.width || 0) * Math.abs(d.scaleX ?? 1)) / r.w),
+    ox: og ? ok(((d.left || 0) + og.x - r.x) / r.w) : null, oy: og ? ok(((d.top || 0) + og.y - r.y) / r.h) : null,
+    ...(d.fontSize ? { f: Math.round(((d.fontSize * Math.abs(d.scaleY ?? 1)) / r.w) * 1e5) / 1e5 } : {}) };
 }
 // Ułożenia dymków ze stron do ujęć (przed składaniem i zmianą wersji): dymek obok swojego kadru na tej samej stronie.
 export function zapamietajUkladyDymkow(p = stan.projekt, slajd = naSlajdach(p)) {
@@ -1479,7 +1528,7 @@ export function zapamietajUkladyDymkow(p = stan.projekt, slajd = naSlajdach(p)) 
       if (!d.z_dialogu?.klucz) continue;
       const [a, b] = d.z_dialogu.klucz.split('|').map(Number);
       const kadr = (st.obiekty || []).find((o) => o.kadr_nr != null && o.z_ujecia?.strona === a && o.z_ujecia.kadr === b);
-      const r = kadr && prostokat(kadr);
+      const r = kadr && prostokatObrazu(p, kadr);
       if (!r || r.w <= 0 || r.h <= 0) continue;
       const m = magazynDymkow(p, d.z_dialogu.klucz, slajd);
       kk[m] = { ...(kk[m] || {}), [d.z_dialogu.klucz]: ukladZeStrony(d, r) };
@@ -1489,6 +1538,34 @@ export function zapamietajUkladyDymkow(p = stan.projekt, slajd = naSlajdach(p)) 
 }
 // Przed oknem „Dymki ujęcia” (#462): to, co przesunięto w edytorze, staje się ułożeniem ujęcia – jedno źródło.
 export function ulozeniaZEdytora() { zapiszBiezacyCel(); zapamietajUkladyDymkow(stan.projekt); }
+// Wzory dymków do okna „Dymki ujęcia” (#464): prawdziwe dymki – ze strony, a gdy ich jeszcze nie ma, ze stylu „Dialog”
+// projektu i koloru postaci; f – wielkość pisma / szerokość obrazu ujęcia; szerokoscMm – obraz ujęcia w bieżącej wersji.
+export function dymkiUjeciaWzor(nrStrony, nrKadru, kwestie, p = stan.projekt) {
+  const strony = stronyKomiksu(p);
+  let obraz = null;
+  for (const st of strony) {
+    const kadr = (st.obiekty || []).find((o) => o.kadr_nr != null && o.z_ujecia?.strona === nrStrony && o.z_ujecia.kadr === nrKadru);
+    if (kadr) { obraz = prostokatObrazu(p, kadr); break; }
+  }
+  const szerokoscMm = obraz?.w > 0 ? obraz.w : (sekcjaKomiksu(p).wydruk?.szerokosc_mm || 170) * 0.6;
+  const dialog = stylKomiksu(p, 'dialog');
+  const wartosci = dialog ? wartosciStylu(dialog) : {};
+  const wzory = new Map();
+  for (const { klucz, q } of kwestie) {
+    const naStronie = strony.flatMap((st) => st.obiekty || []).find((o) => o.z_dialogu?.klucz === klucz);
+    const rodzaj = q.postac ? q.rodzaj || 'mowa' : 'narracja';
+    const obiekt = naStronie ? JSON.parse(JSON.stringify(naStronie)) : {
+      type: 'textbox', text: q.tekst, styles: [], fontFamily: 'Comic Neue', fontSize: Math.round((10 * 25.4 / 72) * 1000) / 1000, fill: '#1a1a1a', lineHeight: 1.1,
+      wielkosc_liter: 'wielkie', ...wartosci, ...(rodzaj === 'krzyk' ? { fontWeight: 'bold' } : {}), textAlign: rodzaj === 'narracja' ? 'left' : 'center',
+      dymek: domyslnyDymek({ rodzaj, wypelnienie: (q.postac && kolorPostaci(p, q.postac)) || undefined }),
+    };
+    obiekt.text = q.tekst;
+    obiekt.styles = [];
+    const f = zapisanyUklad(p, klucz)?.f || ((obiekt.fontSize || 4) * Math.abs(obiekt.scaleY ?? 1)) / szerokoscMm;
+    wzory.set(klucz, { obiekt, f });
+  }
+  return { szerokoscMm, wzory };
+}
 export function ukladDymka(klucz, nr, rodzaj = 'mowa', p = stan.projekt) {
   const z = zapisanyUklad(p, klucz);
   if (z) return { ...z };
@@ -1500,7 +1577,7 @@ export async function zapiszUkladDymkow(uklady) {
   const p = stan.projekt;
   zapiszBiezacyCel();
   const kk = { ...(p.komiks_kadry || {}) };
-  for (const [klucz, u] of Object.entries(uklady)) { const m = magazynDymkow(p, klucz); kk[m] = { ...(kk[m] || {}), [klucz]: u }; }
+  for (const [klucz, u] of Object.entries(uklady)) { const m = magazynDymkow(p, klucz); kk[m] = { ...(kk[m] || {}), [klucz]: { ...u, wzgl: 'obraz' } }; }
   p.komiks_kadry = kk;
   let zmienione = 0;
   for (const st of stronyKomiksu(p)) {
@@ -1510,7 +1587,7 @@ export async function zapiszUkladDymkow(uklady) {
       const [a, b] = d.z_dialogu.klucz.split('|').map(Number);
       const kadr = (st.obiekty || []).find((o) => o.kadr_nr != null && o.z_ujecia?.strona === a && o.z_ujecia.kadr === b);
       if (!kadr) continue;
-      ulozDymek(d, prostokat(kadr), u);
+      ulozDymek(d, prostokatObrazu(p, kadr), u);
       zmienione += 1;
     }
   }

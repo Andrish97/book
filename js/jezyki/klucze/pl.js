@@ -3072,6 +3072,7 @@ export default {
   "komiks.dymkiUjeciaTytul": "Dymki – ujęcie {nr} (str. {strona}, kadr {kadr})",
   "komiks.dymkiZapisane": "Ułożenie dymków zapisane (na stronach zmienione: {ile}).",
   "komiks.dymkiZapisz": "Zapisz ułożenie",
+  "komiks.dzielnikSlajdu": "Dzielnik ujęć",
   "komiks.efektOpis": "Napis „BUM!” dużymi literami z obrysem",
   "komiks.efektTekst": "BUM!",
   "komiks.formatSlajdu": "Format slajdu",

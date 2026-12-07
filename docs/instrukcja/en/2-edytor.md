@@ -1492,6 +1492,11 @@ it **Place on the page** and the [Draw] / [Again] (AI) and [Upload…] buttons. 
   the bubble sits the same way on the print page, on the slide and in the **Shot bubbles** window. A separate
   arrangement exists only when the slide has its own image ([Draw for slides]) – starting as in print. In **Book +
   slides** mode the top of the editor (and the preview) has a **Print / Slides** switch.
+  Position and text size are measured against the shot image itself: on a slide (bigger image) the bubble is
+  proportionally bigger and sits at the same spot of the image as in print, and when the panel crops the image the bubble
+  stays inside the panel. The **Shot bubbles** window shows the real bubbles – shape (speech, shout, thought, whisper,
+  narration), the “Dialogue” style, the character colour and text size as on the page. On a slide with two shots a light
+  black line separates them (locked; not in print).
 
 ![The Shot bubbles window: bubbles from the lines on the shot image, the width handle and the tail tip](k-komiks-dymki-ujecia.png)
 

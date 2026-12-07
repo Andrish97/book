@@ -322,3 +322,5 @@ I asystent jest w 3 miejscach, podejrzewam że niektóre rzeczy też. Trzeba to 
 - „tak popraw” (pusta część strony druku) – ✅ miejsca automatyczne rosną i maleją, strona pełna (#461).
 - „dymki mają być grupą z ujęciem zawsze… nie może być dwóch miejsc… edytor zwykły ma też mieć dwa tryby… to jedno źródło” – ✅ jedno ułożenie przy ujęciu, dymki przy składaniu, przesunięcie w edytorze wszędzie, Druk / Slajdy w edytorze (#462).
 - „w widoku scenariusza i ujęć jest ogromny problem, bo się wszystko rozjeżdża” – ✅ układ karty według jej szerokości, bez nakładania (#463).
+- „dymki w dymkach ujęcia nie pokazują prawdziwego rozmiaru i stylu” / „dymki slajdów a druku dalej się różnią wielkościowo i położeniem” – ✅ skala i miejsce względem obrazu, prawdziwe dymki w oknie (#464).
+- „w trybie slajdów dodaj lekki czarny rozdzielnik, jeśli są dwa ujęcia” – ✅ (#465).

@@ -517,12 +517,12 @@ body.w-komiksie .pasek-narzedzi .tylko-komiks { display: inline-flex; }
 .scena-dymkow > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .ogonki-dymkow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .ogonek-dymka { fill: var(--kartka); stroke: var(--czern); stroke-width: .3; vector-effect: non-scaling-stroke; }
-.dymek-ujecia { position: absolute; padding: 6px 10px; border: 1.5px solid var(--czern); border-radius: 999px; background: var(--kartka); color: var(--czern); font-size: 13px; line-height: 1.2; text-align: center; text-transform: uppercase; cursor: grab; box-shadow: var(--cien-1); }
+/* prawdziwe dymki rysuje płótno pod spodem (#464); element HTML to przezroczysty uchwyt w tym samym miejscu */
+.dymki-prawdziwe { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.dymek-ujecia { position: absolute; min-height: 16px; border-radius: 6px; color: transparent; cursor: grab; }
+.dymek-ujecia:hover { outline: 1px dashed var(--akcent); outline-offset: 2px; }
+.dymek-ujecia .tekst-dymka { display: none; } /* tekst w aria-label */
 .dymek-ujecia:focus-visible { outline: 2px solid var(--akcent); outline-offset: 2px; }
-.dymek-ujecia.rodzaj-narracja { border-radius: 2px; text-align: left; background: var(--kartka-ciepla); }
-.dymek-ujecia.rodzaj-mysl { border-style: dashed; }
-.dymek-ujecia.rodzaj-krzyk { font-weight: 700; border-width: 2.5px; }
-.dymek-ujecia.rodzaj-szept { font-style: italic; border-style: dotted; }
 .uchwyt-szerokosci { position: absolute; right: -7px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 3px; background: var(--akcent); cursor: ew-resize; }
 .czubek-ogonka { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--akcent); border: 2px solid var(--kartka); cursor: move; }
 /* Panel „Ujęcia” obok strony (#455) */

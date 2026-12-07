@@ -3072,6 +3072,7 @@ export default {
   "komiks.dymkiUjeciaTytul": "Бульбашки – кадр {nr} (с. {strona}, кадр {kadr})",
   "komiks.dymkiZapisane": "Розташування бульбашок збережено (змінено на сторінках: {ile}).",
   "komiks.dymkiZapisz": "Зберегти розташування",
+  "komiks.dzielnikSlajdu": "Розділювач кадрів",
   "komiks.efektOpis": "Напис «БАХ!» великими літерами з обведенням",
   "komiks.efektTekst": "БАХ!",
   "komiks.formatSlajdu": "Формат слайда",

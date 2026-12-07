@@ -56,7 +56,11 @@ test('dymki z ujęciem: same przy składaniu, przesunięcie w edytorze wszędzie
     for (const s of K.stronyKomiksu(p)) {
       const d = (s.obiekty || []).find((o) => o.z_dialogu?.klucz === k);
       const kadr = (s.obiekty || []).find((o) => o.z_ujecia?.strona === a && o.z_ujecia.kadr === b);
-      if (d && kadr) return { x: Math.round(((d.left - kadr.left) / (kadr.width * (kadr.scaleX || 1))) * 100) / 100, y: Math.round(((d.top - kadr.top) / (kadr.height * (kadr.scaleY || 1))) * 100) / 100 };
+      if (!d || !kadr) continue;
+      // względem obrazu ujęcia (#464): kadr pokazuje obraz „cover”
+      const z = p.zasoby[kadr.zasob]; const W = kadr.width * (kadr.scaleX || 1); const H = kadr.height * (kadr.scaleY || 1);
+      const sk = Math.max(W / z.szer, H / z.wys); const iw = z.szer * sk; const ih = z.wys * sk;
+      return { x: Math.round(((d.left - (kadr.left + W / 2 - iw / 2)) / iw) * 100) / 100, y: Math.round(((d.top - (kadr.top + H / 2 - ih / 2)) / ih) * 100) / 100 };
     }
     return null;
   }, klucz);
@@ -80,21 +84,24 @@ test('dymki z ujęciem: same przy składaniu, przesunięcie w edytorze wszędzie
     c.fire('object:modified', { target: d });
   }, klucz);
   const druk = await polozenie(klucz);
-  assert.deepEqual(druk, { x: 0.5, y: 0.4 });
+  const blisko = (a, b, tol = 0.02) => Math.abs(a.x - b.x) <= tol && Math.abs(a.y - b.y) <= tol;
+  assert.ok(blisko(druk, { x: 0.5, y: 0.4 }), JSON.stringify(druk));
   // okno „Dymki ujęcia” pokazuje to samo miejsce – jedno źródło
   await strona.evaluate(async (k) => { const [a, b] = k.split('|').map(Number); (await import('./js/app/komiks-dymki-ujecia.js')).oknoDymkowUjecia(a, b); }, klucz);
   const wOknie = strona.locator(`#dlg-dymki-ujecia .dymek-ujecia[data-klucz="${klucz}"]`);
   await wOknie.waitFor();
-  assert.match(await wOknie.getAttribute('style'), /left:50%;top:40%/);
+  // okno liczy względem obrazu ujęcia (#464) – kadr przycina obraz odrobinę, stąd tolerancja
+  const [lewo, gora] = (await wOknie.getAttribute('style')).match(/left: ?([\d.]+)%; ?top: ?([\d.]+)%/).slice(1).map(Number);
+  assert.ok(Math.abs(lewo - 50) < 2 && Math.abs(gora - 40) < 2, `${lewo} ${gora}`);
   await strona.evaluate(() => document.querySelector('#dlg-dymki-ujecia').close());
 
   // Slajdy (przełącznik w edytorze): dymek w tym samym miejscu ujęcia.
   await strona.click('#edytor-wersja [data-akcja="edytor-slajdy"]');
   await strona.waitForFunction(() => document.querySelector('#edytor-wersja [data-akcja="edytor-slajdy"]').getAttribute('aria-pressed') === 'true', null, { timeout: 15000 });
-  assert.deepEqual(await polozenie(klucz), druk, 'na slajdzie to samo miejsce ujęcia');
+  assert.ok(blisko(await polozenie(klucz), druk), 'na slajdzie to samo miejsce obrazu ujęcia');
   assert.equal(await ile(), 5);
   const zapis = await strona.evaluate((k) => window.seriodruk.stan.projekt.komiks_kadry.dymki[k], klucz);
-  assert.deepEqual([zapis.x, zapis.y], [0.5, 0.4], 'jedno ułożenie przy ujęciu');
+  assert.ok(blisko(zapis, { x: 0.5, y: 0.4 }) && zapis.wzgl === 'obraz', 'jedno ułożenie przy ujęciu (części obrazu)');
 
   // Własny obraz slajdu: osobne ułożenie (start – jak w druku); przesunięcie na slajdzie nie zmienia druku.
   await strona.evaluate(async (k) => {
@@ -113,10 +120,10 @@ test('dymki z ujęciem: same przy składaniu, przesunięcie w edytorze wszędzie
     c.fire('object:modified', { target: d });
   }, klucz);
   await strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).przelaczWersjeEdytora(false));
-  assert.deepEqual(await polozenie(klucz), druk, 'druk bez zmian');
+  assert.ok(blisko(await polozenie(klucz), druk), 'druk bez zmian');
   const zapisy = await strona.evaluate((k) => { const kk = window.seriodruk.stan.projekt.komiks_kadry; return [kk.dymki[k].x, kk.dymkiSlajdy?.[k]?.x]; }, klucz);
-  assert.deepEqual(zapisy, [0.5, 0.1]);
+  assert.ok(Math.abs(zapisy[0] - 0.5) < 0.02 && Math.abs(zapisy[1] - 0.1) < 0.03, JSON.stringify(zapisy));
   await strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).przelaczWersjeEdytora(true));
-  assert.deepEqual(await polozenie(klucz), { x: 0.1, y: 0.1 }, 'slajd z własnym obrazem – własne ułożenie');
+  assert.ok(blisko(await polozenie(klucz), { x: 0.1, y: 0.1 }, 0.03), 'slajd z własnym obrazem – własne ułożenie');
   assert.deepEqual(bledy, []);
 });
