@@ -14,6 +14,9 @@ import { stan } from './kontekst.js';
 import { zapiszBiezacyCel, zaladujCel, zaplanujZapis } from './zapis.js';
 import { t, biezacyJezyk } from '../jezyk.js';
 import * as K from './komiks-narzedzia.js';
+import { KSZTALTY, ksztaltAuto } from '../komiks-ujecia.js';
+import { nazwaKsztaltu } from './komiks-ujecia-okno.js';
+import { typSekcji } from '../typ-sekcji.js';
 
 const RODZAJE = ['mowa', 'mysl', 'krzyk', 'szept', 'narracja'];
 const ZAPIS_PO_MS = 600;
@@ -37,7 +40,7 @@ const przycisk = (tekst, ikonaN, fn, klasa = 'przycisk maly') => {
   b.addEventListener('click', fn);
   return b;
 };
-const nowyKadr = (nr) => ({ nr, ujecie: '', miejsce: '', wKadrze: [], gra: [], rekwizyty: [], opis: '', kwestie: [] });
+const nowyKadr = (nr) => ({ nr, ksztalt: '', ujecie: '', miejsce: '', wKadrze: [], gra: [], rekwizyty: [], opis: '', kwestie: [] });
 const male = (x) => String(x || '').toLowerCase();
 
 // Buzia postaci z karty: twarz, a bez niej cała postać; bez obrazu – pierwsza litera.
@@ -66,6 +69,10 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {}, rysujS
   // Stroje postaci (#443): tylko postacie, które mają karty strojów.
   const stroje = new Map(postacie.map((imie) => [imie, strojePostaci(stan.projekt, imie).map((x) => x.nazwa)]).filter(([, l]) => l.length));
   const stronyProjektu = K.stronyKomiksu(stan.projekt);
+  // kształt automatyczny (#451): z ujęcia, w slajdach z formatu slajdu i liczby ujęć
+  const wyglad = wygladKadrow(stan.projekt);
+  const wydruk = (stan.projekt.sekcje.find((x) => typSekcji(x) === 'komiks') || stan.projekt.sekcje[0])?.wydruk;
+  const ekran = wydruk ? wydruk.szerokosc_mm / wydruk.wysokosc_mm : 16 / 9;
 
   // Zapis na bieżąco: po chwili od ostatniej zmiany do tabeli; emocje i działania tylko postaci, które są w kadrze.
   let timer = null;
@@ -114,7 +121,9 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {}, rysujS
 
   // Podgląd kadru narysowanego na stronie komiksu (obraz w kadrze o tym numerze).
   const podgladKadru = (nrStrony, nrKadru) => {
-    const o = (stronyProjektu[nrStrony - 1]?.obiekty || []).find((x) => x.kadr_nr === nrKadru && x.zasob);
+    // kadr złożony z ujęcia (#451) – po ujęciu, na dowolnej stronie (slajdy); inaczej po numerze strony i kadru
+    const o = stronyProjektu.flatMap((x) => x.obiekty || []).find((x) => x.z_ujecia?.strona === nrStrony && x.z_ujecia.kadr === nrKadru && x.zasob)
+      || (stronyProjektu[nrStrony - 1]?.obiekty || []).find((x) => x.kadr_nr === nrKadru && x.zasob && !x.z_ujecia);
     const adres = o ? adresZasobu(stan.projekt.zasoby[o.zasob]) : null;
     return el('figure', { class: `podglad-kadru${adres ? '' : ' pusty'}` }, adres ? el('img', { src: adres, alt: t('scenariusz.podgladKadru', { nr: nrKadru }) }) : el('span', { class: 'ciche', tekst: t('scenariusz.kadrNieNarysowany') }));
   };
@@ -125,7 +134,10 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {}, rysujS
     usunKadr.setAttribute('aria-label', t('scenariusz.usunKadr', { nr: k.nr }));
     usunKadr.title = t('scenariusz.usunKadr', { nr: k.nr });
     const u = wybor('ujecie', [['', t('scenariusz.ujecieDowolne')], ...ujecia.map((x) => [x, x])], k.ujecie, t('scenariusz.ujecie'));
-    u.addEventListener('change', () => { k.ujecie = u.value; zmiana(); });
+    u.addEventListener('change', () => { k.ujecie = u.value; zmiana(); rysuj(); });
+    // Kształt obrazu ujęcia (#451): automatyczny albo wybrany.
+    const ks = wybor('ksztalt', [['', t('scenariusz.ksztaltAuto', { ksztalt: nazwaKsztaltu(ksztaltAuto(k.ujecie, wyglad, ekran, s.kadry.length)) })], ...KSZTALTY.map((x) => [x, nazwaKsztaltu(x)])], k.ksztalt, t('scenariusz.ksztalt'));
+    ks.addEventListener('change', () => { k.ksztalt = ks.value; zmiana(); });
     const m = wybor('miejsce', [['', t('scenariusz.miejsceBrak')], ...miejsca.map((x) => [x, x])], k.miejsce, t('scenariusz.miejsce'));
     m.addEventListener('change', () => { k.miejsce = m.value; zmiana(); });
     const opis = el('textarea', { name: 'opis', rows: '2', placeholder: t('scenariusz.opisPrzyklad'), 'aria-label': t('scenariusz.coWidac') });
@@ -203,7 +215,7 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {}, rysujS
     }
 
     kadr.append(
-      el('div', { class: 'naglowek-kadru' }, el('b', { tekst: t('komiks.kadrNr', { nr: k.nr }) }), u, m, usunKadr),
+      el('div', { class: 'naglowek-kadru' }, el('b', { tekst: t('komiks.kadrNr', { nr: k.nr }) }), u, m, ks, usunKadr),
       el('div', { class: 'cialo-kadru' },
         el('div', { class: 'pola-kadru' },
           el('label', { class: 'pole opis-kadru' }, el('span', { class: 'etykieta-kadru', tekst: t('scenariusz.coWidac') }), opis),
@@ -220,7 +232,7 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {}, rysujS
     lista.replaceChildren();
     for (const s of strony) {
       const naglowek = el('header', { class: 'naglowek-strony' }, el('h3', { tekst: t('scenariusz.strona', { nr: s.nr }) }));
-      if (rysujStrone && s.nr <= stronyProjektu.length) naglowek.append(przycisk(t('scenariusz.rysujStrone'), 'iskry', () => rysujStrone(s.nr), 'przycisk maly rysuj-strone'));
+      if (rysujStrone && K.stronaZeScenariusza(s.nr)) naglowek.append(przycisk(t('scenariusz.rysujStrone'), 'iskry', () => rysujStrone(s.nr), 'przycisk maly rysuj-strone'));
       const sekcja = el('section', { class: 'strona-scenariusza', 'data-strona': String(s.nr) }, naglowek);
       // Stroje na całej stronie (#443) – żeby nie wybierać stroju w każdym kadrze; kadr może go zmienić.
       if (stroje.size) {
@@ -236,9 +248,9 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {}, rysujS
         sekcja.append(wiersz);
       }
       for (const k of s.kadry) sekcja.append(kadrKarta(s, k));
-      // slajdy (#445): najwyżej 2 ujęcia na slajd – zamiast trzeciego kadru nowa strona
-      if (wygladKadrow(stan.projekt) === 'slajdy' && s.kadry.length >= NAJWIECEJ_NA_SLAJDZIE) sekcja.append(el('p', { class: 'ciche', tekst: t('scenariusz.slajdPelny') }));
-      else sekcja.append(przycisk(t('scenariusz.dodajKadr'), 'kadry', () => { s.kadry.push(nowyKadr(s.kadry.length + 1)); zmiana(); rysuj(); }, 'przycisk maly dodaj-kadr'));
+      // slajdy (#445, #451): najwyżej 2 ujęcia na slajd – strona scenariusza z większą liczbą kadrów to kilka slajdów
+      if (wyglad === 'slajdy' && s.kadry.length > NAJWIECEJ_NA_SLAJDZIE) sekcja.append(el('p', { class: 'ciche', tekst: t('scenariusz.kilkaSlajdow', { ile: Math.ceil(s.kadry.length / NAJWIECEJ_NA_SLAJDZIE) }) }));
+      sekcja.append(przycisk(t('scenariusz.dodajKadr'), 'kadry', () => { s.kadry.push(nowyKadr(s.kadry.length + 1)); zmiana(); rysuj(); }, 'przycisk maly dodaj-kadr'));
       lista.append(sekcja);
     }
     lista.append(przycisk(t('scenariusz.dodajStrone'), 'strony', dodajStrone, 'przycisk'));

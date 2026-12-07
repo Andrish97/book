@@ -14,6 +14,7 @@ import { t } from '../jezyk.js';
 import * as K from './komiks-narzedzia.js';
 import { postacieW } from './komiks-postacie.js';
 import { edytorScenariusza } from './komiks-scenariusz-okno.js';
+import { galeriaUjec } from './komiks-ujecia-okno.js';
 
 const el = (tag, wl = {}, ...dzieci) => {
   const e = document.createElement(tag);
@@ -171,7 +172,14 @@ export async function oknoKomiksu(sekcja = null) {
       tresc.append(kontener);
       postacieW(kontener, { zaznaczony, poZmianie: rysujMenu });
     } else {
-      tresc.append(el('h3', { class: 'tytul-sekcji', tekst: t(`komiksOkno.sekcja_${id}`) }), el('ol', { class: 'kroki-komiksu' }, ...obrazyDymkiGotowe(s, false, id)));
+      tresc.append(el('h3', { class: 'tytul-sekcji', tekst: t(`komiksOkno.sekcja_${id}`) }));
+      // Kadry i obrazy (#451): najpierw ujęcia (galeria), niżej druga droga – najpierw układ kadrów, potem obrazy w ramkach.
+      if (id === 'obrazy') {
+        const galeria = el('div', { class: 'ujecia-studio' });
+        tresc.append(galeria, el('h4', { class: 'inna-droga', tekst: t('komiksOkno.innaDroga') }));
+        galeriaUjec(galeria, { poZmianie: rysujMenu });
+      }
+      tresc.append(el('ol', { class: 'kroki-komiksu' }, ...obrazyDymkiGotowe(s, false, id)));
       if (id === 'obrazy') { const st = stronyKomiksu(); if (st) tresc.append(st); }
     }
     braKluczaAi();
@@ -190,7 +198,7 @@ export async function oknoKomiksu(sekcja = null) {
 
 // „Narysuj kadry tej strony” ze scenariusza: przejście do strony komiksu i okno rysowania.
 async function rysujStroneKomiksu(nr) {
-  const s = K.stronyKomiksu(stan.projekt)[nr - 1];
+  const s = K.stronaZeScenariusza(nr);
   if (s) await window.seriodruk?.przejdzDoStrony(stan.projekt.strony.indexOf(s));
   K.oknoRysujKadry();
 }

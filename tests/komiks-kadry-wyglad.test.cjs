@@ -54,12 +54,24 @@ test('wygląd kadrów: bez marginesów – tylko przerwy; slajdy bez przerw z 1�
   await dlg.locator('input[name="wyglad"][value="slajdy"]').check({ force: true });
   assert.equal(await dlg.locator('.uklad-kadrow:visible').count(), 3, 'slajdy: 1 albo 2 ujęcia');
   assert.equal(await dlg.locator('[data-rola="rynna"]').isVisible(), false);
+  assert.equal(await dlg.locator('select[name="format_slajdu"]').inputValue(), '16:9', 'slajdy: domyślnie ekran 16:9 (#451)');
+  await dlg.locator('select[name="format_slajdu"]').selectOption(''); // tu – w formacie strony
   await dlg.locator('.uklad-kadrow[data-uklad="2-poziom"]').click();
   await dlg.locator('button[value="tak"]').click();
   await strona.waitForFunction(() => window.seriodruk.edytor.canvas.getObjects().filter((o) => o.kadr_nr).length === 2);
   k = await kadry(strona);
   assert.ok(Math.abs(k[1].x - (k[0].x + k[0].w)) < 0.6, 'bez przerwy między ujęciami');
   assert.ok(Math.abs(k[0].h - (H + 2 * S)) < 0.6, 'na całą wysokość ze spadem');
+  // format slajdu (#451): rzutnik 4:3 – strona 254 × 190,5 mm bez spadu, jedno ujęcie na cały slajd
+  await strona.click('[data-akcja="komiks-kadry"]');
+  await dlg.locator('select[name="format_slajdu"]').selectOption('4:3');
+  await dlg.locator('.uklad-kadrow[data-uklad="1"]').click();
+  await dlg.locator('button[value="tak"]').click();
+  await strona.waitForFunction(() => window.seriodruk.edytor.wydruk.szerokosc_mm === 254 && window.seriodruk.edytor.canvas.getObjects().filter((o) => o.kadr_nr).length === 1);
+  const w = await strona.evaluate(() => window.seriodruk.edytor.wydruk);
+  assert.deepEqual([w.szerokosc_mm, w.wysokosc_mm, w.spad_mm], [254, 190.5, 0]);
+  k = await kadry(strona);
+  assert.ok(Math.abs(k[0].w - 254) < 0.6 && Math.abs(k[0].h - 190.5) < 0.6, 'ujęcie na cały slajd');
   assert.deepEqual(bledy, []);
 });
 

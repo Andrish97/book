@@ -1541,6 +1541,36 @@ Karty to zwykłe tabele **Postacie** i **Miejsca** – zobaczysz je też w oknie
 
 ### Krok 3. Kadry i obrazy
 
+**Najpierw ujęcia, potem strony.** W sekcji **Kadry i obrazy** studia jest galeria ujęć: wszystkie kadry scenariusza
+jako jedna lista (**Ujęcie 1, 2, 3…**), rozłożona na strony komiksu. Obrazy nie zależą od układu stron, więc ten sam
+zestaw posłuży do druku i do slajdów.
+
+![Galeria ujęć: wersja komiksu, ujęcia przypisane do stron, Złóż strony](k-komiks-ujecia.png)
+
+1. **Kształt ujęcia** wybierasz w scenariuszu przy kadrze (**Kształt obrazu**). **Auto** bierze go z ujęcia: widok
+   ogólny jest szeroki (16:9), plan pełny pionowy (3:4), zbliżenie i detal kwadratowe, reszta pozioma (4:3). W slajdach
+   jedno ujęcie ma kształt slajdu, a dwa ujęcia obok siebie dzielą go na pół.
+2. [Narysuj brakujące ujęcia] – AI rysuje ujęcia bez obrazu (po pytaniu o koszt). Przy każdym ujęciu jest też
+   [Narysuj] albo [Jeszcze raz] (AI) oraz [Wgraj…] (własny obraz z urządzenia).
+3. [Złóż strony] – Makietka dobiera każdej stronie układ do kształtów jej obrazów (rzędy w kolejności czytania, jak
+   najmniej przycinania) i wstawia obrazy w kadry. Brakujące strony dochodzą; dymki i inne elementy zostają.
+   [Złóż tę stronę] składa jedną stronę, a [Inny układ] przy stronie zmienia układ na następny wariant – obrazy
+   zostają, nic nie trzeba rysować od nowa. Obok widać miniaturę układu.
+   **Ujęcia przypisujesz do stron**: na początek strony komiksu odpowiadają stronom scenariusza (w slajdach – najwyżej
+   2 ujęcia na slajd). [Od tego ujęcia nowa strona] zaczyna od niego nową stronę, a [Dołącz do poprzedniej strony]
+   przenosi je (z kolejnymi ujęciami tej strony) na poprzednią. Złożone strony składają się wtedy od nowa, a dymki idą
+   za swoimi kadrami. Każda wersja (druk, slajdy) pamięta swój podział.
+4. Na końcu **dymki z kwestii** (krok 4).
+
+**Wersja komiksu** (u góry galerii): **Druk**, **Ekran 16:9 (1920 × 1080)** albo **Rzutnik 4:3 (1440 × 1080)**.
+Jeden komiks możesz przełączać między wersjami: strony składają się od nowa z tych samych obrazów, a dymki ze
+scenariusza idą za swoimi kadrami (w to samo miejsce kadru). W slajdach strona scenariusza z więcej niż
+dwoma kadrami to kilka slajdów po 2 ujęcia. Format druku wraca przy powrocie do **Druk**. Zmianę cofniesz przez
+Ctrl+Z.
+
+Druga droga – najpierw układ kadrów, potem obrazy w ramkach – jest niżej w tej samej sekcji. Zmiana układu kadrów na
+stronie zostawia obrazy w kadrach o tych samych numerach.
+
 **Układ kadrów.** [Kadry] na pasku (albo [Układ kadrów…] w kroku 3) pokazuje 9 gotowych układów (1–9 kadrów). Kliknij
 podgląd, ustaw **Odstęp między kadrami** (mm) i ewentualnie **Na spad** – kadry przy krawędzi wychodzą wtedy poza
 stronę, aż do linii cięcia. [Ułóż kadry] zastępuje kadry na tej stronie; obrazy i dymki zostają.
@@ -1555,7 +1585,7 @@ stronę, aż do linii cięcia. [Ułóż kadry] zastępuje kadry na tej stronie; 
 |---|---|
 | **Ramki** | Kadry z czarnym obrysem w marginesach strony – jak dotąd (z opcją **Na spad**). |
 | **Bez marginesów – tylko przerwy** | Bez obrysów i marginesów: kadry sięgają krawędzi strony (aż do spadu), między nimi tylko przerwy o wybranej szerokości. Puste kadry są jasnoszare, żeby było je widać. |
-| **Slajdy** | Każda strona to slajd: najwyżej 2 ujęcia (jedno, dwa obok siebie albo jedno nad drugim), bez przerw i marginesów, na całą stronę. Scenariusz z AI pisze wtedy najwyżej 2 kadry na stronę, a w oknie Scenariusz trzeciego kadru dodasz już na nowej stronie. |
+| **Slajdy** | Każda strona to slajd: najwyżej 2 ujęcia (jedno, dwa obok siebie albo jedno nad drugim), bez przerw i marginesów, na całą stronę. **Format slajdu**: ekran 16:9 (1920 × 1080), rzutnik 4:3 (1440 × 1080) albo bez zmiany formatu stron. Scenariusz z AI pisze wtedy najwyżej 2 kadry na stronę; stronę scenariusza z większą liczbą kadrów [Złóż strony] dzieli na kilka slajdów. |
 
 Makietka pamięta wybór w projekcie. **Na wszystkich stronach komiksu** układa ten sam układ na każdej stronie komiksu bez obrazów (np. po przejściu na slajdy).
 

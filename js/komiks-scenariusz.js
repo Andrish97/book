@@ -6,10 +6,13 @@
 export const KOLUMNY_SCENARIUSZA = ['strona', 'kadr', 'ujęcie', 'miejsce', 'w kadrze', 'emocje i działania', 'rekwizyty', 'opis sceny', 'postać', 'tekst', 'rodzaj'];
 // Kolumna strojów strony (#443) dochodzi dopiero, gdy któraś strona ma stroje – scenariusz bez strojów jej nie ma.
 const KOLUMNA_STROJOW = 'stroje strony';
+// Kształt obrazu kadru (#451) – kolumna dochodzi, gdy któryś kadr ma kształt inny niż automatyczny.
+const KOLUMNA_KSZTALTU = 'kształt';
 const WARIANTY = {
   strona: ['strona', 'page', 'str', 'сторінка'], kadr: ['kadr', 'panel', 'кадр'], ujecie: ['ujecie', 'shot', 'plan', 'план', 'кадрування'],
   miejsce: ['miejsce', 'place', 'location', 'місце'], wKadrze: ['w kadrze', 'in panel', 'present', 'у кадрі'], gra: ['emocje i dzialania', 'emocje', 'emotions and actions', 'emotions', 'емоції та дії', 'емоції'], rekwizyty: ['rekwizyty', 'props', 'реквізит'], opis: ['opis sceny', 'scena', 'scene', 'opis', 'сцена'],
   stroje: ['stroje strony', 'stroje', 'page costumes', 'costumes', 'костюми сторінки', 'костюми'],
+  ksztalt: ['ksztalt', 'ksztalt obrazu', 'shape', 'aspect', 'aspect ratio', 'форма'],
   postac: ['postac', 'character', 'kto', 'персонаж'], tekst: ['tekst', 'text', 'dialog', 'kwestia', 'текст'], rodzaj: ['rodzaj', 'typ', 'dymek', 'type', 'kind', 'balloon', 'bubble', 'тип', 'вид'],
 };
 const bez = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').toLowerCase().trim();
@@ -77,10 +80,10 @@ export function scenariuszZTabeli(tabela) {
     if (!strony.has(nrS)) strony.set(nrS, new Map());
     const kadry = strony.get(nrS);
     if (!stroje.has(nrS) && v(w, 'stroje')) stroje.set(nrS, strojeZTekstu(v(w, 'stroje')));
-    if (!kadry.has(nrK)) kadry.set(nrK, { nr: nrK, ujecie: '', miejsce: '', wKadrze: [], gra: [], rekwizyty: [], opis: '', kwestie: [] });
+    if (!kadry.has(nrK)) kadry.set(nrK, { nr: nrK, ksztalt: '', ujecie: '', miejsce: '', wKadrze: [], gra: [], rekwizyty: [], opis: '', kwestie: [] });
     const kd = kadry.get(nrK);
     // cechy kadru – pierwsza niepusta wartość
-    kd.ujecie ||= v(w, 'ujecie'); kd.miejsce ||= v(w, 'miejsce'); kd.opis ||= v(w, 'opis');
+    kd.ujecie ||= v(w, 'ujecie'); kd.ksztalt ||= v(w, 'ksztalt'); kd.miejsce ||= v(w, 'miejsce'); kd.opis ||= v(w, 'opis');
     for (const imie of v(w, 'wKadrze').split(/[,;]/).map((x) => x.trim()).filter(Boolean)) if (!kd.wKadrze.some((x) => bez(x) === bez(imie))) kd.wKadrze.push(imie);
     for (const r of v(w, 'rekwizyty').split(/[,;]/).map((x) => x.trim()).filter(Boolean)) if (!kd.rekwizyty.some((x) => bez(x) === bez(r))) kd.rekwizyty.push(r);
     for (const g of graZTekstu(v(w, 'gra'))) if (!kd.gra.some((x) => bez(x.imie) === bez(g.imie))) kd.gra.push(g);
@@ -93,7 +96,8 @@ export function scenariuszZTabeli(tabela) {
 // o tym samym miejscu – po kolejności kwestii w kadrze).
 export function scenariuszDoTabeli(tabela, strony) {
   const zeStrojami = strony.some((s) => (s.stroje || []).length);
-  for (const n of [...KOLUMNY_SCENARIUSZA, ...(zeStrojami ? [KOLUMNA_STROJOW] : [])]) {
+  const zKsztaltem = strony.some((s) => s.kadry.some((kd) => kd.ksztalt));
+  for (const n of [...KOLUMNY_SCENARIUSZA, ...(zeStrojami ? [KOLUMNA_STROJOW] : []), ...(zKsztaltem ? [KOLUMNA_KSZTALTU] : [])]) {
     const k = indeksyKolumn(tabela);
     const pole = Object.keys(WARIANTY).find((p) => WARIANTY[p].includes(bez(n)));
     if (k[pole] < 0) { tabela.kolumny.push(n); tabela.wiersze.forEach((w) => w.push('')); }
@@ -116,7 +120,7 @@ export function scenariuszDoTabeli(tabela, strony) {
         while (r.length < tabela.kolumny.length) r.push('');
         r[k.strona] = String(s.nr); r[k.kadr] = String(kd.nr); r[k.ujecie] = kd.ujecie || ''; r[k.miejsce] = kd.miejsce || '';
         r[k.wKadrze] = (kd.wKadrze || []).join(', '); r[k.gra] = graDoTekstu(kd.gra); r[k.rekwizyty] = (kd.rekwizyty || []).join(', '); r[k.opis] = kd.opis || '';
-        if (k.stroje >= 0) r[k.stroje] = strojeDoTekstu(s.stroje); r[k.postac] = q.postac || ''; r[k.tekst] = q.tekst || ''; r[k.rodzaj] = q.tekst || q.postac ? (q.rodzaj || 'mowa') : '';
+        if (k.stroje >= 0) r[k.stroje] = strojeDoTekstu(s.stroje); if (k.ksztalt >= 0) r[k.ksztalt] = kd.ksztalt || ''; r[k.postac] = q.postac || ''; r[k.tekst] = q.tekst || ''; r[k.rodzaj] = q.tekst || q.postac ? (q.rodzaj || 'mowa') : '';
         wiersze.push(r);
       });
     }

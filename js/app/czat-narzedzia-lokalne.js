@@ -10,7 +10,7 @@ import { generujObraz, PROPORCJE } from '../ai-obrazy.js';
 import { zadanie } from '../ai-dostawcy.js';
 import { otwartySejf } from './sejf-ai.js';
 import { JAKOSCI_OBRAZU, szacujObraz, opisKosztu, kosztZUzycia, zapiszWydatek, wLimicie, wydatki } from '../ai-koszty.js';
-import { planKadrowStrony, rysujPozycje, szacujPozycje, ustawDymki, stronyKomiksu } from './komiks-narzedzia.js';
+import { planKadrowStrony, rysujPozycje, szacujPozycje, ustawDymki, stronyKomiksu, listaUjec, pozycjeUjec, szacujUjecia, rysujUjecia, zlozStrony, ukladyStrony, ustawPodzial } from './komiks-narzedzia.js';
 import { JAKOSC_KOMIKSU } from '../komiks-ai.js';
 import { stan } from './kontekst.js';
 import { biezacyJezyk, t } from '../jezyk.js';
@@ -27,6 +27,16 @@ export const NARZEDZIA_LOKALNE = [
     name: 'rysuj_kadry',
     description: 'Komiks: rysuje obrazy do kadrów strony komiksu ze scenariusza (opis sceny, kto mówi) i kart postaci/miejsc (wygląd, obrazy wzorcowe), w stylu projektu. strona – numer strony komiksu (1 = pierwsza strona sekcji Komiks). Domyślnie tylko kadry bez obrazu. Kosztuje – użytkownik widzi koszt w rozmowie.',
     inputSchema: { type: 'object', properties: { strona: { type: 'integer', minimum: 1 }, kadry: { type: 'array', items: { type: 'integer' }, description: 'Numery kadrów (opcjonalnie; domyślnie puste kadry).' }, jakosc: JAKOSC, wzor_stylu: { type: 'string', description: 'Obraz projektu (nazwa albo id), którego styl mają mieć kadry – tylko w tym rysowaniu; "" – bez obrazu stylu.' } }, required: ['strona'] },
+  },
+  {
+    name: 'rysuj_ujecia',
+    description: 'Komiks, najpierw ujęcia: rysuje obrazy kadrów wprost ze scenariusza, każdy w kształcie ujęcia (kolumna „kształt”, pusta – automatycznie), do obrazów projektu – bez stron; potem zloz_strony. Domyślnie ujęcia bez obrazu; strona i kadry zawężają (kadry – rysuje od nowa). Kosztuje.',
+    inputSchema: { type: 'object', properties: { strona: { type: 'integer', minimum: 1 }, kadry: { type: 'array', items: { type: 'integer' } }, jakosc: JAKOSC, wzor_stylu: { type: 'string' } } },
+  },
+  {
+    name: 'zloz_strony',
+    description: 'Komiks: składa strony z ujęć – ujęcia to lista w kolejności scenariusza, strony to kolejne grupy ujęć; układ dobrany do kształtów obrazów, obrazy w kadrach, dymki idą za kadrami. podzial – ujęcia „strona/kadr”, od których zaczynają się strony; strony – numery stron komiksu (domyślnie wszystkie); uklad – wariant układu (1 – najlepszy). Nic nie kosztuje.',
+    inputSchema: { type: 'object', properties: { podzial: { type: 'array', items: { type: 'string' } }, strony: { type: 'array', items: { type: 'integer' } }, uklad: { type: 'integer', minimum: 1 } } },
   },
   {
     name: 'ustaw_dymki',
@@ -125,6 +135,32 @@ export async function wykonajLokalne(nazwa, a, { informuj = () => {}, wolaj }) {
     if (a.wzor_stylu) await obrazyProjektuDoModelu([a.wzor_stylu]); // nieznany obraz – błąd przed wydatkiem
     const w = await rysujPozycje(p, { jakosc: a.jakosc || JAKOSC_KOMIKSU, ...(a.wzor_stylu != null ? { wzorStylu: a.wzor_stylu } : {}) });
     return `Narysowano ${w.gotowe} kadr(y) strony ${a.strona} (koszt ok. ${opisKosztu(w.zl, j)}).`;
+  }
+  if (nazwa === 'rysuj_ujecia') {
+    // Najpierw ujęcia (#451): ze scenariusza, bez stron.
+    const wybrane = listaUjec().filter((u) => (!a.strona || u.strona === a.strona) && (a.kadry?.length ? a.strona && a.kadry.includes(u.kadr) : !u.obraz));
+    if (!wybrane.length) return a.strona ? `Na stronie ${a.strona} scenariusza nie ma ujęć do narysowania.` : 'Wszystkie ujęcia scenariusza mają już obraz (albo nie ma scenariusza). Złóż strony: zloz_strony.';
+    const poz = pozycjeUjec(wybrane);
+    const zl = szacujUjecia(poz, a.jakosc || JAKOSC_KOMIKSU);
+    limit(zl, j);
+    informuj(t('czatAi.rysujeUjecia', { ile: poz.length, zl: opisKosztu(zl, j) }));
+    if (a.wzor_stylu) await obrazyProjektuDoModelu([a.wzor_stylu]); // nieznany obraz – błąd przed wydatkiem
+    const w = await rysujUjecia(poz, { jakosc: a.jakosc || JAKOSC_KOMIKSU, ...(a.wzor_stylu != null ? { wzorStylu: a.wzor_stylu } : {}) });
+    return `Narysowano ${w.gotowe} ujęć (${wybrane.map((u) => `${u.strona}/${u.kadr} ${u.ksztalt}`).join(', ')}), koszt ok. ${opisKosztu(w.zl, j)}. Teraz zloz_strony.`;
+  }
+  if (nazwa === 'zloz_strony') {
+    if (a.podzial?.length) {
+      const znane = new Set(listaUjec().map((u) => u.ref));
+      const zle = a.podzial.filter((r) => !znane.has(String(r).replace(/\s/g, '')));
+      if (zle.length) throw new Error(`Nie ma ujęć ${zle.join(', ')} – ujęcia to „strona/kadr” scenariusza: ${[...znane].join(', ')}.`);
+      ustawPodzial(a.podzial.map((r) => String(r).replace(/\s/g, '')));
+    }
+    const strony = a.strony?.length ? a.strony : null;
+    const warianty = a.uklad ? Object.fromEntries((strony || [...new Set(listaUjec().map((u) => u.naStronie))]).map((n) => [n, a.uklad - 1])) : {};
+    const w = await zlozStrony({ strony, warianty });
+    const plan = listaUjec();
+    const nr = [...new Set(plan.map((u) => u.naStronie))].filter((n) => !strony || strony.includes(n));
+    return `Złożono ${w.stron} stron(y): ${w.kadrow} kadrów, w tym ${w.obrazow} z obrazem. Strony: ${nr.map((n) => `${n} – ujęcia ${plan.filter((u) => u.naStronie === n).map((u) => u.ref).join(', ')} (wariantów układu: ${ukladyStrony(n).length})`).join('; ')}. Dymki z kwestii: ustaw_dymki.`;
   }
   throw new Error(`Nieznane narzędzie ${nazwa}.`);
 }

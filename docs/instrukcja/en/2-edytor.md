@@ -1551,6 +1551,36 @@ stay). The cards are ordinary **Postacie** (characters) and **Miejsca** (places)
 
 ### Step 3. Panels and images
 
+**Shots first, pages later.** The **Panels and images** section of the studio has a gallery of shots: all the script
+panels as one list (**Shot 1, 2, 3…**), spread over the comic pages. The images don't depend on the page layout, so the
+same set works for print and for slides.
+
+![Shot gallery: comic version, shots assigned to pages, Compose pages](k-komiks-ujecia.png)
+
+1. You choose the **shot shape** in the script next to the panel (**Image shape**). **Auto** takes it from the shot:
+   a wide shot is wide (16:9), a full shot portrait (3:4), close-up and detail square, the rest landscape (4:3). In
+   slides one shot has the slide's shape, and two shots side by side split it in half.
+2. [Draw missing shots] – the AI draws the shots without an image (after asking about the cost). Each shot also has
+   [Draw] or [Again] (AI) and [Upload…] (your own image from the device).
+3. [Compose pages] – Makietka picks a layout for each page to fit the shapes of its images (rows in reading order, as
+   little cropping as possible) and puts the images into the panels. Missing pages are added; bubbles and other
+   elements stay. [Compose this page] composes one page, and [Another layout] next to a page switches to the next
+   layout variant – the images stay, nothing has to be redrawn. A thumbnail of the layout is shown next to it.
+   **You assign shots to pages**: at first the comic pages follow the script pages (in slides – at most 2 shots per
+   slide). [New page from this shot] starts a new page with it, and [Join the previous page] moves it (with the next
+   shots of its page) to the previous page. Composed pages are then recomposed, and the bubbles follow their panels.
+   Each version (print, slides) remembers its own split.
+4. Finally, **speech bubbles from the lines** (step 4).
+
+**Comic version** (at the top of the gallery): **Print**, **Screen 16:9 (1920 × 1080)** or **Projector 4:3 (1440 ×
+1080)**. You can switch one comic between versions: the pages are recomposed from the same images, and the script speech
+bubbles follow their panels (to the same place in the panel). In slides, a script page with
+more than two panels becomes several slides of 2 shots. The print format comes back when you switch back to
+**Print**. Undo with Ctrl+Z.
+
+The other way – the panel layout first, then images in the frames – is further down in the same section. Changing the
+panel layout on a page keeps the images in the panels with the same numbers.
+
 **Panel layout.** [Panels] on the bar (or [Panel layout…] in step 3) shows 9 ready layouts (1–9 panels). Click
 a preview, set **Gap between panels (mm)** and, if you like, **Bleed** – panels at the edge then run off the page,
 up to the trim line. [Lay out panels] replaces the panels on this page; images and bubbles stay.
@@ -1565,7 +1595,7 @@ be diagonal). <kbd>Esc</kbd> ends.
 |---|---|
 | **Frames** | Panels with a black outline inside the page margins – as before (with the **Bleed** option). |
 | **No margins – only gaps** | No outlines or margins: panels reach the page edge (into the bleed), with only gaps of the chosen width between them. Empty panels are light grey so you can see them. |
-| **Slides** | Every page is a slide: at most 2 shots (one, two side by side or one above the other), no gaps or margins, filling the page. The AI script then writes at most 2 panels per page, and in the Script window a third panel goes on a new page. |
+| **Slides** | Every page is a slide: at most 2 shots (one, two side by side or one above the other), no gaps or margins, filling the page. **Slide format**: screen 16:9 (1920 × 1080), projector 4:3 (1440 × 1080) or keep the page format. The AI script then writes at most 2 panels per page; [Compose pages] splits a script page with more panels into several slides. |
 
 Makietka remembers the choice in the project. **On all comic pages** applies the same layout to every comic page without pictures (e.g. after switching to slides).
 

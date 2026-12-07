@@ -54,9 +54,12 @@ async function wEdytorze(z, pasek) {
   const { wykonajLokalne } = await import('./czat-narzedzia-lokalne.js');
   const u = z.ustawienia || {};
   if (z.rodzaj === 'biblioteka') return wstawElement(u);
+  // złożenie stron z ujęć (#451) jedzie zleceniem „dymki” z trybem – nic nie kosztuje, robi edytor
+  if (z.rodzaj === 'dymki' && u.tryb === 'zloz') return { opis: await wykonajLokalne('zloz_strony', u, {}) };
   if (z.rodzaj === 'dymki') return { opis: await wykonajLokalne('ustaw_dymki', { kolumna: u.kolumna }, {}) };
   await kluczGemini();
   const informuj = (tekst) => pasek.opis(tekst);
+  if (z.rodzaj === 'kadry' && u.tryb === 'ujecia') return { opis: await wykonajLokalne('rysuj_ujecia', u, { informuj }) }; // #451
   if (z.rodzaj === 'kadry') return { opis: await wykonajLokalne('rysuj_kadry', u, { informuj }) };
   const { wolajDlaProjektu } = await import('./czat-ai.js');
   return { opis: await wykonajLokalne('generuj_obraz', u, { informuj, wolaj: await wolajDlaProjektu(z.projekt_id) }) };

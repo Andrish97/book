@@ -52,6 +52,7 @@ export const WLASNE_POLA = [
   'dymek', // dymek wokół ramki tekstu: { rodzaj: mowa|mysl|krzyk|narracja, ogonek: { x, y }, wypelnienie, obrys, grubosc } (dymek.js, #360)
   'z_dialogu', // dymek ze scenariusza: { tabela, klucz, wiersz } – ponowne „Ustaw dymki” zmienia tylko tekst (dialogi.js, #361)
   'kadr_nr', // kadr komiksu: numer w kolejności czytania na stronie (kadry.js, komiks-narzedzia.js, #362/#364)
+  'z_ujecia', // kadr złożony z ujęcia scenariusza: { strona, kadr } – dymki i rysowanie znajdują kadr także na slajdach (#451)
   'kolaz', // kolaż: { uklad, odstep, zaokraglenie, szerokosc, wysokosc } – grupa pól na zdjęcia (#131A)
 ];
 

@@ -65,6 +65,10 @@ export function dymkiZTabeli(projekt, tabela, { kolumnaTekstu = null, wymiaryStr
     rodzaj: RODZAJE_Z_NAZW[bezOgonkow(k.rodzaj >= 0 ? w[k.rodzaj] : '')] || 'mowa',
   })).filter((w) => w.tekst);
   const uzyte = new Set();
+  // Kadry złożone z ujęć (#451): kwestia strony/kadru scenariusza trafia do kadru z tym ujęciem – także gdy strona
+  // scenariusza jest podzielona na kilka slajdów.
+  const poUjeciu = new Map();
+  for (const s of strony) for (const o of s.obiekty || []) if (o.z_ujecia && o.kadr_nr != null) poUjeciu.set(`${o.z_ujecia.strona}|${o.z_ujecia.kadr}`, { strona: s, kadr: Number(o.kadr_nr) });
   // Kadry na stronie: ile kadrów (do pasów) i kolejny dymek w kadrze (żeby nie stawały jeden na drugim).
   const ileKadrow = new Map();
   for (const w of wiersze) ileKadrow.set(w.strona, Math.max(ileKadrow.get(w.strona) || 0, w.kadr));
@@ -92,7 +96,9 @@ export function dymkiZTabeli(projekt, tabela, { kolumnaTekstu = null, wymiaryStr
     return wiersze * pismo * (o.lineHeight || 1.1) + 2 * pismo * 0.7;
   };
   for (const w of wiersze) {
-    const strona = strony[w.strona - 1];
+    const cel = poUjeciu.get(`${w.strona}|${w.kadr}`);
+    const strona = cel?.strona || strony[w.strona - 1];
+    const kadrNaStronie = cel?.kadr ?? w.kadr;
     if (!strona) { wynik.pominiete.push(t('kod.dialogi.brakStrony', { nr: w.nr + 1, strona: w.strona })); continue; }
     strona.obiekty = strona.obiekty || [];
     const istniejacy = strona.obiekty.find((o) => o.z_dialogu?.tabela === tabela.id && o.z_dialogu?.klucz === w.klucz);
@@ -114,7 +120,7 @@ export function dymkiZTabeli(projekt, tabela, { kolumnaTekstu = null, wymiaryStr
     const klucz = `${w.strona}|${w.kadr}`;
     const nr = wKadrze.get(klucz) || 0;
     if (!ciagDalszy(w)) wKadrze.set(klucz, nr + 1); // ciąg dalszy z mostkiem nie zajmuje nowego miejsca w kadrze
-    const obszar = obszarKadru(strona, w.kadr, ileKadrow.get(w.strona), wymiaryStrony(strona));
+    const obszar = obszarKadru(strona, kadrNaStronie, ileKadrow.get(w.strona), wymiaryStrony(strona));
     const szer = Math.min(55, Math.max(24, obszar.w * 0.42));
     // kolejne dymki kadru: na zmianę z lewej i z prawej, schodkami w dół (czytanie od lewej do prawej)
     // ciąg dalszy kwestii tej samej postaci (mostek, #371): tuż pod poprzednim dymkiem, lekko w prawo, bez ogonka
