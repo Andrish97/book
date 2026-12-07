@@ -62,5 +62,10 @@ test('styl: własny styl i obraz wzorcowy stylu – pierwszy obraz i styl na poc
   assert.equal(czesci.filter((x) => x.inline_data).length, 1, 'obraz stylu (karty szablonu nie mają obrazów)');
   assert.ok(czesci[0].inline_data, 'obraz stylu pierwszy');
   assert.match(czesci.at(-1).text, /^Style: gouache illustration, thick brush strokes, muted autumn colours\. The first attached image is a style reference only: match the rendering style, lighting and level of detail of the first image.*Kadr 2\./);
+  // #448: obraz stylu tylko dla tego rysowania – "" wyłącza obraz stylu projektu
+  await strona.evaluate(async () => (await import('./js/app/czat-narzedzia-lokalne.js')).wykonajLokalne('rysuj_kadry', { strona: 1, kadry: [3], wzor_stylu: '' }, {}));
+  const bez = zapytania.at(-1).tresc.contents[0].parts;
+  assert.equal(bez.filter((x) => x.inline_data).length, 0, 'bez obrazu stylu');
+  assert.doesNotMatch(bez.at(-1).text, /style reference/);
   assert.deepEqual(bledy, []);
 });

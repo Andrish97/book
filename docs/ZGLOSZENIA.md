@@ -409,3 +409,4 @@ Runda 3 (uwagi z 18.11) – pełny plan z kolejnością: [PLAN-RUNDA-3.md](PLAN-
 - 07.12.2026 (#445; kadry: ramki / bez marginesów – tylko przerwy, ciągłość na rozkładówkach, tryb slajdów z max 2 ujęciami): ✅ wdrożone. Test komiks-kadry-wyglad.
 - 07.12.2026 (#446; szybszy zapis, miniatury nowych stylów): ✅ pamięć zapisów między zapisami (ok. 4–5× szybciej), miniatury półrealizmu i fotorealizmu.
 - 07.12.2026 (#447; „Ustawienia stylu łącznik nie przyjmuje”): ✅ baza nie znała części komiks_ai i komiks_kadry – dopisane w migracji, opis narzędzia uzupełniony.
+- 07.12.2026 (#448; obraz z projektu jako obraz stylu/wzorcowy w łączniku): ✅ wzor_stylu i wzorce w generuj_obraz, wzor_stylu w rysuj_kadry.

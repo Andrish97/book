@@ -205,6 +205,8 @@ revoke it. The AI app doesn't get your password.
 
 **Comic settings through AI.** Through the connector the assistant can also change the comic drawing style (including **Your own style** with a description and the **style reference image**) and the panel look (**Frames**, **No margins – only gaps**, **Slides**) – e.g. "set the comic to cinematic semi-realism and slides". These are the same settings as in the Characters window and the Panels window (→ 10.13).
 
+**Reference image from the project.** When drawing through the connector, the assistant can point to a project image: a **style image** (the new picture gets its technique, line, colours and light – without copying its content) and **reference images** (e.g. a character whose look should stay). You either upload a new image (the assistant gives you an upload link) or choose one of the project images – just give its name, e.g. "draw the cover in the style of old-panel.png". For comic panels the style image can be given for one drawing or set permanently in the comic settings.
+
 **Drawing pictures.** The connector at `https://api.makietka.app/mcp` (also the one from the Claude connector directory)
 doesn't draw pictures or comic panels – the directory rules require that. For the AI to draw (with your Gemini key), add
 the connector at **`https://api.makietka.app/mcp/full`** – sign-in and everything else work the same. The address with a key

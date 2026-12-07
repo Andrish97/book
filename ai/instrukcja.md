@@ -2598,6 +2598,8 @@ Gdy klucze są zaszyfrowane na tym urządzeniu, sekcja Czat w Makietce pokazuje 
 
 **Ustawienia komiksu przez AI.** Asystent przez łącznik może też zmienić styl rysunków komiksu (także **Własny styl** z opisem i **obraz wzorcowy stylu**) oraz wygląd kadrów (**Ramki**, **Bez marginesów – tylko przerwy**, **Slajdy**) – np. „ustaw w komiksie filmowy półrealizm i slajdy”. To te same ustawienia co w oknie Postacie i w oknie Kadry (rozdział „10.13 Komiks”).
 
+**Obraz wzorcowy z projektu.** Rysując przez łącznik, asystent może wskazać obraz projektu: **obraz stylu** (nowy obraz ma mieć jego technikę, kreskę, kolory i światło – bez kopiowania treści) i **obrazy wzorcowe** (np. postać, której wygląd ma zostać). Taki obraz albo wgrywasz nowy (asystent da link do wgrania), albo wybierasz z obrazów projektu – wystarczy podać jego nazwę, np. „narysuj okładkę w stylu obrazu stary-kadr.png”. Dla kadrów komiksu obraz stylu można podać na jedno rysowanie albo ustawić na stałe w ustawieniach komiksu.
+
 **Rysowanie obrazów.** Łącznik pod adresem `https://api.makietka.app/mcp` (także ten z katalogu łączników Claude) nie rysuje obrazów ani kadrów komiksu – tak wymagają zasady katalogu. Żeby AI rysowało (Twoim kluczem Gemini), dodaj łącznik pod adresem **`https://api.makietka.app/mcp/full`** – logowanie i wszystko inne działa tak samo. Adres z kluczem z okna też ma rysowanie.
 
 Druga droga – adres z kluczem z okna – działa jak dotąd:

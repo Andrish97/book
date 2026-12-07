@@ -5,6 +5,7 @@
 
 import { pelnyOpis, DOPISEK_POPRAWKI } from './generuj-obraz.js';
 import { dataUrlZasobu } from '../zasoby.js';
+import { poNazwie } from '../obrazy-projektu.js';
 import { generujObraz, PROPORCJE } from '../ai-obrazy.js';
 import { zadanie } from '../ai-dostawcy.js';
 import { otwartySejf } from './sejf-ai.js';
@@ -20,12 +21,12 @@ export const NARZEDZIA_LOKALNE = [
   {
     name: 'generuj_obraz',
     description: 'Generuje obraz z opisu (Google Gemini, klucz użytkownika), wgrywa go do obrazów projektu i wstawia: do ramki (element – id kształtu, kadru albo prostokąta na stronie gdzie; obraz ją wypełnia) albo na środek strony. Kosztuje (szkic ok. 0,14 zł) – użytkownik widzi koszt w rozmowie. Nie umieszczaj tekstu w obrazie; napisy dodaje się w Makietce.',
-    inputSchema: { type: 'object', properties: { opis: { type: 'string', description: 'Co ma być na obrazie – w języku, w którym pisze użytkownik (zobaczy ten opis przy pytaniu o zgodę).' }, gdzie: { type: 'string', description: '„strona:<id strony>” – strona z ramką albo strona, na którą wstawić obraz.' }, element: { type: 'string', description: 'Id ramki na tej stronie (opcjonalnie).' }, jakosc: JAKOSC, proporcja: { type: 'string', description: 'Kształt obrazu, np. 3:4 (pion), 4:3 (poziom), 1:1 – zgodny z ramką.' }, popraw: { type: 'boolean', description: 'true – popraw obraz, który już jest w elemencie (element wymagany): opis to TYLKO zmiana, np. „dodaj kapelusz”; reszta obrazu zostaje.' } }, required: ['opis', 'gdzie'] },
+    inputSchema: { type: 'object', properties: { opis: { type: 'string', description: 'Co ma być na obrazie – w języku, w którym pisze użytkownik (zobaczy ten opis przy pytaniu o zgodę).' }, gdzie: { type: 'string', description: '„strona:<id strony>” – strona z ramką albo strona, na którą wstawić obraz.' }, element: { type: 'string', description: 'Id ramki na tej stronie (opcjonalnie).' }, jakosc: JAKOSC, proporcja: { type: 'string', description: 'Kształt obrazu, np. 3:4 (pion), 4:3 (poziom), 1:1 – zgodny z ramką.' }, popraw: { type: 'boolean', description: 'true – popraw obraz, który już jest w elemencie (element wymagany): opis to TYLKO zmiana, np. „dodaj kapelusz”; reszta obrazu zostaje.' }, wzor_stylu: { type: 'string', description: 'Obraz projektu (nazwa albo id), którego STYL ma mieć nowy obraz – technika, kreska, kolory, światło (bez kopiowania treści).' }, wzorce: { type: 'array', items: { type: 'string' }, maxItems: 6, description: 'Obrazy projektu (nazwy albo id) jako obrazy wzorcowe, np. postać do zachowania wyglądu.' } }, required: ['opis', 'gdzie'] },
   },
   {
     name: 'rysuj_kadry',
     description: 'Komiks: rysuje obrazy do kadrów strony komiksu ze scenariusza (opis sceny, kto mówi) i kart postaci/miejsc (wygląd, obrazy wzorcowe), w stylu projektu. strona – numer strony komiksu (1 = pierwsza strona sekcji Komiks). Domyślnie tylko kadry bez obrazu. Kosztuje – użytkownik widzi koszt w rozmowie.',
-    inputSchema: { type: 'object', properties: { strona: { type: 'integer', minimum: 1 }, kadry: { type: 'array', items: { type: 'integer' }, description: 'Numery kadrów (opcjonalnie; domyślnie puste kadry).' }, jakosc: JAKOSC }, required: ['strona'] },
+    inputSchema: { type: 'object', properties: { strona: { type: 'integer', minimum: 1 }, kadry: { type: 'array', items: { type: 'integer' }, description: 'Numery kadrów (opcjonalnie; domyślnie puste kadry).' }, jakosc: JAKOSC, wzor_stylu: { type: 'string', description: 'Obraz projektu (nazwa albo id), którego styl mają mieć kadry – tylko w tym rysowaniu; "" – bez obrazu stylu.' } }, required: ['strona'] },
   },
   {
     name: 'ustaw_dymki',
@@ -39,6 +40,19 @@ export const NARZEDZIA_LOKALNE = [
   },
 ];
 export const nazwyLokalne = new Set(NARZEDZIA_LOKALNE.map((n) => n.name));
+
+// Obrazy projektu po nazwie albo id → { typ, dane } dla modelu; brakujący obraz – błąd z listą obrazów (#448).
+async function obrazyProjektuDoModelu(nazwy) {
+  const wynik = [];
+  for (const n of nazwy) {
+    const id = stan.projekt.zasoby?.[n] ? n : poNazwie(stan.projekt, n);
+    if (!id) throw new Error(`W projekcie nie ma obrazu „${n}”. Obrazy projektu: ${Object.values(stan.projekt.zasoby || {}).map((z) => z.nazwa).filter(Boolean).slice(0, 30).join(', ') || 'brak'}. Nowy obraz użytkownik wgrywa przez link_do_wgrywania albo wgraj_obraz.`);
+    const m = /^data:([^;]+);base64,(.*)$/.exec(await dataUrlZasobu(stan.projekt, id).catch(() => '') || '');
+    if (!m) throw new Error(`Nie udało się wczytać obrazu „${n}”.`);
+    wynik.push({ typ: m[1], dane: m[2] });
+  }
+  return wynik;
+}
 
 async function naStronieKomiksu(nr) {
   const strony = stronyKomiksu(stan.projekt);
@@ -69,7 +83,7 @@ export async function wykonajLokalne(nazwa, a, { informuj = () => {}, wolaj }) {
     // Cały wynik idzie przez narzędzia łącznika (wolaj) – jak reszta rozmowy, bez wysyłania projektu z edytora,
     // więc nic nie nadpisuje zmian, które AI zrobiło przed chwilą (#380).
     const q = JAKOSCI_OBRAZU[a.jakosc || 'szkic'];
-    const zl = szacujObraz({ ...q, znakiOpisu: String(a.opis).length + 200 });
+    const zl = szacujObraz({ ...q, znakiOpisu: String(a.opis).length + 200, wzorce: (a.wzorce?.length || 0) + (a.wzor_stylu ? 1 : 0) });
     limit(zl, j);
     informuj(t('czatAi.rysujeObraz', { opis: String(a.opis).slice(0, 80), zl: opisKosztu(zl, j) }));
     const klucz = (await otwartySejf())?.klucz('gemini');
@@ -83,7 +97,10 @@ export async function wykonajLokalne(nazwa, a, { informuj = () => {}, wolaj }) {
       if (!m) throw new Error('Do poprawki podaj element, w którym jest już obraz (element = id ramki albo obrazu).');
       wzorce = [{ typ: m[1], dane: m[2] }];
     }
-    const w = await generujObraz({ klucz, model: q.model, fetchJson: zadanie, opis: pelnyOpis(String(a.opis), { dopisek: a.popraw ? DOPISEK_POPRAWKI : '' }), proporcja, rozdzielczosc: q.rozdzielczosc, wzorce });
+    // Obrazy projektu wskazane przez AI (#448): obraz stylu (pierwszy, z dopiskiem o stylu) i obrazy wzorcowe.
+    const styl = !a.popraw && a.wzor_stylu ? await obrazyProjektuDoModelu([a.wzor_stylu]) : [];
+    wzorce = [...styl, ...wzorce, ...(a.wzorce?.length ? await obrazyProjektuDoModelu(a.wzorce.slice(0, 6)) : [])];
+    const w = await generujObraz({ klucz, model: q.model, fetchJson: zadanie, opis: pelnyOpis(String(a.opis), { dopisek: a.popraw ? DOPISEK_POPRAWKI : '', wzorStylu: styl.length > 0 }), proporcja, rozdzielczosc: q.rozdzielczosc, wzorce });
     const koszt = kosztZUzycia(q.model, w.uzycie) ?? zl;
     zapiszWydatek(koszt, { model: q.model, rodzaj: 'obraz' });
     const tekst = (r) => (r?.content || []).map((c) => c.text || '').join('\n');
@@ -105,7 +122,8 @@ export async function wykonajLokalne(nazwa, a, { informuj = () => {}, wolaj }) {
     const zl = szacujPozycje(p, a.jakosc || JAKOSC_KOMIKSU);
     limit(zl, j);
     informuj(t('czatAi.rysujeKadry', { strona: a.strona, ile: p.length, zl: opisKosztu(zl, j) }));
-    const w = await rysujPozycje(p, { jakosc: a.jakosc || JAKOSC_KOMIKSU });
+    if (a.wzor_stylu) await obrazyProjektuDoModelu([a.wzor_stylu]); // nieznany obraz – błąd przed wydatkiem
+    const w = await rysujPozycje(p, { jakosc: a.jakosc || JAKOSC_KOMIKSU, ...(a.wzor_stylu != null ? { wzorStylu: a.wzor_stylu } : {}) });
     return `Narysowano ${w.gotowe} kadr(y) strony ${a.strona} (koszt ok. ${opisKosztu(w.zl, j)}).`;
   }
   throw new Error(`Nieznane narzędzie ${nazwa}.`);

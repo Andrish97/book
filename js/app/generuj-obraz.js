@@ -62,7 +62,7 @@ export async function generujIWstaw({ opis, jakosc = 'szkic', proporcja, cel = n
   // Obraz wzorcowy stylu (#444) – pierwszy, przed wzorcami postaci; przy poprawce obrazu go nie ma (styl już jest w obrazie).
   let zWzoremStylu = false;
   if (wzorStylu && !poprawka) {
-    const idW = poNazwie(stan.projekt, wzorStylu);
+    const idW = stan.projekt.zasoby?.[wzorStylu] ? wzorStylu : poNazwie(stan.projekt, wzorStylu); // nazwa albo id obrazu
     const m = idW ? /^data:([^;]+);base64,(.*)$/.exec(await dataUrlZasobu(stan.projekt, idW).catch(() => '') || '') : null;
     if (m) { wzorce = [{ typ: m[1], dane: m[2] }, ...wzorce]; zWzoremStylu = true; }
   }

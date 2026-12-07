@@ -497,13 +497,14 @@ export async function obrazPusty(dataUrl) {
 }
 // Rysowanie kadrów po kolei (okno [Rysuj kadry] i czat AI): obrazy wzorcowe kart, styl projektu, proporcje kadru.
 // Kadr, który po rysowaniu nie ma obrazu albo ma pusty, to błąd – nie sukces (#443).
-export async function rysujPozycje(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = () => {}, wynik = { zl: 0, gotowe: 0 } } = {}) {
+// wzorStylu (#448): obraz stylu tylko dla tego rysowania (nazwa obrazu projektu; "" – bez); domyślnie – z projektu.
+export async function rysujPozycje(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = () => {}, wynik = { zl: 0, gotowe: 0 }, wzorStylu = wzorStyluProjektu(stan.projekt) } = {}) {
   const puste = [];
   for (const x of pozycje) {
     postep(wynik.gotowe + 1);
     const wzorce = (await Promise.all(x.obrazy.map(wzorzecKarty))).filter(Boolean);
     const o = x.obiekt;
-    const w = await generujIWstaw({ opis: x.opis, jakosc, proporcja: proporcjaRamki(o.width * o.scaleX, o.height * o.scaleY), cel: o, wzorce, styl: stylProjektu(stan.projekt), wzorStylu: wzorStyluProjektu(stan.projekt), potwierdzono: true });
+    const w = await generujIWstaw({ opis: x.opis, jakosc, proporcja: proporcjaRamki(o.width * o.scaleX, o.height * o.scaleY), cel: o, wzorce, styl: stylProjektu(stan.projekt), wzorStylu: wzorStylu || null, potwierdzono: true });
     wynik.zl += w.zl;
     const wRamce = o.zasob === w.id || edytor.canvas?.getObjects().some((q) => q.zasob === w.id);
     if (!wRamce || await obrazPusty(await dataUrlZasobu(stan.projekt, w.id).catch(() => ''))) { puste.push(x.kadr); continue; }
