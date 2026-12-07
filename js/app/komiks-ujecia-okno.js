@@ -41,6 +41,8 @@ export async function rysujZPotwierdzeniem(wybrane, { jakosc = JAKOSC_KOMIKSU, s
   if (!await potwierdz(t('komiks.ujeciaRysujTytul'), t('komiks.ujeciaRysujPytanie', { ile: poz.length, zl }), t('komiks.ujeciaRysujTak'))) return null;
   const w = await rysujUjecia(poz, { jakosc, postep: (i) => postep(i, poz.length) });
   powiadom(t('komiks.ujeciaGotowe', { ile: w.gotowe, zl: opisKosztu(w.zl, biezacyJezyk()) }));
+  // pusty pas na obrazie (#456) – ostrzeżenie, ujęcie ze znaczkiem
+  if (w.pasy?.length) powiadom(t('komiks.ujeciaPustyPas', { lista: w.pasy.join(', ') }), true);
   return w;
 }
 
@@ -158,6 +160,7 @@ export function galeriaUjec(kontener, { poZmianie = () => {}, zamknijStudio = nu
       el('figcaption', {}, el('b', { tekst: t('komiks.ujecieNr', { nr: u.nr }) }),
         el('span', { class: 'ciche', tekst: `${opisMiejsca} · ${t('komiks.ujecieZeScenariusza', { strona: u.strona, kadr: u.kadr })}` }),
         u.przyciete && slajdy ? el('span', { class: 'znacznik-uwagi', tekst: t('komiks.ujeciePrzycieteSlajd') }) : null,
+        u.pustyPas ? el('span', { class: 'znacznik-uwagi', 'data-pusty-pas': '', tekst: t('komiks.ujeciePustyPas') }) : null,
         u.opis ? el('span', { class: 'ciche opis-ujecia', tekst: u.opis }) : null),
       el('div', { class: 'przyciski-ujecia' },
         przycisk(u.obrazGlowny ? t('komiks.ujecieJeszczeRaz') : t('komiks.ujecieNarysuj'), 'iskry', () => rysuj([u]), { 'data-ujecia-akcja': 'rysuj', 'data-ai': '' }),

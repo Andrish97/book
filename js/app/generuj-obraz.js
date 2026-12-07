@@ -17,7 +17,7 @@ import { menuPrzy } from './menu-przycisku.js';
 
 // Dopisek do każdego opisu: obraz na całą ramkę (bez białych marginesów – pomiar C7 pokazał ramki wokół obrazu)
 // i tekst zawsze w Makietce, nigdy w obrazie (plan komiksu – zasady).
-export const BEZ_NAPISOW = 'Full-bleed picture that fills the whole canvas edge to edge – no border, no frame, no white margin. NO TEXT IN THE IMAGE: Do not draw any text, letters, words, numbers, shop signs, labels, logos, captions, sound effects, speech bubbles, thought bubbles or caption boxes anywhere in the image – not even unreadable scribbles. All text and speech bubbles are added later in the layout program, so leave those places as plain picture.';
+export const BEZ_NAPISOW = 'Full-bleed picture that fills the whole canvas edge to edge – no border, no frame, no white margin. NO TEXT IN THE IMAGE: Do not draw any text, letters, words, numbers, shop signs, labels, logos, captions, sound effects, speech bubbles, thought bubbles or caption boxes anywhere in the image – not even unreadable scribbles. All text and speech bubbles are added later on top of the finished picture, so NEVER reserve any space for them: the scene continues everywhere – no empty bands or strips, no solid-colour or blank areas, no letterboxing, no plain panels at the top, bottom or sides.';
 // Poprawka istniejącego obrazu (plan AI B3): obraz idzie do modelu jako wzorzec, a opis to sama zmiana.
 export const DOPISEK_POPRAWKI = 'Edit the attached image: apply only the change described above and keep everything else – composition, characters, colours, light and style – exactly the same.';
 // Usuń napisy z obrazu (#443): poprawka obrazu w ramce – litery, napisy, szyldy i dymki znikają, reszta zostaje.

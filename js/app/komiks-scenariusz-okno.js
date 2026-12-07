@@ -178,7 +178,8 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {} } = {})
       await oknoDymkowUjecia(s.nr, k.nr);
     }) : null;
     if (dymki) dymki.dataset.ujecieAkcja = 'dymki';
-    return el('figure', { class: `ujecie-kadru${adres ? '' : ' pusty'}`, 'data-ujecie-kadru': `${s.nr}/${k.nr}` }, obraz, pola,
+    const pas = id && stan.projekt.zasoby[id]?.ai?.pustyPas ? el('span', { class: 'znacznik-uwagi', 'data-pusty-pas': '', tekst: t('komiks.ujeciePustyPas') }) : null; // #456
+    return el('figure', { class: `ujecie-kadru${adres ? '' : ' pusty'}`, 'data-ujecie-kadru': `${s.nr}/${k.nr}` }, obraz, pas, pola,
       el('div', { class: 'przyciski-ujecia' }, narysuj, przycisk(t('komiks.ujecieWgraj'), 'obraz', () => plik.click()), plik, dymki));
   };
   // Ułamek strony do napisu: 0,8333 → „5/6”.

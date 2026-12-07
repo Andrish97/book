@@ -134,7 +134,7 @@ export async function wykonajLokalne(nazwa, a, { informuj = () => {}, wolaj }) {
     informuj(t('czatAi.rysujeKadry', { strona: a.strona, ile: p.length, zl: opisKosztu(zl, j) }));
     if (a.wzor_stylu) await obrazyProjektuDoModelu([a.wzor_stylu]); // nieznany obraz – błąd przed wydatkiem
     const w = await rysujPozycje(p, { jakosc: a.jakosc || JAKOSC_KOMIKSU, ...(a.wzor_stylu != null ? { wzorStylu: a.wzor_stylu } : {}) });
-    return `Narysowano ${w.gotowe} kadr(y) strony ${a.strona} (koszt ok. ${opisKosztu(w.zl, j)}).`;
+    return `Narysowano ${w.gotowe} kadr(y) strony ${a.strona} (koszt ok. ${opisKosztu(w.zl, j)}).${w.pasy?.length ? ` Uwaga: kadry ${w.pasy.join(', ')} mają pusty jednolity pas (miejsce zostawione na tekst) – narysuj je jeszcze raz (kadry: […]).` : ''}`;
   }
   if (nazwa === 'rysuj_ujecia') {
     // Najpierw ujęcia (#451): ze scenariusza, bez stron.
@@ -146,7 +146,7 @@ export async function wykonajLokalne(nazwa, a, { informuj = () => {}, wolaj }) {
     informuj(t('czatAi.rysujeUjecia', { ile: poz.length, zl: opisKosztu(zl, j) }));
     if (a.wzor_stylu) await obrazyProjektuDoModelu([a.wzor_stylu]); // nieznany obraz – błąd przed wydatkiem
     const w = await rysujUjecia(poz, { jakosc: a.jakosc || JAKOSC_KOMIKSU, ...(a.wzor_stylu != null ? { wzorStylu: a.wzor_stylu } : {}) });
-    return `Narysowano ${w.gotowe} ujęć (${wybrane.map((u) => `${u.strona}/${u.kadr} ${u.ksztalt}`).join(', ')}), koszt ok. ${opisKosztu(w.zl, j)}. Teraz zloz_strony.`;
+    return `Narysowano ${w.gotowe} ujęć (${wybrane.map((u) => `${u.strona}/${u.kadr} ${u.ksztalt}`).join(', ')}), koszt ok. ${opisKosztu(w.zl, j)}.${w.pasy.length ? ` Uwaga: ujęcia ${w.pasy.join(', ')} mają pusty jednolity pas (miejsce zostawione na tekst) – narysuj je jeszcze raz (strona i kadry).` : ''} Teraz zloz_strony.`;
   }
   if (nazwa === 'zloz_strony') {
     const czysty = (l) => l.map((r) => String(r).replace(/\s/g, ''));

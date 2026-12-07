@@ -1586,7 +1586,9 @@ stay). The cards are ordinary **Postacie** (characters) and **Miejsca** (places)
 1. [Draw missing shots] – the AI draws the shots without an image (after asking about the cost). Each shot also has
    [Draw] or [Again] (AI) and [Upload…] (your own image from the device). In **book + slides** mode – also [Draw for
    slides]: a separate image in the slide's shape (without it the book image goes onto the slide cropped; such a shot
-   has a **Cropped in slides** badge).
+   has a **Cropped in slides** badge). If the model leaves an empty solid band in the image (as if space for text),
+   Makietka detects it: the shot gets an **Empty band – draw again** badge. The AI prompt asks for the scene to reach
+   the very edges – bubbles are laid over the finished picture later.
 2. [Compose pages] – Makietka lays the shots out on the pages by their places (rows in reading order; what doesn't fit
    moves to the next page) and puts the images into the panels. Missing pages are added; bubbles and other elements
    stay. [Compose this page] composes one page, [Another layout] – the layout mirrored horizontally. A thumbnail is shown

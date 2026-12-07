@@ -60,7 +60,7 @@ test('komiks AI: styl, obraz wzorcowy z opisu, rysowanie kadrów strony z odnies
   assert.match(await r.locator('h2').textContent(), /strony 1/);
   assert.equal(await r.locator('.kadr-ai').count(), 3);
   const opis2 = await r.locator('textarea[name="o1"]').inputValue();
-  assert.match(opis2, /^Kadr 2\. Ujęcie: plan pełny \(full shot[^)]*\)\. Scena: Ala biegnie ulicą\. W kadrze: Ala – 8 lat, rude warkocze, zielona sukienka, zawsze: żółty plecak\. Miejsce \(tło\): Miasteczko.*Obrazy wzorcowe pokazują po kolei: Ala – zachowaj ich wygląd\. Zostaw w górnej części kadru spokojne tło na dymki – nie rysuj dymków ani pustych ramek\. Obraz bez żadnego tekstu: bez liter, napisów, szyldów, dymków i ramek podpisów – tekst i dymki dodaje się później\.$/);
+  assert.match(opis2, /^Kadr 2\. Ujęcie: plan pełny \(full shot[^)]*\)\. Scena: Ala biegnie ulicą\. W kadrze: Ala – 8 lat, rude warkocze, zielona sukienka, zawsze: żółty plecak\. Miejsce \(tło\): Miasteczko.*Obrazy wzorcowe pokazują po kolei: Ala – zachowaj ich wygląd\. Scena wypełnia cały kadr aż do krawędzi – bez pustych pasów, jednolitych pól i miejsc zostawionych na tekst; dymki nałoży się później na gotowy obraz\. Obraz bez żadnego tekstu: bez liter, napisów, szyldów, dymków i ramek podpisów – tekst i dymki dodaje się później\.$/);
   // #444: w komiksie domyślnie jakość dokładna (szkic rysuje płasko) – z podpowiedzią; dalej test na szkicu
   assert.equal(await r.locator('select[name="jakosc"]').inputValue(), 'dokladny');
   assert.match(await r.textContent(), /Szkic rysuje płasko/);
@@ -116,7 +116,7 @@ test('komiks AI: opisy kadrów ze scenariusza (moduł)', async () => {
   const scen = { id: 's', kolumny: ['strona', 'kadr', 'postać', 'tekst', 'rodzaj', 'opis sceny', 'miejsce'], wiersze: [['1', '1', '', 'Rano…', 'narracja', 'Rynek o świcie', ''], ['1', '2', 'Ola', 'Hej!', 'mowa', 'Ola i Ala przy fontannie', 'Rynek'], ['2', '1', 'Ala', 'X', 'mowa', '', '']] };
   const k = m.kadryStrony(projekt, scen, 1, 3);
   assert.deepEqual(k.map((x) => [x.kadr, x.postacie.map((p) => p.imie), x.miejsce?.nazwa ?? null]), [[1, [], 'Rynek'], [2, ['Ala', 'Ola'], 'Rynek'], [3, [], null]]);
-  assert.match(k[0].opis, /^Kadr 1\. Scena: Rynek o świcie\. Miejsce \(tło\): Rynek, fontanna, pora dnia: ranek\. Zostaw/);
+  assert.match(k[0].opis, /^Kadr 1\. Scena: Rynek o świcie\. Miejsce \(tło\): Rynek, fontanna, pora dnia: ranek\. Scena wypełnia cały kadr aż do krawędzi/);
   assert.match(k[2].opis, /Kadr otwierający/);
   // ujęcie i osoba w kadrze bez kwestii (#378)
   const sc2 = { id: 's2', kolumny: ['strona', 'kadr', 'ujęcie', 'w kadrze', 'emocje i działania', 'opis sceny', 'postać', 'tekst', 'rodzaj'], wiersze: [['1', '1', 'zbliżenie', 'Ola', 'Ola (zaskoczenie): upuszcza kubek', 'Ola się dziwi', '', '', '']] };

@@ -1576,7 +1576,9 @@ Karty to zwykłe tabele **Postacie** i **Miejsca** – zobaczysz je też w oknie
 1. [Narysuj brakujące ujęcia] – AI rysuje ujęcia bez obrazu (po pytaniu o koszt). Przy każdym ujęciu jest też
    [Narysuj] albo [Jeszcze raz] (AI) oraz [Wgraj…] (własny obraz z urządzenia). W trybie **książka + slajdy** –
    także [Narysuj dla slajdów]: osobny obraz w kształcie slajdu (bez niego obraz z książki trafia na slajd przycięty;
-   takie ujęcie ma znaczek **W slajdach przycięte**).
+   takie ujęcie ma znaczek **W slajdach przycięte**). Gdy model zostawi na obrazie pusty, jednolity pas (jakby
+   miejsce na tekst), Makietka to wykryje: ujęcie dostaje znaczek **Pusty pas – narysuj jeszcze raz**. Polecenie dla AI
+   każe rysować scenę do samych krawędzi – dymki nakłada się później na gotowy obraz.
 2. [Złóż strony] – Makietka układa ujęcia na stronach według ich miejsc (rzędy w kolejności czytania; co się nie
    mieści, przechodzi na następną stronę) i wstawia obrazy w kadry. Brakujące strony dochodzą; dymki i inne elementy
    zostają. [Złóż tę stronę] składa jedną stronę, [Inny układ] – odbicie układu w poziomie. Obok widać miniaturę.

@@ -314,3 +314,4 @@ I asystent jest w 3 miejscach, podejrzewam że niektóre rzeczy też. Trzeba to 
 - „A druk ma formaty? … możesz dodać popularne” – ✅ formaty komiksu w wersji druku, sekcji i zmianie formatu (#453).
 - „Panel strony następny po ujęciach… ujęcia przy scenariuszu… strony jako opcja gotowych układów… 1/3, 1/6… podpowiedź, żeby skompletować stronę… dla slajdów dodatkowy obraz… proporcja albo wymiar bez układu… slajdy + książka – 1/3 i 1/6” – ✅ etap 1 (#454). Etap 2: dymki przy ujęciach z przesuwaniem, grupa obraz + dymki na stronie, panel ujęć obok strony, ochrona ręcznie ułożonych stron.
 - Etap 2 – dymki przy ujęciach z przesuwaniem, obraz + dymki razem na stronie, panel Ujęcia obok strony, ochrona ręcznie ułożonych stron – ✅ (#455).
+- „Gemini wygenerował miejsce pod tekst… jednokolorowe pasy – popraw” – ✅ polecenie bez miejsca na dymki, wykrywanie pustego pasa (#456).

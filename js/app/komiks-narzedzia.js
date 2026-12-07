@@ -562,6 +562,45 @@ export async function obrazPusty(dataUrl) {
     return tresc < 0.02 * 32 * 32;
   } catch { return true; }
 }
+// Pusty pas na obrazie (#456): model czasem zostawia „miejsce na tekst” – jednolity pas (biały, czarny albo szary)
+// przez całą szerokość albo wysokość. Próbka 64 × 64: rzędy (gdziekolwiek) albo kolumny przy krawędzi, jednolite
+// i do siebie podobne, na co najmniej 1/8 obrazu.
+export async function pustyPas(dataUrl) {
+  try {
+    const img = new Image();
+    img.src = dataUrl;
+    await img.decode();
+    const N = 64;
+    const c = document.createElement('canvas');
+    c.width = N; c.height = N;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(img, 0, 0, N, N);
+    const d = g.getImageData(0, 0, N, N).data;
+    const px = (x, y) => { const i = (y * N + x) * 4; return [d[i], d[i + 1], d[i + 2]]; };
+    // linia jednolita: mały rozrzut jasności i barwa neutralna (biel, czerń, szarość) – niebo czy ściana mają kolor
+    const linia = (punkty) => {
+      const j = punkty.map(([a, b, cc]) => 0.299 * a + 0.587 * b + 0.114 * cc);
+      const sr = punkty.reduce((acc, q) => acc.map((v, i) => v + q[i] / punkty.length), [0, 0, 0]);
+      const nas = (Math.max(...sr) - Math.min(...sr)) / Math.max(1, Math.max(...sr));
+      return { jedn: Math.max(...j) - Math.min(...j) < 14 && nas < 0.12, sr };
+    };
+    const podobne = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 14);
+    const najdluzszy = (linie) => {
+      let naj = 0; let dl = 0; let pop = null;
+      for (const l of linie) {
+        if (l.jedn && pop && podobne(l.sr, pop.sr)) dl += 1; else dl = l.jedn ? 1 : 0;
+        pop = l.jedn ? l : null;
+        naj = Math.max(naj, dl);
+      }
+      return naj;
+    };
+    const rzedy = Array.from({ length: N }, (_, y) => linia(Array.from({ length: N }, (__, x) => px(x, y))));
+    const kolumny = Array.from({ length: N }, (_, x) => linia(Array.from({ length: N }, (__, y) => px(x, y))));
+    const prog = N / 8;
+    const krawedz = (l) => Math.max(najdluzszy(l.slice(0, Math.ceil(prog) + 4)), najdluzszy([...l].reverse().slice(0, Math.ceil(prog) + 4)));
+    return najdluzszy(rzedy) >= prog || krawedz(kolumny) >= prog;
+  } catch { return false; }
+}
 // Rysowanie kadrów po kolei (okno [Rysuj kadry] i czat AI): obrazy wzorcowe kart, styl projektu, proporcje kadru.
 // Kadr, który po rysowaniu nie ma obrazu albo ma pusty, to błąd – nie sukces (#443).
 // wzorStylu (#448): obraz stylu tylko dla tego rysowania (nazwa obrazu projektu; "" – bez); domyślnie – z projektu.
@@ -574,7 +613,9 @@ export async function rysujPozycje(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = 
     const w = await generujIWstaw({ opis: x.opis, jakosc, proporcja: proporcjaRamki(o.width * o.scaleX, o.height * o.scaleY), cel: o, wzorce, styl: stylProjektu(stan.projekt), wzorStylu: wzorStylu || null, potwierdzono: true });
     wynik.zl += w.zl;
     const wRamce = o.zasob === w.id || edytor.canvas?.getObjects().some((q) => q.zasob === w.id);
-    if (!wRamce || await obrazPusty(await dataUrlZasobu(stan.projekt, w.id).catch(() => ''))) { puste.push(x.kadr); continue; }
+    const dane = await dataUrlZasobu(stan.projekt, w.id).catch(() => '');
+    if (!wRamce || await obrazPusty(dane)) { puste.push(x.kadr); continue; }
+    if (await pustyPas(dane)) { stan.projekt.zasoby[w.id].ai = { ...(stan.projekt.zasoby[w.id].ai || {}), pustyPas: true }; (wynik.pasy ||= []).push(x.kadr); }
     wynik.gotowe += 1;
   }
   wynik.puste = puste;
@@ -595,7 +636,7 @@ export function opisCalejStrony(pozycje, opisy) {
     if (r) r.ile += 1; else rzedy.push({ top: x.obiekt.top, ile: 1 });
   }
   const uklad = rzedy.map((r, i) => `row ${i + 1}: ${r.ile} panel${r.ile > 1 ? 's' : ''}`).join(', ');
-  return `One complete comic book page with ${pozycje.length} panels in reading order (${uklad}), thin black panel borders and narrow white gutters between panels. Keep a calm, uncluttered background in the upper part of each panel (speech bubbles are added later) – do not draw any speech bubbles, caption boxes or empty frames. ${opisy.map((o) => o.trim()).join(' ')}`;
+  return `One complete comic book page with ${pozycje.length} panels in reading order (${uklad}), thin black panel borders and narrow white gutters between panels. Every panel is filled with its scene to the panel borders – never leave space for speech bubbles or text: no empty bands, blank or solid-colour areas; do not draw any speech bubbles, caption boxes or empty frames (bubbles are laid over the finished page later). ${opisy.map((o) => o.trim()).join(' ')}`;
 }
 export async function rysujCalaStrone(pozycje, opisy, { jakosc = JAKOSC_KOMIKSU } = {}) {
   zapiszBiezacyCel();
@@ -677,6 +718,7 @@ export function oknoRysujKadry() {
       await rysujPozycje(lista.map((i) => ({ ...pozycje[i], opis: f.elements[`o${i}`].value })), { jakosc: f.elements.jakosc.value, postep: (z) => { przycisk.textContent = t('komiks.rysujTrwa', { z, ile: lista.length }); }, wynik: stan0 });
       dlg.close('tak');
       powiadom(t('komiks.rysujGotowe', { ile: stan0.gotowe, zl: opisKosztu(stan0.zl, biezacyJezyk()) }));
+      if (stan0.pasy?.length) powiadom(t('komiks.kadryPustyPas', { lista: stan0.pasy.join(', ') }), true); // #456
     } catch (er) {
       blad.textContent = `${stan0.gotowe ? `${t('komiks.rysujCzesciowo', { ile: stan0.gotowe })} ` : ''}${er.message}`; blad.hidden = false;
     } finally { przycisk.disabled = false; przycisk.textContent = t('komiks.rysuj'); }
@@ -940,6 +982,7 @@ export function listaUjec(p = stan.projekt) {
       && Math.abs(Math.log(proporcjaLiczbowo(ksztaltUjecia(u.k, p, false)) / proporcjaLiczbowo(ksztaltUjecia(u.k, p, true)))) > 0.2;
     return { ref: u.ref, nr: i + 1, strona: u.s.nr, kadr: u.k.nr, ksztalt: ksztaltUjecia(u.k, p), auto: !u.k.ksztalt && !u.k.naStronie, miejsce: miejsceKadru(u.k, p),
       opis: u.k.opis, obraz: obrazUjecia(p, u.s.nr, u.k.nr, naSlajdach(p)), obrazGlowny: glowny, obrazSlajdu: slajdowy !== glowny ? slajdowy : null, przyciete,
+      pustyPas: Boolean(p.zasoby[obrazUjecia(p, u.s.nr, u.k.nr, naSlajdach(p))]?.ai?.pustyPas),
       naStronie: strona.get(u.ref)?.nr ?? null, poczatek: strona.get(u.ref)?.poczatek ?? false, kwestii: u.k.kwestie.filter((q) => q.tekst).length };
   });
 }
@@ -964,13 +1007,16 @@ export const szacujUjecia = (pozycje, jakosc = JAKOSC_KOMIKSU) => pozycje.reduce
 // Rysowanie ujęć bez stron: obraz w kształcie ujęcia trafia do obrazów projektu z przypisaniem do kadru scenariusza
 // (obraz dla slajdów – z wersja: 'slajdy').
 export async function rysujUjecia(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = () => {}, wzorStylu = wzorStyluProjektu(stan.projekt) } = {}) {
-  const wynik = { zl: 0, gotowe: 0, puste: [] };
+  const wynik = { zl: 0, gotowe: 0, puste: [], pasy: [] };
   for (const x of pozycje) {
     postep(wynik.gotowe + 1);
     const wzorce = (await Promise.all(x.obrazy.map(wzorzecKarty))).filter(Boolean);
     const w = await generujIWstaw({ opis: x.opis, jakosc, proporcja: x.ksztalt, wzorce, styl: stylProjektu(stan.projekt), wzorStylu: wzorStylu || null, naStrone: false, potwierdzono: true });
     wynik.zl += w.zl;
-    if (await obrazPusty(await dataUrlZasobu(stan.projekt, w.id).catch(() => ''))) { wynik.puste.push(`${x.strona}/${x.kadr}`); continue; }
+    const dane = await dataUrlZasobu(stan.projekt, w.id).catch(() => '');
+    if (await obrazPusty(dane)) { wynik.puste.push(`${x.strona}/${x.kadr}`); continue; }
+    // pusty pas (#456) – obraz zostaje, ujęcie dostaje znaczek i ostrzeżenie (narysuj jeszcze raz)
+    if (await pustyPas(dane)) { stan.projekt.zasoby[w.id].ai = { ...(stan.projekt.zasoby[w.id].ai || {}), pustyPas: true }; wynik.pasy.push(`${x.strona}/${x.kadr}`); }
     stan.projekt.zasoby[w.id].ujecie = { strona: x.strona, kadr: x.kadr, ...(x.slajd ? { wersja: 'slajdy' } : {}) };
     wynik.gotowe += 1;
   }
