@@ -425,12 +425,12 @@ body.w-komiksie .pasek-narzedzi .tylko-komiks { display: inline-flex; }
 .naglowek-strony { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; position: sticky; top: 0; z-index: 1; padding: 6px 0; background: var(--papier); }
 .naglowek-strony h3 { margin: 0; font-size: 17px; }
 .naglowek-strony .przycisk, .strona-scenariusza > .przycisk, .strony-scenariusza > .przycisk, .rozmowa > .przycisk { justify-self: start; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; }
-.kadr-scenariusza { display: grid; gap: 10px; padding: 12px 14px; border: 1px solid var(--linia); border-left: 4px solid var(--akcent); border-radius: var(--r-m); background: var(--powierzchnia); box-shadow: var(--cien-1); }
+.kadr-scenariusza { container-type: inline-size; display: grid; gap: 10px; padding: 12px 14px; border: 1px solid var(--linia); border-left: 4px solid var(--akcent); border-radius: var(--r-m); background: var(--powierzchnia); box-shadow: var(--cien-1); }
 .naglowek-kadru { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .naglowek-kadru b { min-width: 56px; font-size: 15px; }
 .naglowek-kadru select { flex: 1 1 140px; }
 .naglowek-kadru .przycisk-ikona { margin-left: auto; }
-.cialo-kadru { display: grid; grid-template-columns: 1fr 230px; gap: 14px; align-items: start; }
+.cialo-kadru { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 14px; align-items: start; }
 .pola-kadru { display: grid; gap: 10px; min-width: 0; }
 .etykieta-kadru { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--cichy); }
 .opis-kadru textarea, .kwestia input[name="tekst"] { width: 100%; }
@@ -457,24 +457,41 @@ body.w-komiksie .pasek-narzedzi .tylko-komiks { display: inline-flex; }
 .kwestia select.bez-rodzaju, .kwestia :has(> select.bez-rodzaju) { visibility: hidden; } /* lista zastąpiona własną (wybor-natywny) – chowamy opakowanie */
 .kwestia { display: grid; grid-template-columns: 30px 130px 110px 1fr auto; gap: 6px; align-items: center; padding: 4px 6px; border-radius: var(--r-m); background: var(--powierzchnia-2); }
 .kwestia.rodzaj-narracja { background: var(--uwaga-tlo); }
+/* narracja bez rodzaju dymka – tekst na całą szerokość (#463) */
+.kwestia.rodzaj-narracja select.bez-rodzaju, .kwestia.rodzaj-narracja :has(> select.bez-rodzaju) { display: none; }
+.kwestia.rodzaj-narracja input[name="tekst"] { grid-column: 3 / 5; }
 .kwestia.rodzaj-mysl input[name="tekst"], .kwestia.rodzaj-szept input[name="tekst"] { font-style: italic; }
 .kwestia.rodzaj-krzyk input[name="tekst"] { font-weight: 700; }
-@media (max-width: 900px) { .cialo-kadru { grid-template-columns: 1fr; } }
-@media (max-width: 760px) {
+/* Układ kadru według szerokości samej karty (#463), nie okna – inaczej przy wąskiej karcie ujęcie zasłaniało pola. */
+@media (max-width: 1100px) {
   .uklad-scenariusza { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 8px; }
   .spis-stron { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
   .tytul-spisu { display: none; }
   .pozycja-spisu { flex: none; }
+  .spis-stron .dodaj-strone { align-self: center; margin-top: 0; flex: none; }
+}
+@container (max-width: 720px) {
+  .cialo-kadru { grid-template-columns: minmax(0, 1fr); }
+  .ujecie-kadru { grid-template-columns: 180px minmax(0, 1fr); align-items: start; }
+  .ujecie-kadru > .obraz-ujecia-kadru { grid-row: 1 / span 4; height: 130px; }
+  .ujecie-kadru > :not(.obraz-ujecia-kadru) { grid-column: 2; }
+}
+@container (max-width: 620px) {
   .postac-w-kadrze.obecna, .gra-postaci, .gra-postaci:has(select[name="stroj"]) { grid-template-columns: 1fr 1fr; }
   .postac-w-kadrze.obecna > .gra-postaci { grid-column: 1 / -1; }
   .gra-postaci input[name="robi"] { grid-column: 1 / -1; }
   .kwestia { grid-template-columns: 30px 1fr 1fr auto; }
-  .kwestia input[name="tekst"] { grid-column: 1 / -1; grid-row: 2; }
+  .kwestia input[name="tekst"], .kwestia.rodzaj-narracja input[name="tekst"] { grid-column: 1 / -1; grid-row: 2; }
+}
+@container (max-width: 420px) {
+  .ujecie-kadru { grid-template-columns: minmax(0, 1fr); }
+  .ujecie-kadru > .obraz-ujecia-kadru { grid-row: auto; }
+  .ujecie-kadru > :not(.obraz-ujecia-kadru) { grid-column: auto; }
 }
 /* Ujęcie obok kadru scenariusza (#454) */
 .ujecie-kadru { margin: 0; display: grid; gap: 8px; padding: 8px; border-radius: var(--r-s); background: var(--powierzchnia-2); }
 .obraz-ujecia-kadru { height: 150px; display: flex; align-items: center; justify-content: center; min-width: 0; }
-.obraz-ujecia-kadru img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: var(--r-s); }
+.obraz-ujecia-kadru img { width: 100%; height: 100%; object-fit: contain; border-radius: var(--r-s); }
 .obraz-ujecia-kadru .ksztalt-ujecia { width: 100%; max-height: 100%; display: grid; place-items: center; padding: 6px; text-align: center; border: 1px dashed var(--linia-mocna); border-radius: var(--r-s); background: var(--powierzchnia); font-size: 12px; }
 .pola-ujecia { display: grid; gap: 6px; }
 .pola-ujecia select, .pola-ujecia input { width: 100%; }

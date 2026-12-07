@@ -424,3 +424,4 @@ Runda 3 (uwagi z 18.11) – pełny plan z kolejnością: [PLAN-RUNDA-3.md](PLAN-
 - 07.12.2026 (#460; przełącznik Druk / Slajdy w podglądzie; pusta połowa slajdu, mylące „nie zmieści się”, slajdy-widma z szablonu, stare miniatury): ✅.
 - 07.12.2026 (#461; pusta część strony druku obok mniejszego ujęcia): ✅ miejsca automatyczne wypełniają stronę.
 - 07.12.2026 (#462; brak dymków na slajdach w trybie książka + slajdy; dymki mają być z ujęciem, jedno źródło; przełącznik w edytorze): ✅.
+- 07.12.2026 (#463; rozjeżdżający się widok scenariusza i ujęć): ✅ układ według szerokości karty kadru.

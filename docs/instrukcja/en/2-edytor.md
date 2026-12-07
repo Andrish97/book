@@ -1468,7 +1468,8 @@ The **Script and shots** section shows the comic's script page by page: panels i
 type numbers or remember column names. On the left, a **page list** (e.g. “Page 2 · 3 panels · 5 lines”) – a click scrolls
 to the page. Each panel is a card: shot and place at the top, then **What's in the panel**, characters in the panel as tiles
 with a face from the character card (a character in the panel unfolds emotion, costume and what they do), props, and lines
-like a chat – the speaker's face, bubble type and text.
+like a chat – the speaker's face, bubble type and text. In a narrower window the page list moves to the top and the
+panel’s shot goes below the panel fields; nothing overlaps.
 
 **The shot next to the panel.** On the right of each panel is its **shot** – the image (or a frame in its shape), below
 it **Place on the page** and the [Draw] / [Again] (AI) and [Upload…] buttons. You write a panel and see its shot at once.
