@@ -4,23 +4,26 @@
 // rysowanie kadrów (js/komiks-ai.js), okno Dane i AI działają na tych samych danych. Moduł bez zależności od edytora.
 
 export const KOLUMNY_SCENARIUSZA = ['strona', 'kadr', 'ujęcie', 'miejsce', 'w kadrze', 'emocje i działania', 'rekwizyty', 'opis sceny', 'postać', 'tekst', 'rodzaj'];
+// Kolumna strojów strony (#443) dochodzi dopiero, gdy któraś strona ma stroje – scenariusz bez strojów jej nie ma.
+const KOLUMNA_STROJOW = 'stroje strony';
 const WARIANTY = {
   strona: ['strona', 'page', 'str', 'сторінка'], kadr: ['kadr', 'panel', 'кадр'], ujecie: ['ujecie', 'shot', 'plan', 'план', 'кадрування'],
   miejsce: ['miejsce', 'place', 'location', 'місце'], wKadrze: ['w kadrze', 'in panel', 'present', 'у кадрі'], gra: ['emocje i dzialania', 'emocje', 'emotions and actions', 'emotions', 'емоції та дії', 'емоції'], rekwizyty: ['rekwizyty', 'props', 'реквізит'], opis: ['opis sceny', 'scena', 'scene', 'opis', 'сцена'],
+  stroje: ['stroje strony', 'stroje', 'page costumes', 'costumes', 'костюми сторінки', 'костюми'],
   postac: ['postac', 'character', 'kto', 'персонаж'], tekst: ['tekst', 'text', 'dialog', 'kwestia', 'текст'], rodzaj: ['rodzaj', 'typ', 'dymek', 'type', 'kind', 'balloon', 'bubble', 'тип', 'вид'],
 };
 const bez = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').toLowerCase().trim();
 
 // Ujęcia (D6): id → nazwa w języku interfejsu i opis dla modelu.
 export const UJECIA = {
-  ogolny: { pl: 'widok ogólny', en: 'wide shot', uk: 'загальний план', model: 'wide establishing shot showing the whole scene' },
-  pelny: { pl: 'plan pełny', en: 'full shot', uk: 'повний план', model: 'full shot, characters seen from head to toe' },
-  sredni: { pl: 'plan średni', en: 'medium shot', uk: 'середній план', model: 'medium shot, characters from the waist up' },
+  ogolny: { pl: 'widok ogólny', en: 'wide shot', uk: 'загальний план', model: 'wide establishing shot: the camera is far away, the whole place is visible and the characters are small in it' },
+  pelny: { pl: 'plan pełny', en: 'full shot', uk: 'повний план', model: 'full shot: every character is visible from head to toe, with a little floor below their feet' },
+  sredni: { pl: 'plan średni', en: 'medium shot', uk: 'середній план', model: 'medium shot: characters seen from the waist up, filling most of the panel' },
   zblizenie: { pl: 'zbliżenie', en: 'close-up', uk: 'великий план', model: 'close-up on the face of the main character in the panel' },
   detal: { pl: 'detal', en: 'detail', uk: 'деталь', model: 'extreme close-up on an important object or detail' },
   zGory: { pl: 'z góry', en: 'from above', uk: 'згори', model: 'high-angle shot from above' },
-  zDolu: { pl: 'z dołu', en: 'from below', uk: 'знизу', model: 'low-angle shot from below' },
-  zaPlecami: { pl: 'zza pleców', en: 'over the shoulder', uk: 'з-за плеча', model: 'over-the-shoulder shot' },
+  zDolu: { pl: 'z dołu', en: 'from below', uk: 'знизу', model: 'low-angle shot: the camera is low near the ground and looks up at the characters, so they look tall' },
+  zaPlecami: { pl: 'zza pleców', en: 'over the shoulder', uk: 'з-за плеча', model: 'camera behind the characters: we see their backs (back of the head and shoulders) close in the foreground and what they are looking at in front of them; their faces are not visible' },
 };
 // Emocje postaci w kadrze (uwaga E3): id → nazwa w języku interfejsu.
 export const EMOCJE = {
@@ -34,14 +37,19 @@ export const EMOCJE = {
   zmeczenie: { pl: 'zmęczenie', en: 'tiredness', uk: 'втома' },
 };
 export const nazwyEmocji = (j = 'pl') => Object.values(EMOCJE).map((e) => e[j] || e.pl);
-// „Ala (radość): biegnie; Ola: patrzy” ↔ [{ imie, emocja, robi }]
+// „Ala (radość) [piżama]: biegnie; Ola: patrzy” ↔ [{ imie, emocja, stroj, robi }] – strój w nawiasie kwadratowym (#443)
 export function graZTekstu(t) {
   return String(t || '').split(';').map((x) => x.trim()).filter(Boolean).map((x) => {
-    const m = /^([^():]+?)\s*(?:\(([^)]*)\))?\s*(?::\s*([\s\S]*))?$/.exec(x);
-    return m ? { imie: m[1].trim(), emocja: (m[2] || '').trim(), robi: (m[3] || '').trim() } : null;
-  }).filter((g) => g && g.imie && (g.emocja || g.robi));
+    const m = /^([^():[\]]+?)\s*(?:\(([^)]*)\))?\s*(?:\[([^\]]*)\])?\s*(?::\s*([\s\S]*))?$/.exec(x);
+    return m ? { imie: m[1].trim(), emocja: (m[2] || '').trim(), ...(m[3]?.trim() ? { stroj: m[3].trim() } : {}), robi: (m[4] || '').trim() } : null;
+  }).filter((g) => g && g.imie && (g.emocja || g.robi || g.stroj));
 }
-export const graDoTekstu = (gra) => (gra || []).filter((g) => g.imie && (g.emocja || g.robi)).map((g) => `${g.imie}${g.emocja ? ` (${g.emocja})` : ''}${g.robi ? `: ${g.robi}` : ''}`).join('; ');
+export const graDoTekstu = (gra) => (gra || []).filter((g) => g.imie && (g.emocja || g.robi || g.stroj)).map((g) => `${g.imie}${g.emocja ? ` (${g.emocja})` : ''}${g.stroj ? ` [${g.stroj}]` : ''}${g.robi ? `: ${g.robi}` : ''}`).join('; ');
+// Stroje domyślne strony (#443): „Ala: piżama; Ola: szkolny” ↔ [{ imie, stroj }]
+export function strojeZTekstu(t) {
+  return String(t || '').split(';').map((x) => x.split(':')).filter((x) => x.length >= 2).map(([imie, ...r]) => ({ imie: imie.trim(), stroj: r.join(':').trim() })).filter((x) => x.imie && x.stroj);
+}
+export const strojeDoTekstu = (lista) => (lista || []).filter((x) => x.imie && x.stroj).map((x) => `${x.imie}: ${x.stroj}`).join('; ');
 
 export const nazwyUjec = (j = 'pl') => Object.values(UJECIA).map((u) => u[j] || u.pl);
 // Wartość z tabeli (w dowolnym języku) → id ujęcia albo null (wtedy wartość idzie do opisu jak jest).
@@ -56,17 +64,19 @@ export function indeksyKolumn(tabela) {
   return Object.fromEntries(Object.entries(WARIANTY).map(([pole, w]) => [pole, nazwy.findIndex((n) => w.includes(n))]));
 }
 
-// Tabela → [{ nr, kadry: [{ nr, ujecie, miejsce, wKadrze: [imię], opis, kwestie: [{ postac, tekst, rodzaj }] }] }]
+// Tabela → [{ nr, stroje: [{ imie, stroj }], kadry: [{ nr, ujecie, miejsce, wKadrze: [imię], gra, opis, kwestie: [{ postac, tekst, rodzaj }] }] }]
 export function scenariuszZTabeli(tabela) {
   const k = indeksyKolumn(tabela);
   const v = (w, pole) => (k[pole] >= 0 ? String(w[k[pole]] ?? '').trim() : '');
   const strony = new Map();
+  const stroje = new Map();
   for (const w of tabela?.wiersze || []) {
     const nrS = parseInt(v(w, 'strona'), 10);
     if (!(nrS > 0)) continue;
     const nrK = Math.max(1, parseInt(v(w, 'kadr'), 10) || 1);
     if (!strony.has(nrS)) strony.set(nrS, new Map());
     const kadry = strony.get(nrS);
+    if (!stroje.has(nrS) && v(w, 'stroje')) stroje.set(nrS, strojeZTekstu(v(w, 'stroje')));
     if (!kadry.has(nrK)) kadry.set(nrK, { nr: nrK, ujecie: '', miejsce: '', wKadrze: [], gra: [], rekwizyty: [], opis: '', kwestie: [] });
     const kd = kadry.get(nrK);
     // cechy kadru – pierwsza niepusta wartość
@@ -76,13 +86,14 @@ export function scenariuszZTabeli(tabela) {
     for (const g of graZTekstu(v(w, 'gra'))) if (!kd.gra.some((x) => bez(x.imie) === bez(g.imie))) kd.gra.push(g);
     if (v(w, 'tekst') || v(w, 'postac')) kd.kwestie.push({ postac: v(w, 'postac'), tekst: v(w, 'tekst'), rodzaj: v(w, 'rodzaj') || (v(w, 'postac') ? 'mowa' : 'narracja') });
   }
-  return [...strony.entries()].sort((a, b) => a[0] - b[0]).map(([nr, kadry]) => ({ nr, kadry: [...kadry.values()].sort((a, b) => a.nr - b.nr) }));
+  return [...strony.entries()].sort((a, b) => a[0] - b[0]).map(([nr, kadry]) => ({ nr, stroje: stroje.get(nr) || [], kadry: [...kadry.values()].sort((a, b) => a.nr - b.nr) }));
 }
 
 // Struktura → wiersze tabeli (brakujące kolumny dochodzą; inne kolumny tabeli, np. tekst_en, zostają w wierszach kwestii
 // o tym samym miejscu – po kolejności kwestii w kadrze).
 export function scenariuszDoTabeli(tabela, strony) {
-  for (const n of KOLUMNY_SCENARIUSZA) {
+  const zeStrojami = strony.some((s) => (s.stroje || []).length);
+  for (const n of [...KOLUMNY_SCENARIUSZA, ...(zeStrojami ? [KOLUMNA_STROJOW] : [])]) {
     const k = indeksyKolumn(tabela);
     const pole = Object.keys(WARIANTY).find((p) => WARIANTY[p].includes(bez(n)));
     if (k[pole] < 0) { tabela.kolumny.push(n); tabela.wiersze.forEach((w) => w.push('')); }
@@ -105,7 +116,7 @@ export function scenariuszDoTabeli(tabela, strony) {
         while (r.length < tabela.kolumny.length) r.push('');
         r[k.strona] = String(s.nr); r[k.kadr] = String(kd.nr); r[k.ujecie] = kd.ujecie || ''; r[k.miejsce] = kd.miejsce || '';
         r[k.wKadrze] = (kd.wKadrze || []).join(', '); r[k.gra] = graDoTekstu(kd.gra); r[k.rekwizyty] = (kd.rekwizyty || []).join(', '); r[k.opis] = kd.opis || '';
-        r[k.postac] = q.postac || ''; r[k.tekst] = q.tekst || ''; r[k.rodzaj] = q.tekst || q.postac ? (q.rodzaj || 'mowa') : '';
+        if (k.stroje >= 0) r[k.stroje] = strojeDoTekstu(s.stroje); r[k.postac] = q.postac || ''; r[k.tekst] = q.tekst || ''; r[k.rodzaj] = q.tekst || q.postac ? (q.rodzaj || 'mowa') : '';
         wiersze.push(r);
       });
     }

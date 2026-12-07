@@ -403,18 +403,42 @@ export function planKadrowStrony() {
   // kadr z obrazem z AI: opis, z którego powstał (D11 – „jeszcze raz” bez składania od nowa)
   return { nr, pozycje: plan.map((x, i) => ({ ...x, obiekt: kadry[i], poprzedni: kadry[i]?.zasob ? p.zasoby[kadry[i].zasob]?.ai?.opis || '' : '' })) };
 }
+// Czy obraz jest pusty (#443): nie wczytuje się albo prawie cały jest biały lub przezroczysty – model czasem oddaje
+// pustą kartkę zamiast kadru. Próbka 32 × 32 piksele.
+export async function obrazPusty(dataUrl) {
+  try {
+    const img = new Image();
+    img.src = dataUrl;
+    await img.decode();
+    const c = document.createElement('canvas');
+    c.width = 32; c.height = 32;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(img, 0, 0, 32, 32);
+    const d = g.getImageData(0, 0, 32, 32).data;
+    let tresc = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 16 && Math.min(d[i], d[i + 1], d[i + 2]) < 240) tresc += 1;
+    return tresc < 0.02 * 32 * 32;
+  } catch { return true; }
+}
 // Rysowanie kadrów po kolei (okno [Rysuj kadry] i czat AI): obrazy wzorcowe kart, styl projektu, proporcje kadru.
+// Kadr, który po rysowaniu nie ma obrazu albo ma pusty, to błąd – nie sukces (#443).
 export async function rysujPozycje(pozycje, { jakosc = 'szkic', postep = () => {}, wynik = { zl: 0, gotowe: 0 } } = {}) {
+  const puste = [];
   for (const x of pozycje) {
     postep(wynik.gotowe + 1);
-    const wzorce = (await Promise.all([...x.postacie.map((q) => q.obraz), x.miejsce?.obraz, ...(x.rekwizyty || []).map((r) => r.obraz)].filter(Boolean).map(wzorzecKarty))).filter(Boolean);
+    const wzorce = (await Promise.all(x.obrazy.map(wzorzecKarty))).filter(Boolean);
     const o = x.obiekt;
     const w = await generujIWstaw({ opis: x.opis, jakosc, proporcja: proporcjaRamki(o.width * o.scaleX, o.height * o.scaleY), cel: o, wzorce, styl: stylProjektu(stan.projekt), potwierdzono: true });
-    wynik.zl += w.zl; wynik.gotowe += 1;
+    wynik.zl += w.zl;
+    const wRamce = o.zasob === w.id || edytor.canvas?.getObjects().some((q) => q.zasob === w.id);
+    if (!wRamce || await obrazPusty(await dataUrlZasobu(stan.projekt, w.id).catch(() => ''))) { puste.push(x.kadr); continue; }
+    wynik.gotowe += 1;
   }
+  wynik.puste = puste;
+  if (puste.length) throw new Error(t('komiks.kadryPuste', { kadry: puste.join(', '), zl: opisKosztu(wynik.zl, biezacyJezyk()) }));
   return wynik;
 }
-export const szacujPozycje = (pozycje, jakosc = 'szkic') => pozycje.reduce((a, x) => a + szacujObraz({ ...JAKOSCI_OBRAZU[jakosc], znakiOpisu: x.opis.length + 300, wzorce: x.postacie.filter((q) => q.obraz).length + (x.miejsce?.obraz ? 1 : 0) + (x.rekwizyty || []).filter((r) => r.obraz).length }), 0);
+export const szacujPozycje = (pozycje, jakosc = 'szkic') => pozycje.reduce((a, x) => a + szacujObraz({ ...JAKOSCI_OBRAZU[jakosc], znakiOpisu: x.opis.length + 300, wzorce: x.obrazy.length }), 0);
 
 // Cała strona komiksu jednym obrazem (C3, E5): jeden obraz z ramkami kadrów narysowanymi przez AI – taniej niż kadr po
 // kadrze i spójniej (jedno światło, jedna kreska). Opisy kadrów w kolejności czytania, układ rzędów z kadrów strony,
@@ -433,7 +457,7 @@ export async function rysujCalaStrone(pozycje, opisy, { jakosc = 'szkic' } = {})
   zapiszBiezacyCel();
   const strona = stan.projekt.strony[stan.indeks];
   const { szerokosc_mm: w, wysokosc_mm: h, spad_mm: spad = 0 } = biezacaSekcja().wydruk;
-  const imiona = [...new Set(pozycje.flatMap((x) => [...x.postacie.map((q) => q.obraz), x.miejsce?.obraz, ...(x.rekwizyty || []).map((r) => r.obraz)]).filter(Boolean))].slice(0, 6);
+  const imiona = [...new Set(pozycje.flatMap((x) => x.obrazy))].slice(0, 6);
   const wzorce = (await Promise.all(imiona.map(wzorzecKarty))).filter(Boolean);
   const wynik = await generujIWstaw({ opis: opisCalejStrony(pozycje, opisy), jakosc, proporcja: proporcjaRamki(w + 2 * spad, h + 2 * spad), wzorce, styl: stylProjektu(stan.projekt), naStrone: false, potwierdzono: true });
   const blob = await (await fetch(await dataUrlZasobu(stan.projekt, wynik.id))).blob();
@@ -465,11 +489,11 @@ export function oknoRysujKadry() {
     const j = JAKOSCI_OBRAZU[f.elements.jakosc.value];
     if (f.elements.cala.checked) {
       // jeden obraz: wszystkie opisy, wzorce wszystkich postaci i miejsc
-      const zl = szacujObraz({ ...j, znakiOpisu: pozycje.reduce((a, x, i) => a + f.elements[`o${i}`].value.length, 400), wzorce: Math.min(6, new Set(pozycje.flatMap((x) => [...x.postacie.map((q) => q.obraz), x.miejsce?.obraz, ...(x.rekwizyty || []).map((r) => r.obraz)]).filter(Boolean)).size) });
+      const zl = szacujObraz({ ...j, znakiOpisu: pozycje.reduce((a, x, i) => a + f.elements[`o${i}`].value.length, 400), wzorce: Math.min(6, new Set(pozycje.flatMap((x) => x.obrazy)).size) });
       dlg.querySelector('.koszt-ai').textContent = t('komiks.rysujKosztStrony', { zl: opisKosztu(zl, biezacyJezyk()) });
       return;
     }
-    const zl = wybrane().reduce((a, i) => a + szacujObraz({ ...j, znakiOpisu: f.elements[`o${i}`].value.length + 300, wzorce: pozycje[i].postacie.filter((q) => q.obraz).length + (pozycje[i].miejsce?.obraz ? 1 : 0) + (pozycje[i].rekwizyty || []).filter((r) => r.obraz).length }), 0);
+    const zl = wybrane().reduce((a, i) => a + szacujObraz({ ...j, znakiOpisu: f.elements[`o${i}`].value.length + 300, wzorce: pozycje[i].obrazy.length }), 0);
     dlg.querySelector('.koszt-ai').textContent = t('komiks.rysujKoszt', { ile: wybrane().length, zl: opisKosztu(zl, biezacyJezyk()) });
   };
   f.addEventListener('change', policz);

@@ -3,14 +3,14 @@
 // formularz jednej karty. Dane w zwykłych tabelach projektu (js/postacie.js) – widać je też w oknie Dane, a AI
 // składa z nich opisy do obrazów. Kolor dymka postaci dostają dymki z [Ustaw dymki].
 
-import { karty, zapiszKarte, usunKarte, RODZAJE_KART } from '../postacie.js';
+import { karty, zapiszKarte, usunKarte, RODZAJE_KART, strojePostaci } from '../postacie.js';
 import { przyjmijPlik, poNazwie } from '../obrazy-projektu.js';
 import { adresZasobu } from '../zasoby.js';
 import { zapiszBiezacyCel, zaplanujZapis } from './zapis.js';
 import { $, powiadom, potwierdz } from '../ui.js';
 import { stan } from './kontekst.js';
 import { t, biezacyJezyk } from '../jezyk.js';
-import { STYLE_RYSUNKOW, STYL_DOMYSLNY, stylProjektu, opisWzorcaPostaci, opisWzorcaMiejsca, opisWzorcaRekwizytu } from '../komiks-ai.js';
+import { STYLE_RYSUNKOW, STYL_DOMYSLNY, stylProjektu, opisWzorcaPostaci, opisWzorcaMiejsca, opisWzorcaRekwizytu, opisTwarzyPostaci, opisArkuszaPostaci, opisWzorcaStroju } from '../komiks-ai.js';
 import { generujIWstaw } from './generuj-obraz.js';
 import { JAKOSCI_OBRAZU, szacujObraz, opisKosztu } from '../ai-koszty.js';
 
@@ -33,12 +33,14 @@ const POLA = {
     ['pora', 'komiks.pora', 'komiks.poraPrzyklad'], ['swiatlo', 'komiks.swiatlo', 'komiks.swiatloPrzyklad']],
   rekwizyty: [['nazwa', 'komiks.rekwizyt', 'komiks.rekwizytPrzyklad'], ['opis', 'komiks.opisRekwizytu', 'komiks.opisRekwizytuPrzyklad', true],
     ['czyj', 'komiks.czyj', 'komiks.czyjPrzyklad']],
+  stroje: [['nazwa', 'komiks.stroj', 'komiks.strojPrzyklad'], ['opis', 'komiks.opisStroju', 'komiks.opisStrojuPrzyklad', true]],
 };
 // Napisy zależne od rodzaju karty.
 const NAPISY = {
   postacie: { dodaj: 'komiks.dodajPostac', naglowek: 'komiks.postacie', nowa: 'komiks.nowaPostac', obraz: 'komiks.obrazPostaciOpis' },
   miejsca: { dodaj: 'komiks.dodajMiejsce', naglowek: 'komiks.miejsca', nowa: 'komiks.noweMiejsce', obraz: 'komiks.obrazMiejscaOpis' },
   rekwizyty: { dodaj: 'komiks.dodajRekwizyt', naglowek: 'komiks.rekwizyty', nowa: 'komiks.nowyRekwizyt', obraz: 'komiks.obrazRekwizytuOpis' },
+  stroje: { dodaj: 'komiks.dodajStroj', naglowek: 'komiks.stroje', nowa: 'komiks.nowyStroj', obraz: 'komiks.obrazStrojuOpis' },
 };
 const OPIS_WZORCA = { postacie: opisWzorcaPostaci, miejsca: opisWzorcaMiejsca, rekwizyty: opisWzorcaRekwizytu };
 const PROPORCJA_WZORCA = { postacie: '3:4', miejsca: '4:3', rekwizyty: '1:1' };
@@ -57,6 +59,39 @@ const miniatura = (nazwa) => {
   const adres = id ? adresZasobu(stan.projekt.zasoby[id]) : null;
   return adres ? el('img', { src: adres, alt: '' }) : el('span', { class: 'bez-obrazu', 'aria-hidden': 'true' });
 };
+
+// Pole obrazu karty: podgląd, plik z urządzenia, rysowanie z AI (opis z pól karty, styl projektu). ai: [[napis, akcja,
+// () => opis, proporcja]] – np. „Narysuj z opisu” i „Narysuj arkusz postaci” (#443).
+function poleObrazu(k, pole, { etykieta, opis, sprawdz, ai = [] }) {
+  const podglad = el('div', { class: 'obraz-karty' }, miniatura(k[pole]));
+  const plik = el('input', { type: 'file', accept: 'image/*', hidden: true, name: pole === 'obraz' ? 'plik' : `plik-${pole}` });
+  const wybierz = el('button', { type: 'button', class: 'przycisk', 'data-akcja-karty': pole === 'obraz' ? 'obraz' : `${pole}-plik`, tekst: t(k[pole] ? 'komiks.zmienObraz' : 'komiks.wybierzObraz') });
+  const ustaw = (nazwa) => { k[pole] = nazwa; podglad.replaceChildren(miniatura(nazwa)); wybierz.textContent = t('komiks.zmienObraz'); };
+  wybierz.addEventListener('click', () => plik.click());
+  plik.addEventListener('change', async () => {
+    const p = plik.files?.[0];
+    if (!p) return;
+    if (!p.type.startsWith('image/')) { powiadom(t('edytorStart.toNieJestPlik'), true); return; }
+    ustaw((await przyjmijPlik(stan.projekt, p, p.name)).nazwa);
+  });
+  const przyciskiAi = ai.map(([napis, akcja, opisAi, proporcja]) => {
+    const b = el('button', { type: 'button', class: 'przycisk', 'data-akcja-karty': akcja, tekst: t(napis) });
+    b.title = t('komiks.narysujZOpisuKoszt', { zl: opisKosztu(szacujObraz({ ...JAKOSCI_OBRAZU.szkic, znakiOpisu: 500 }), biezacyJezyk()) });
+    import('./sejf-ai.js').then(({ maKluczGemini }) => maKluczGemini()).then((ma) => { if (!ma) { b.disabled = true; b.title = t('aiMenu.brakKluczaOpis'); } }); // F3
+    b.addEventListener('click', async () => {
+      if (!sprawdz()) return;
+      b.disabled = true; b.textContent = t('aiObraz.trwa');
+      try {
+        const w = await generujIWstaw({ opis: opisAi(), jakosc: 'szkic', proporcja, styl: stylProjektu(stan.projekt), naStrone: false, potwierdzono: true });
+        ustaw(w.nazwa);
+        powiadom(t('aiObraz.gotowe', { zl: opisKosztu(w.zl, biezacyJezyk()) }));
+      } catch (er) { powiadom(er.message, true); } finally { b.disabled = false; b.textContent = t(napis); }
+    });
+    return b;
+  });
+  return el('div', { class: 'pole', 'data-pole-obrazu': pole }, el('span', { tekst: t(etykieta) }), el('div', { class: 'rzad' }, podglad, wybierz, ...przyciskiAi, plik),
+    el('span', { class: 'ciche', tekst: t(opis) }));
+}
 
 function lista(dlg) {
   dlg.replaceChildren();
@@ -95,12 +130,12 @@ function lista(dlg) {
   dlg.append(f);
 }
 
-function formularz(dlg, rodzaj, karta) {
+function formularz(dlg, rodzaj, karta, rodzic = null) {
   dlg.replaceChildren();
   const k = { ...(karta || {}) };
   const f = el('form', { method: 'dialog', class: 'formularz', 'data-rodzaj': rodzaj });
-  const tytul = karta ? (rodzaj === 'postacie' ? k.imie : k.nazwa) : t(NAPISY[rodzaj].nowa);
-  f.append(el('h2', { tekst: tytul }));
+  const tytul = karta?.wiersz != null ? (rodzaj === 'postacie' ? k.imie : k.nazwa) : t(NAPISY[rodzaj].nowa);
+  f.append(el('h2', { tekst: tytul }), rodzaj === 'stroje' ? el('p', { class: 'ciche', tekst: t('komiks.strojPostaci', { imie: k.postac }) }) : null);
   for (const [pole, etyk, przyklad, dlugie] of POLA[rodzaj]) {
     const wej = dlugie ? el('textarea', { name: pole, rows: '3' }) : el('input', { name: pole, type: 'text' });
     wej.value = k[pole] || '';
@@ -108,67 +143,82 @@ function formularz(dlg, rodzaj, karta) {
     if (pole === RODZAJE_KART[rodzaj].pola[0]) wej.required = true;
     f.append(el('label', { class: 'pole' }, el('span', { tekst: t(etyk) }), wej));
   }
-  // Obraz wzorcowy: plik z urządzenia trafia do obrazów projektu.
-  const podglad = el('div', { class: 'obraz-karty' }, miniatura(k.obraz));
-  const plik = el('input', { type: 'file', accept: 'image/*', hidden: true, name: 'plik' });
-  const wybierz = el('button', { type: 'button', class: 'przycisk', 'data-akcja-karty': 'obraz', tekst: t(k.obraz ? 'komiks.zmienObraz' : 'komiks.wybierzObraz') });
-  wybierz.addEventListener('click', () => plik.click());
-  plik.addEventListener('change', async () => {
-    const p = plik.files?.[0];
-    if (!p) return;
-    if (!p.type.startsWith('image/')) { powiadom(t('edytorStart.toNieJestPlik'), true); return; }
-    const { nazwa } = await przyjmijPlik(stan.projekt, p, p.name);
-    k.obraz = nazwa;
-    podglad.replaceChildren(miniatura(nazwa));
-    wybierz.textContent = t('komiks.zmienObraz');
-  });
-  // Obraz wzorcowy z opisu (C2, #374): Gemini rysuje postać (miejsce) z pól karty w stylu projektu.
-  const zAi = el('button', { type: 'button', class: 'przycisk', 'data-akcja-karty': 'obraz-ai', tekst: t('komiks.narysujZOpisu') });
-  zAi.title = t('komiks.narysujZOpisuKoszt', { zl: opisKosztu(szacujObraz({ ...JAKOSCI_OBRAZU.szkic, znakiOpisu: 500 }), biezacyJezyk()) });
-  import('./sejf-ai.js').then(({ maKluczGemini }) => maKluczGemini()).then((ma) => { if (!ma) { zAi.disabled = true; zAi.title = t('aiMenu.brakKluczaOpis'); } }); // F3
-  zAi.addEventListener('click', async () => {
-    for (const [pole] of POLA[rodzaj]) k[pole] = f.elements[pole].value;
-    if (!k[RODZAJE_KART[rodzaj].pola[0]]) { f.elements[RODZAJE_KART[rodzaj].pola[0]].reportValidity(); return; }
-    zAi.disabled = true; zAi.textContent = t('aiObraz.trwa');
-    try {
-      const w = await generujIWstaw({ opis: OPIS_WZORCA[rodzaj](k, biezacyJezyk()), jakosc: 'szkic', proporcja: PROPORCJA_WZORCA[rodzaj], styl: stylProjektu(stan.projekt), naStrone: false, potwierdzono: true });
-      k.obraz = w.nazwa;
-      podglad.replaceChildren(miniatura(w.nazwa));
-      wybierz.textContent = t('komiks.zmienObraz');
-      powiadom(t('aiObraz.gotowe', { zl: opisKosztu(w.zl, biezacyJezyk()) }));
-    } catch (er) { powiadom(er.message, true); } finally { zAi.disabled = false; zAi.textContent = t('komiks.narysujZOpisu'); }
-  });
-  f.append(el('div', { class: 'pole' }, el('span', { tekst: t('komiks.obrazWzorcowy') }), el('div', { class: 'rzad' }, podglad, wybierz, zAi, plik),
-    el('span', { class: 'ciche', tekst: t(NAPISY[rodzaj].obraz) })));
+  const czytajPola = () => { for (const [pole] of POLA[rodzaj]) k[pole] = f.elements[pole].value; };
+  const sprawdzNazwe = () => {
+    czytajPola();
+    if (k[RODZAJE_KART[rodzaj].pola[0]]) return true;
+    f.elements[RODZAJE_KART[rodzaj].pola[0]].reportValidity();
+    return false;
+  };
+  if (rodzaj === 'postacie') {
+    // #443: cała postać (strój domyślny, najlepiej arkusz postaci) i osobno twarz – twarz trzyma tożsamość.
+    f.append(poleObrazu(k, 'obraz', { etykieta: 'komiks.calaPostac', opis: 'komiks.calaPostacOpis', sprawdz: sprawdzNazwe,
+      ai: [['komiks.narysujZOpisu', 'obraz-ai', () => opisWzorcaPostaci(k, biezacyJezyk()), '3:4'], ['komiks.narysujArkusz', 'arkusz', () => opisArkuszaPostaci(k, null, biezacyJezyk()), '16:9']] }));
+    f.append(poleObrazu(k, 'twarz', { etykieta: 'komiks.twarz', opis: 'komiks.twarzOpis', sprawdz: sprawdzNazwe,
+      ai: [['komiks.narysujZOpisu', 'twarz-ai', () => opisTwarzyPostaci(k, biezacyJezyk()), '1:1']] }));
+  } else if (rodzaj === 'stroje') {
+    const postac = karty(stan.projekt, 'postacie').find((x) => x.imie === k.postac) || { imie: k.postac };
+    const stroj = () => ({ nazwa: k.nazwa, opis: k.opis });
+    f.append(poleObrazu(k, 'obraz', { etykieta: 'komiks.obrazWzorcowy', opis: NAPISY[rodzaj].obraz, sprawdz: sprawdzNazwe,
+      ai: [['komiks.narysujArkusz', 'arkusz', () => opisArkuszaPostaci(postac, stroj(), biezacyJezyk()), '16:9'], ['komiks.narysujZOpisu', 'obraz-ai', () => opisWzorcaStroju(postac, stroj(), biezacyJezyk()), '3:4']] }));
+  } else {
+    f.append(poleObrazu(k, 'obraz', { etykieta: 'komiks.obrazWzorcowy', opis: NAPISY[rodzaj].obraz, sprawdz: sprawdzNazwe,
+      ai: [['komiks.narysujZOpisu', 'obraz-ai', () => OPIS_WZORCA[rodzaj](k, biezacyJezyk()), PROPORCJA_WZORCA[rodzaj]]] }));
+  }
   if (rodzaj === 'postacie') {
     const kolor = el('input', { type: 'color', name: 'kolor' });
     kolor.value = /^#[0-9a-f]{6}$/i.test(k.kolor) ? k.kolor : '#ffffff';
     f.append(el('label', { class: 'pole' }, el('span', { tekst: t('komiks.kolorDymka') }), kolor, el('span', { class: 'ciche', tekst: t('komiks.kolorDymkaOpis') })));
+    // Stroje postaci (#443): lista – nazwa, opis, własny obraz wzorcowy; pierwszy jest domyślny.
+    const stroje = el('div', { class: 'karty-komiksu stroje-postaci', 'data-rodzaj': 'stroje' });
+    if (karta) {
+      for (const st of strojePostaci(stan.projekt, karta.imie)) {
+        const b = el('button', { type: 'button', class: 'karta-komiksu', 'data-wiersz': String(st.wiersz) }, miniatura(st.obraz), el('b', { tekst: st.nazwa }), st.opis ? el('span', { class: 'ciche', tekst: st.opis }) : null);
+        b.addEventListener('click', () => { zapiszPostac(); formularz(dlg, 'stroje', st, k); });
+        stroje.append(b);
+      }
+      const dodaj = el('button', { type: 'button', class: 'karta-komiksu dodaj', 'data-akcja-karty': 'dodaj-stroje' }, el('span', { class: 'plus', 'aria-hidden': 'true', tekst: '+' }), el('b', { tekst: t('komiks.dodajStroj') }));
+      dodaj.addEventListener('click', () => { if (!zapiszPostac()) return; formularz(dlg, 'stroje', { postac: k.imie }, k); });
+      stroje.append(dodaj);
+    }
+    f.append(el('div', { class: 'pole' }, el('span', { tekst: t('komiks.stroje') }), karta ? stroje : null, el('span', { class: 'ciche', tekst: t(karta ? 'komiks.strojeOpis' : 'komiks.strojePoZapisie') })));
   }
   const przyciski = el('div', { class: 'przyciski-dialogu' });
-  if (karta) {
+  if (karta?.wiersz != null) {
     const usun = el('button', { type: 'button', class: 'przycisk niebezpieczny', 'data-akcja-karty': 'usun', tekst: t('komiks.usunKarte') });
     usun.addEventListener('click', async () => {
       if (!await potwierdz(t('komiks.usunKarte'), t('komiks.usunKartePytanie', { nazwa: tytul }), t('komiks.usunKarte'), true)) return;
       zapiszBiezacyCel();
       usunKarte(stan.projekt, rodzaj, karta.wiersz);
       zaplanujZapis();
-      lista(dlg);
+      wroc();
     });
     przyciski.append(usun);
   }
+  const wroc = () => { if (rodzaj === 'stroje' && rodzic) { const p = karty(stan.projekt, 'postacie').find((x) => x.imie === rodzic.imie); formularz(dlg, 'postacie', p || null); } else lista(dlg); };
   const wstecz = el('button', { type: 'button', class: 'przycisk', tekst: t('komiks.wstecz') });
-  wstecz.addEventListener('click', () => lista(dlg));
+  wstecz.addEventListener('click', wroc);
   przyciski.append(wstecz, el('button', { class: 'przycisk glowny', type: 'submit', value: 'zapisz', tekst: t('komiks.zapiszKarte') }));
   f.append(przyciski);
-  f.addEventListener('submit', (e) => {
-    e.preventDefault();
-    for (const [pole] of POLA[rodzaj]) k[pole] = f.elements[pole].value;
+  // Zapis karty; przy zmianie imienia postaci jej stroje idą za nią (#443).
+  let wiersz = karta ? karta.wiersz : null;
+  function zapiszPostac() {
+    if (!f.reportValidity()) return false;
+    czytajPola();
     if (rodzaj === 'postacie') k.kolor = f.elements.kolor.value.toLowerCase() === '#ffffff' ? '' : f.elements.kolor.value.toLowerCase();
     zapiszBiezacyCel();
-    zapiszKarte(stan.projekt, rodzaj, { ...k, wiersz: karta ? karta.wiersz : null }, { nazwa: t(NAPISY[rodzaj].naglowek) });
+    if (rodzaj === 'postacie' && karta && karta.imie !== k.imie) {
+      for (const st of strojePostaci(stan.projekt, karta.imie)) zapiszKarte(stan.projekt, 'stroje', { ...st, postac: k.imie });
+    }
+    wiersz = zapiszKarte(stan.projekt, rodzaj, { ...k, wiersz }, { nazwa: t(NAPISY[rodzaj].naglowek) });
+    if (karta) karta.imie = k.imie;
     zaplanujZapis();
-    lista(dlg);
+    return true;
+  }
+  f.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!zapiszPostac()) return;
+    wroc();
   });
   dlg.append(f);
   f.querySelector('input, textarea')?.focus();

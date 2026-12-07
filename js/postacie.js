@@ -9,12 +9,13 @@ const bez = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').repl
 export const RODZAJE_KART = {
   postacie: {
     nazwa: 'Postacie',
-    kolumny: ['imię', 'wygląd', 'znak rozpoznawczy', 'charakter', 'obraz', 'kolor dymka'],
-    pola: ['imie', 'wyglad', 'znak', 'charakter', 'obraz', 'kolor'],
+    // obraz – cała postać (strój domyślny), twarz – zbliżenie twarzy (#443: twarz trzyma tożsamość, cała postać strój)
+    kolumny: ['imię', 'wygląd', 'znak rozpoznawczy', 'charakter', 'obraz', 'kolor dymka', 'twarz'],
+    pola: ['imie', 'wyglad', 'znak', 'charakter', 'obraz', 'kolor', 'twarz'],
     // warianty nazw kolumn (pl, en, uk) – po pierwszym rozpoznaje się tabelę
     warianty: [['imie', 'postac', 'name', 'character', "ім'я", 'імя', 'персонаж'], ['wyglad', 'appearance', 'look', 'вигляд'],
       ['znak rozpoznawczy', 'znak', 'trait', 'feature', 'прикмета'], ['charakter', 'personality', 'характер'], ['obraz', 'image', 'зображення'],
-      ['kolor dymka', 'kolor', 'bubble colour', 'bubble color', 'colour', 'color', 'колір']],
+      ['kolor dymka', 'kolor', 'bubble colour', 'bubble color', 'colour', 'color', 'колір'], ['twarz', 'obraz twarzy', 'face', 'face image', 'обличчя']],
   },
   miejsca: {
     nazwa: 'Miejsca',
@@ -30,6 +31,14 @@ export const RODZAJE_KART = {
     kolumny: ['rekwizyt', 'opis', 'czyj', 'obraz'],
     pola: ['nazwa', 'opis', 'czyj', 'obraz'],
     warianty: [['rekwizyt', 'przedmiot', 'prop', 'item', 'реквізит', 'предмет'], ['opis', 'description', 'опис'], ['czyj', 'wlasciciel', 'owner', 'чий', 'власник'], ['obraz', 'image', 'зображення']],
+  },
+  // Stroje postaci (#443): jedna postać i jej twarz, kilka ubrań. Każdy strój – nazwa, czyj (imię postaci), opis
+  // i własny obraz wzorcowy (cała postać w tym stroju, najlepiej arkusz postaci). Pierwszy strój postaci jest domyślny.
+  stroje: {
+    nazwa: 'Stroje',
+    kolumny: ['strój', 'postać', 'opis', 'obraz'],
+    pola: ['nazwa', 'postac', 'opis', 'obraz'],
+    warianty: [['stroj', 'ubranie', 'costume', 'outfit', 'костюм', 'одяг'], ['postac', 'czyj', 'character', 'персонаж'], ['opis', 'description', 'опис'], ['obraz', 'image', 'зображення']],
   },
 };
 
@@ -92,4 +101,16 @@ export function usunKarte(projekt, rodzaj, wiersz) {
 export function kolorPostaci(projekt, imie) {
   const c = karty(projekt, 'postacie').find((x) => bez(x.imie) === bez(imie));
   return c && /^#[0-9a-f]{6}$/i.test(c.kolor) ? c.kolor.toLowerCase() : null;
+}
+
+// Stroje postaci (#443) w kolejności z tabeli – pierwszy jest domyślny.
+export const strojePostaci = (projekt, imie) => karty(projekt, 'stroje').filter((x) => bez(x.postac) === bez(imie));
+// Strój postaci w kadrze: wybrany w kadrze, domyślny strony, pierwszy z karty; null – postać bez strojów.
+export function strojPostaci(projekt, imie, ...wybory) {
+  const lista = strojePostaci(projekt, imie);
+  for (const w of wybory) {
+    const s = w && lista.find((x) => bez(x.nazwa) === bez(w));
+    if (s) return s;
+  }
+  return lista[0] || null;
 }

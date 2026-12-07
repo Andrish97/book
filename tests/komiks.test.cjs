@@ -241,8 +241,8 @@ test('komiks: karty postaci i miejsc – dodanie z obrazem i kolorem dymka, tabe
   await dlg.locator('.karty-komiksu[data-rodzaj="miejsca"] .karta-komiksu:not(.dodaj)').waitFor();
   const tabele = await strona.evaluate(() => window.seriodruk.stan.projekt.tabele.map((tb) => ({ nazwa: tb.nazwa, kolumny: tb.kolumny, wiersze: tb.wiersze })));
   const postacie = tabele.find((x) => x.nazwa === 'Postacie');
-  assert.deepEqual(postacie.kolumny, ['imię', 'wygląd', 'znak rozpoznawczy', 'charakter', 'obraz', 'kolor dymka']);
-  assert.deepEqual(postacie.wiersze, [['Ala', '8 lat, rude warkocze', 'żółty plecak', '', 'ala.png', '#ffeeaa']]);
+  assert.deepEqual(postacie.kolumny, ['imię', 'wygląd', 'znak rozpoznawczy', 'charakter', 'obraz', 'kolor dymka', 'twarz']);
+  assert.deepEqual(postacie.wiersze, [['Ala', '8 lat, rude warkocze', 'żółty plecak', '', 'ala.png', '#ffeeaa', '']]);
   assert.deepEqual(tabele.find((x) => x.nazwa === 'Miejsca').wiersze[0].slice(0, 2), ['Rynek', 'brukowany plac z fontanną']);
   assert.equal(await strona.evaluate(() => Object.values(window.seriodruk.stan.projekt.zasoby).some((z) => z.nazwa === 'ala.png')), true, 'obraz wzorcowy w obrazach projektu');
   await dlg.locator('button[value="zamknij"]').click();

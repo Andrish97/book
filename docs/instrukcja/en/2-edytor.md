@@ -948,6 +948,7 @@ pay Google, and Makietka shows the cost before every generation.
 - **Again:** select the frame with the AI image and again [AI ▾] → **Image from a description…**. The window has
   the description the current image was made from – change what you like in it, or generate unchanged. Earlier
   versions stay in **Project images** – go back to them with one choice (→ 7.5).
+- **Remove text from image:** select the frame with a picture and choose [AI ▾] → **Remove text from image** – the AI paints over letters, signs and bubbles, the rest of the picture stays (about 0.15 zł). AI pictures should have no text at all – every description says so; you add text with speech bubbles.
 - **Fix the current picture:** select the frame with a picture (from AI or your own) and choose [AI ▾] → **Fix the
   picture in the frame…** – or in the **Image from a description…** window answer the question **What to do with the picture in the frame**. Choose **Fix the current picture – describe only the change** and write just the
   change, e.g. “give the girl a red hat” or “make it evening”. The AI gets the current picture and changes only what
@@ -1472,8 +1473,11 @@ In each panel:
 | **Place** | A place from the cards (step 2) – its description and image become the panel's background. |
 | **Characters in the panel** | Tick the characters visible in the panel, including those who say nothing (those who speak are ticked automatically). For each character in the panel choose an **emotion** (joy, sadness, anger, fear, surprise, curiosity, calm, tiredness) and type **what they are doing**, e.g. “running, waving”. The AI then draws the character with that expression and in that motion. |
 | **Props in the panel** | Objects from the prop cards visible in the panel (e.g. **Parcel**). Their description and reference image go to the AI. |
+| **Costume** | For a character with costumes (step 2): which costume they wear in this panel. **as on the page** – the costume set for the whole page. |
 | **What the panel shows** | Briefly, e.g. “Ala runs down the lane, houses behind her”. It does not go on the page – it is a description for the artist or the AI. |
 | **Lines** | [+ Line]: **Who speaks** (a character from the cards or **Caption**), **Bubble kind** (speech, thought, shout, whisper) and **Bubble text**. The bin icon deletes the line. |
+
+**Costumes on this page** (at the top of the page when characters have costumes) – each character's default costume on the whole page, so you don't choose it in every panel. Nothing chosen – the first costume from the card.
 
 [+ Panel] adds a panel on the page, [+ Page] – a new script page; the bin icon next to a panel deletes the panel.
 [Save] saves the script. You add characters and places in step 2 – then you pick them here from a list.
@@ -1518,6 +1522,8 @@ it looks the same in every panel (for you, an artist or the AI).
   **Whose (character)** and **Reference image** (the object alone on a white background). In the script you tick it in
   the panel (**Props in the panel**); a prop mentioned in the scene description is used by the AI even without ticking.
   The **Comic** template has a sample **Parcel**.
+- **Face and full figure:** the character card has two pictures. **Face** (close-up) keeps who the character is; **Full figure** – the default costume. Both go to the AI. [Draw character sheet] draws the same character from the front, from the side and in full on one picture – the best reference image.
+- **Costumes:** in the character card (after saving) [+ Add costume] – **Costume** (name, e.g. "pyjamas"), **Costume description** and its own reference image ([Draw character sheet] in this costume or [Draw from description]). One character and their face, several outfits; the first costume is the default. In the script you choose the costume for a page or a panel.
 - **Drawing style** (at the top of the window; each tile shows the same sample scene in that style): **Colourful storybook**,
   **Watercolour**, **Simple cartoon**, **Manga (black and white)**, **Retro comic**, **Pencil sketch**, **European comic
   (clear line)**, **Superhero comic**, **Anime (colour)** or **Paper cut-out** – it applies to all AI images in this
@@ -1570,6 +1576,8 @@ shows the description **the current image was made from** – change one word or
 from the script] goes back to a freshly built description (e.g. after changing the script or a card). Earlier images
 stay in **Project images** (→ 7.5). A small change in one panel (e.g. “Ala should have her eyes closed”) needs no
 redrawing: select the panel → [AI ▾] → **Fix the picture in the frame…** (→ 7.11).
+
+A panel for which the AI returned an empty (white) sheet does not count as drawn – the window and the connector report the error "Panel N came out empty".
 
 **Pictures made elsewhere.** You don't have to draw in Makietka. Pictures from the free Gemini, from Flow, from another
 generator, or your own drawings and scans go in like this:

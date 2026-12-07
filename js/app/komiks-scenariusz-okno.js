@@ -4,7 +4,7 @@
 // i okno Dane (dla zaawansowanych) widzą to samo.
 
 import { scenariuszZTabeli, scenariuszDoTabeli, nazwyUjec, nazwyEmocji } from '../komiks-scenariusz.js';
-import { karty } from '../postacie.js';
+import { karty, strojePostaci } from '../postacie.js';
 import { $, powiadom } from '../ui.js';
 import { ikona } from '../ikony.js';
 import { stan } from './kontekst.js';
@@ -45,6 +45,8 @@ export async function oknoScenariusza() {
   const rekwizyty = karty(stan.projekt, 'rekwizyty').map((k) => k.nazwa);
   const ujecia = nazwyUjec(biezacyJezyk());
   const emocje = nazwyEmocji(biezacyJezyk());
+  // Stroje postaci (#443): tylko postacie, które mają karty strojów.
+  const stroje = new Map(postacie.map((imie) => [imie, strojePostaci(stan.projekt, imie).map((x) => x.nazwa)]).filter(([, l]) => l.length));
   let dlg = $('#dlg-scenariusz');
   if (!dlg) { dlg = el('dialog', { id: 'dlg-scenariusz', class: 'okno-scenariusza' }); document.body.append(dlg); }
   const lista = el('div', { class: 'strony-scenariusza' });
@@ -53,6 +55,19 @@ export async function oknoScenariusza() {
     lista.replaceChildren();
     for (const s of strony) {
       const sekcja = el('section', { class: 'strona-scenariusza', 'data-strona': String(s.nr) }, el('h3', { tekst: t('scenariusz.strona', { nr: s.nr }) }));
+      // Stroje na całej stronie (#443) – żeby nie wybierać stroju w każdym kadrze; kadr może go zmienić.
+      if (stroje.size) {
+        s.stroje ||= [];
+        const wiersz = el('div', { class: 'w-kadrze stroje-strony', role: 'group', 'aria-label': t('scenariusz.strojeStrony') }, el('span', { class: 'ciche', tekst: `${t('scenariusz.strojeStrony')}:` }));
+        for (const [imie, lista] of stroje) {
+          const obecny = s.stroje.find((x) => x.imie.toLowerCase() === imie.toLowerCase())?.stroj || '';
+          const w = wybor('stroj-strony', [['', t('scenariusz.strojPierwszy', { stroj: lista[0] })], ...lista.map((x) => [x, x])], obecny, t('scenariusz.strojStrony', { imie }));
+          w.dataset.postac = imie;
+          w.addEventListener('change', () => { s.stroje = [...s.stroje.filter((x) => x.imie.toLowerCase() !== imie.toLowerCase()), ...(w.value ? [{ imie, stroj: w.value }] : [])]; rysuj(); });
+          wiersz.append(el('label', { class: 'postac-w-kadrze' }, el('span', { tekst: imie }), w));
+        }
+        sekcja.append(wiersz);
+      }
       for (const k of s.kadry) {
         const kadr = el('div', { class: 'kadr-scenariusza', 'data-kadr': String(k.nr) });
         const usunKadr = przycisk('', 'kosz', () => { s.kadry = s.kadry.filter((x) => x !== k); s.kadry.forEach((x, i) => { x.nr = i + 1; }); if (!s.kadry.length) strony = strony.filter((x) => x !== s); rysuj(); }, 'przycisk-ikona maly');
@@ -72,7 +87,7 @@ export async function oknoScenariusza() {
         const jest = (imie) => mowi(imie) || k.wKadrze.some((x) => bezOgonkow(x) === bezOgonkow(imie));
         const graPostaci = (imie) => {
           let g = k.gra.find((x) => bezOgonkow(x.imie) === bezOgonkow(imie));
-          if (!g) { g = { imie, emocja: '', robi: '' }; k.gra.push(g); }
+          if (!g) { g = { imie, emocja: '', stroj: '', robi: '' }; k.gra.push(g); }
           return g;
         };
         const wKadrze = el('div', { class: 'w-kadrze', role: 'group', 'aria-label': t('scenariusz.wKadrze') }, el('span', { class: 'ciche', tekst: `${t('scenariusz.wKadrze')}:` }));
@@ -90,7 +105,15 @@ export async function oknoScenariusza() {
             const robi = el('input', { type: 'text', name: 'robi', placeholder: t('scenariusz.robiPrzyklad'), 'aria-label': t('scenariusz.robi', { imie }) });
             robi.value = g.robi;
             robi.addEventListener('input', () => { g.robi = robi.value; });
-            wiersz.append(em, robi);
+            wiersz.append(em);
+            // strój w tym kadrze (#443): domyślnie ten ze strony (albo pierwszy z karty)
+            if (stroje.has(imie)) {
+              const naStronie = (s.stroje || []).find((x) => x.imie.toLowerCase() === imie.toLowerCase())?.stroj || stroje.get(imie)[0];
+              const st = wybor('stroj', [['', t('scenariusz.strojJakNaStronie', { stroj: naStronie })], ...stroje.get(imie).map((x) => [x, x])], g.stroj || '', t('scenariusz.stroj', { imie }));
+              st.addEventListener('change', () => { g.stroj = st.value; });
+              wiersz.append(st);
+            }
+            wiersz.append(robi);
           }
           wKadrze.append(wiersz);
         }

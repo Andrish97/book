@@ -299,3 +299,6 @@ I asystent jest w 3 miejscach, podejrzewam że niektóre rzeczy też. Trzeba to 
 - „Dlaczego przycisk rozkładówki/jedna strona nie działa” – ✅ na stronie bez pary (pierwsza/ostatnia) przycisk przygaszony z wyjaśnieniem (#440).
 - „Błąd startu: Brak ikony: kadry… oczko nie działa” – ✅ brak ikony nie zatrzymuje startu, samonaprawa pamięci aplikacji przy błędzie startu, oczko niezależne (#441).
 - „Dlaczego przy generowaniu obrazów przez łącznik zawsze prosi o hasło” (hasło do kluczy AI) – ✅ obraz robi najpierw urządzenie z otwartymi kluczami, okno hasła mówi, skąd zlecenie (#442).
+- „Stroje postaci… Wybór stroju w kadrze… Osobne obrazy twarzy i całej postaci… Arkusz postaci z AI” – ✅ (#443).
+- „Sprawdzanie wyniku. Jeśli kadr po rysowaniu jest pusty, narzędzie powinno zgłosić błąd… Mocniejsze opisy ujęć… Napisy w obrazie” – ✅ pusty kadr = błąd, opisy ujęć, [Usuń napisy z obrazu] (#443).
+- „Obrazy nie mogą zawierać tekstu. Tekst będzie dodawany dymkami później” – ✅ twardy zakaz tekstu i dymków w każdym opisie obrazu (#443).

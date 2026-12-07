@@ -17,9 +17,15 @@ import { menuPrzy } from './menu-przycisku.js';
 
 // Dopisek do każdego opisu: obraz na całą ramkę (bez białych marginesów – pomiar C7 pokazał ramki wokół obrazu)
 // i tekst zawsze w Makietce, nigdy w obrazie (plan komiksu – zasady).
-export const BEZ_NAPISOW = 'Full-bleed picture that fills the whole canvas edge to edge – no border, no frame, no white margin. Do not draw any text, letters, words, numbers, shop signs, logos or captions anywhere in the image.';
+export const BEZ_NAPISOW = 'Full-bleed picture that fills the whole canvas edge to edge – no border, no frame, no white margin. NO TEXT IN THE IMAGE: Do not draw any text, letters, words, numbers, shop signs, labels, logos, captions, sound effects, speech bubbles, thought bubbles or caption boxes anywhere in the image – not even unreadable scribbles. All text and speech bubbles are added later in the layout program, so leave those places as plain picture.';
 // Poprawka istniejącego obrazu (plan AI B3): obraz idzie do modelu jako wzorzec, a opis to sama zmiana.
 export const DOPISEK_POPRAWKI = 'Edit the attached image: apply only the change described above and keep everything else – composition, characters, colours, light and style – exactly the same.';
+// Usuń napisy z obrazu (#443): poprawka obrazu w ramce – litery, napisy, szyldy i dymki znikają, reszta zostaje.
+export const USUN_NAPISY = 'Remove every piece of text from the image: letters, words, numbers, signs, labels, captions and any speech bubbles or caption boxes. Paint over those places with the background that would be behind them, so nothing looks erased.';
+export async function usunNapisy(cel = ramka()) {
+  if (!cel?.zasob) throw new Error(t('aiObraz.brakObrazu'));
+  return generujIWstaw({ opis: USUN_NAPISY, proporcja: proporcjaRamki(cel.width * cel.scaleX, cel.height * cel.scaleY), cel, potwierdzono: true, poprawka: cel.zasob });
+}
 export const pelnyOpis = (opis, { styl = '', dopisek = '' } = {}) => [opis.trim(), styl && `Style: ${styl}.`, dopisek, BEZ_NAPISOW].filter(Boolean).join(' ');
 
 // Ramka dla obrazu: zaznaczony kształt (także kadr komiksu) albo obraz; inaczej null.
@@ -177,7 +183,12 @@ export async function menuAi() {
   menuPrzy(b, [
     ...(gemini ? [] : [{ ikona: 'klucz', tekst: t('aiMenu.brakKlucza'), opis: t('aiMenu.brakKluczaOpis'), wartosc: 'brak-klucza', uwaga: true, wykonaj: ustawienia }, '-']),
     { ikona: 'obraz-ai', tekst: t('aiMenu.obraz'), opis: t('aiMenu.obrazOpis'), wartosc: 'obraz', wykonaj: () => oknoGenerowania(), ...bez },
-    ...(zObrazem ? [{ ikona: 'popraw-ai', tekst: t('aiMenu.poprawObraz'), opis: t('aiMenu.poprawObrazOpis'), wartosc: 'popraw-obraz', wykonaj: () => oknoGenerowania({ tryb: 'popraw' }), ...bez }] : []),
+    ...(zObrazem ? [{ ikona: 'popraw-ai', tekst: t('aiMenu.poprawObraz'), opis: t('aiMenu.poprawObrazOpis'), wartosc: 'popraw-obraz', wykonaj: () => oknoGenerowania({ tryb: 'popraw' }), ...bez },
+      { ikona: 'popraw-ai', tekst: t('aiMenu.usunNapisy'), opis: t('aiMenu.usunNapisyOpis', { zl: opisKosztu(szacujObraz({ ...JAKOSCI_OBRAZU.szkic, znakiOpisu: 600, wzorce: 1 }), biezacyJezyk()) }), wartosc: 'usun-napisy', ...bez,
+        wykonaj: async () => {
+          powiadom(t('aiMenu.usuwamNapisy'));
+          try { const w = await usunNapisy(); powiadom(t('aiObraz.gotowe', { zl: opisKosztu(w.zl, biezacyJezyk()) })); } catch (e) { powiadom(e.message, true); }
+        } }] : []),
     { ikona: 'tekst-ai', tekst: t('aiMenu.tekst'), opis: t('aiMenu.tekstOpis'), wartosc: 'tekst', wykonaj: () => oknoTekstuAi(), ...bez },
     { ikona: 'dane', tekst: t('aiMenu.kolumna'), opis: t('aiMenu.kolumnaOpis'), wartosc: 'kolumna', wykonaj: () => { klik('dane'); powiadom(t('aiMenu.kolumnaPodpowiedz')); }, ...bez },
     ...(komiks ? ['-',

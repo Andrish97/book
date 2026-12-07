@@ -951,6 +951,7 @@ AI narysuje obraz z opisu – w każdym projekcie, nie tylko w komiksie. Rysuje 
 
 - **Napisów w obrazie nie ma** – Makietka prosi AI, żeby ich nie rysowało, i żeby obraz wypełniał całą ramkę, bez białych brzegów. Tekst dodajesz w Makietce (ramki tekstu, dymki), więc łatwo go poprawić i przetłumaczyć.
 - **Jeszcze raz:** zaznacz ramkę z obrazem z AI i znów **AI ▾** → **Obraz z opisu…**. Okno ma opis, z którego powstał obecny obraz – popraw w nim, co chcesz, albo generuj bez zmian. Poprzednie wersje zostają w **Obrazach projektu** – wrócisz do nich jednym wyborem (rozdział „7.5 Okno Obrazy projektu”).
+- **Usuń napisy z obrazu:** zaznacz ramkę z obrazem i wybierz **AI ▾** → **Usuń napisy z obrazu** – AI zamalowuje litery, szyldy i dymki, reszta obrazu zostaje (ok. 0,15 zł). Obrazy z AI nie powinny mieć żadnego tekstu – każdy opis to mówi; tekst dodajesz dymkami.
 - **Popraw obecny obraz:** zaznacz ramkę z obrazem (z AI albo Twoim) i wybierz **AI ▾** → **Popraw obraz w ramce…** – albo w oknie **Obraz z opisu…** odpowiedz na pytanie **Co zrobić z obrazem w ramce**. Wybierz **Popraw obecny obraz – opisz tylko zmianę** i napisz samą zmianę, np. „dodaj dziewczynce czerwony kapelusz” albo „zmień porę na wieczór”. AI dostaje obecny obraz i zmienia tylko to, o co prosisz – reszta zostaje. **Narysuj od nowa** rysuje cały obraz z opisu.
 - **Bez klucza Google Gemini** pozycje rysowania i pisania w **AI ▾** są wyszarzone, a na górze menu jest **Nie masz klucza do generowania obrazów i tekstów – dodaj klucz…** – otwiera ustawienia AI, gdzie dodasz klucz (niżej).
 - **Ile wydałeś:** **Ustawienia konta** → **Sztuczna inteligencja** pokazuje wydatki z tego miesiąca na tym urządzeniu. Tam ustawisz też **Miesięczny limit wydatków na obrazy i teksty AI** – po jego przekroczeniu Makietka nie wygeneruje obrazu ani tekstu, dopóki limitu nie zmienisz.
@@ -1348,8 +1349,11 @@ W każdym kadrze:
 | **Miejsce** | Miejsce z kart (krok 2) – jego opis i obraz będą tłem kadru. |
 | **Postacie w kadrze** | Zaznacz postacie widoczne w kadrze, także te, które nic nie mówią (ci, którzy mówią, są zaznaczeni sami). Przy każdej postaci w kadrze wybierz **emocję** (radość, smutek, złość, strach, zaskoczenie, ciekawość, spokój, zmęczenie) i wpisz, **co robi**, np. „biegnie, macha ręką”. AI rysuje wtedy postać z tą miną i w tym ruchu. |
 | **Rekwizyty w kadrze** | Przedmioty z kart rekwizytów widoczne w kadrze (np. **Paczka**). Ich opis i obraz wzorcowy idą do AI. |
+| **Strój** | Przy postaci, która ma stroje (krok 2): w jakim stroju jest w tym kadrze. **jak na stronie** – strój ustawiony dla całej strony. |
 | **Co widać w kadrze** | Krótko, np. „Ala biegnie uliczką, w tle kamienice”. Nie trafia na stronę – to opis dla rysownika albo AI. |
 | **Kwestie** | **+ Kwestia**: **Kto mówi** (postać z kart albo **Narracja**), **Rodzaj dymka** (mowa, myśl, krzyk, szept) i **Tekst dymka**. Ikona kosza usuwa kwestię. |
+
+**Stroje na tej stronie** (u góry strony, gdy postacie mają stroje) – strój domyślny każdej postaci na całej stronie, żeby nie wybierać go w każdym kadrze. Bez wyboru – pierwszy strój z karty.
 
 **+ Kadr** dodaje kadr na stronie, **+ Strona** – nową stronę scenariusza; ikona kosza przy kadrze usuwa kadr. **Zapisz** zapisuje scenariusz. Postacie i miejsca dodasz w kroku 2 – potem wybierzesz je tu z listy.
 
@@ -1373,6 +1377,8 @@ Koszt – ok. jeden grosz; widać go przed rozpisaniem.
 - **Miejsce:** **Miejsce** (nazwa), **Opis**, **Pora dnia**, **Światło** i **Obraz wzorcowy** – widok samego miejsca, bez postaci. W kadrach z tym miejscem (wybranym w scenariuszu) obraz miejsca jest tłem, a postacie stają na nim.
 - **Obraz wzorcowy:** **Wybierz obraz…** – rysunek albo zdjęcie z urządzenia; albo **Narysuj z opisu (AI)** – AI rysuje go z pól karty w stylu komiksu (koszt widać przed rysowaniem, ok. 0,14 zł). Postać – cała sylwetka na białym tle; miejsce – szeroki widok bez ludzi.
 - **Rekwizyt:** przedmiot, który wraca w wielu kadrach (plecak, latawiec, mapa) – **Rekwizyt** (nazwa), **Opis**, **Czyj (postać)** i **Obraz wzorcowy** (sam przedmiot na białym tle). W scenariuszu zaznaczasz go w kadrze (**Rekwizyty w kadrze**); rekwizyt wymieniony w opisie sceny AI weźmie i bez zaznaczania. Szablon **Komiks** ma przykładową **Paczkę**.
+- **Twarz i cała postać:** karta postaci ma dwa obrazy. **Twarz** (zbliżenie) pilnuje, kim jest postać; **Cała postać** – strój domyślny. Do AI idą oba. **Narysuj arkusz postaci** rysuje na jednym obrazie tę samą postać z przodu, z boku i w całości – to najlepszy obraz wzorcowy.
+- **Stroje:** w karcie postaci (po zapisaniu) **+ Dodaj strój** – **Strój** (nazwa, np. „piżama”), **Opis stroju** i własny obraz wzorcowy (**Narysuj arkusz postaci** w tym stroju albo **Narysuj z opisu**). Jedna postać i jej twarz, kilka ubrań; pierwszy strój jest domyślny. W scenariuszu wybierasz strój dla strony albo kadru.
 - **Styl rysunków** (u góry okna; każdy kafelek pokazuje tę samą przykładową scenę w danym stylu): **Kolorowa bajka**, **Akwarela**, **Prosty cartoon**, **Manga (czarno-biała)**, **Komiks retro**, **Szkic ołówkiem**, **Komiks europejski (czysta kreska)**, **Komiks o superbohaterach**, **Anime (kolorowe)** albo **Wycinanka z papieru** – obowiązuje we wszystkich obrazach z AI w tym komiksie.
 
 ![Karta postaci](https://makietka.app/img/instrukcja/k-komiks-postac.png)
@@ -1399,6 +1405,8 @@ Kadr to kształt z białym tłem i czarnym obrysem, z numerem w kolejności czyt
 ![Cała strona komiksu narysowana jednym obrazem (Szkic) – przed dodaniem dymków](https://makietka.app/img/instrukcja/k-komiks-cala-strona.jpg)
 
 **Rysuj jeszcze raz.** Obraz się nie podoba? Otwórz znów **Rysuj kadry tej strony…** i zaznacz ten kadr. Pole opisu pokazuje opis, **z którego powstał obecny obraz** – popraw jedno słowo albo narysuj jeszcze raz bez zmian. **Opis ze scenariusza** wraca do opisu złożonego od nowa (np. po zmianie scenariusza albo karty). Poprzednie obrazy zostają w **Obrazach projektu** (rozdział „7.5 Okno Obrazy projektu”). Drobną zmianę w jednym kadrze (np. „Ala ma mieć zamknięte oczy”) zrobisz bez rysowania od nowa: zaznacz kadr → **AI ▾** → **Popraw obraz w ramce…** (rozdział „7.11 Obraz AI”).
+
+Kadr, z którego AI oddało pustą (białą) kartkę, nie liczy się jako narysowany – okno i łącznik zgłaszają błąd „Kadr N wyszedł pusty”.
 
 **Obrazy zrobione gdzie indziej.** Nie musisz rysować w Makietce. Obrazy z darmowego Gemini, z Flow, z innego generatora albo Twoje rysunki i skany wstawisz tak:
 
