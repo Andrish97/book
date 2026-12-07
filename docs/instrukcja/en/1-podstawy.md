@@ -109,6 +109,7 @@ to your account. Without internet, changes wait on the device and are sent autom
 is shown by the cloud next to the project name (→ 2.1).
 A change made right before closing the tab is kept too: it's saved on the device and reaches your account the
 next time you open the project.
+Only the pages that changed go to the account, and Makietka doesn't recompute untouched elements on every save – so saving a large project doesn't slow you down, also on a phone.
 
 ## 2.5 Several devices and undo
 

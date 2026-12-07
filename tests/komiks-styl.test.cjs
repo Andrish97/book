@@ -41,6 +41,7 @@ test('styl: własny styl i obraz wzorcowy stylu – pierwszy obraz i styl na poc
   await krokKomiksu(strona, 'postacie');
   const dlg = strona.locator('#dlg-postacie');
   for (const id of ['polrealizm', 'fotorealizm', 'wlasny']) assert.equal(await dlg.locator(`.styl-rysunkow[data-styl="${id}"]`).count(), 1, id);
+  for (const id of ['polrealizm', 'fotorealizm']) assert.equal(await dlg.locator(`.styl-rysunkow[data-styl="${id}"] img[src="img/style/${id}.webp"]`).count(), 1, `${id}: przykładowy obrazek`);
   assert.equal(await dlg.locator('.styl-wlasny').isVisible(), false);
   await dlg.locator('input[name="styl"][value="wlasny"]').check({ force: true });
   await dlg.locator('textarea[name="styl_opis"]').fill('gouache illustration, thick brush strokes, muted autumn colours');

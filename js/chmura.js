@@ -4,7 +4,7 @@
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './konfiguracja.js';
 import { publikujDoMagazynu } from './publikacja-magazyn.js';
 import { blobZasobu } from './zasoby.js';
-import { podstawaProjektu, kanon } from './laczenie.js';
+import { podstawaProjektu, kanon, pamiecZapisu } from './laczenie.js';
 import { biblioteka } from './biblioteki.js';
 import { t, jezykDat } from './jezyk.js';
 
@@ -363,7 +363,10 @@ export async function zapiszWChmurze(projekt, { wymus = false, postep = null } =
   // Odciski tego, co właśnie wysyłamy: po udanym zapisie to jest stan uzgodniony z kontem (js/laczenie.js).
   // Wspólna pamięć zapisów (#158): elementy stron są te same w odciskach i w liście stron do wysłania –
   // każdy zamieniany na tekst raz, nie dwa razy (przy dużym projekcie setki ms przy każdym zapisie).
-  const pamiec = new WeakMap();
+  // Między zapisami (#446) nieruszone elementy nie są liczone od nowa; co 10. zapis, co minutę i przy wymuszeniu –
+  // pełne liczenie, które łapie zmiany zrobione głębiej w tym samym obiekcie.
+  const pelny = wymus || czyPelnyZapis(projekt.id);
+  const pamiec = pamiecZapisu({ trwala: !pelny });
   const podstawa = podstawaProjektu(projekt, pamiec);
   // Strony leżą na koncie w osobnych wierszach. Wysyłamy tylko te, których treść
   // różni się od ostatnio wysłanej z tego urządzenia; przy wymuszeniu – wszystkie,
@@ -395,6 +398,18 @@ export async function zapiszWChmurze(projekt, { wymus = false, postep = null } =
     try { await usunZasobZKonta(s); } catch { /* zostanie; usunie go następny zapis albo usunięcie projektu */ }
   }
   return { wyslaneStrony: zmienione.length, wszystkieStrony: strony.length };
+}
+
+// Kiedy zapis liczy wszystko od nowa (#446): id projektu → { zapisy od pełnego, czas pełnego }.
+const pelneZapisy = new Map();
+export const PELNY_CO_ZAPISOW = 10;
+export const PELNY_CO_MS = 60000;
+function czyPelnyZapis(id) {
+  const z = pelneZapisy.get(id);
+  const teraz = Date.now();
+  if (!z || z.zapisy + 1 >= PELNY_CO_ZAPISOW || teraz - z.czas >= PELNY_CO_MS) { pelneZapisy.set(id, { zapisy: 0, czas: teraz }); return true; }
+  z.zapisy += 1;
+  return false;
 }
 
 // Treść stron ostatnio wysłanych na konto albo z niego wczytanych:

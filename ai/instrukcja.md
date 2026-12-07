@@ -127,7 +127,7 @@ Szablony **sekcji** (kalendarz, planer, zaproszenie, rozdział…) to co innego:
 
 ### 2.4 Zapis
 
-Nie ma przycisku „Zapisz” — każda zmiana zapisuje się sama, najpierw na urządzeniu, a po chwili na koncie. Bez internetu zmiany czekają na urządzeniu i wyślą się same po powrocie sieci. Stan zapisu pokazuje chmurka obok nazwy projektu (rozdział „2.1 Lista projektów”). Zmiana zrobiona tuż przed zamknięciem karty też zostaje: zapisuje się na urządzeniu i trafia na konto przy następnym otwarciu projektu.
+Nie ma przycisku „Zapisz” — każda zmiana zapisuje się sama, najpierw na urządzeniu, a po chwili na koncie. Bez internetu zmiany czekają na urządzeniu i wyślą się same po powrocie sieci. Stan zapisu pokazuje chmurka obok nazwy projektu (rozdział „2.1 Lista projektów”). Zmiana zrobiona tuż przed zamknięciem karty też zostaje: zapisuje się na urządzeniu i trafia na konto przy następnym otwarciu projektu. Na koncie zapisują się tylko strony, które się zmieniły, a Makietka nie przelicza przy każdym zapisie elementów, których nikt nie zmieniał – dlatego zapis dużego projektu nie spowalnia pracy, także na telefonie.
 
 ### 2.5 Kilka urządzeń i cofanie
 

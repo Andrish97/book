@@ -44,9 +44,52 @@ export function kanon(x, pamiec = null) {
   return w;
 }
 
+// Pamięć zapisów między zapisami (#446): zapis elementu strony (obiekt z id i type) liczony raz i używany przy
+// kolejnych zapisach, dopóki element jest tym samym obiektem z tymi samymi polami (płótno przy zmianie daje nowy
+// obiekt; nieruszony element zostaje tym samym obiektem). Pola sprawdzane płytko – zmianę głębiej w tym samym
+// obiekcie (np. styles[0] w miejscu) złapie pełne liczenie, które zapis robi co kilka razy (trwala: false).
+const trwale = new WeakMap();
+const jestElementem = (x) => !Array.isArray(x) && typeof x.id === 'string' && typeof x.type === 'string';
+function zgodny(x, z) {
+  const k = Object.keys(x);
+  if (k.length !== z.klucze.length) return false;
+  for (let i = 0; i < k.length; i += 1) if (k[i] !== z.klucze[i] || !Object.is(x[k[i]], z.wartosci[i])) return false;
+  return true;
+}
+export function pamiecZapisu({ trwala = true } = {}) {
+  const biezaca = new WeakMap();
+  return {
+    get(x) {
+      const z = biezaca.get(x);
+      if (z !== undefined) return z;
+      if (!trwala || !jestElementem(x)) return undefined;
+      const t = trwale.get(x);
+      if (!t || !zgodny(x, t)) return undefined;
+      biezaca.set(x, t.kanon);
+      return t.kanon;
+    },
+    set(x, w) {
+      biezaca.set(x, w);
+      if (jestElementem(x)) { const klucze = Object.keys(x); trwale.set(x, { klucze, wartosci: klucze.map((k) => x[k]), kanon: w }); }
+    },
+  };
+}
+// Odciski już policzonych zapisów (ten sam tekst – ten sam odcisk); czyszczone, gdy urosną.
+const odciskiTekstow = new Map();
+let znakiOdciskow = 0;
+
 // Krótki odcisk treści (53 bity + długość) – do porównań, nie do zabezpieczeń.
 export function odcisk(x, pamiec = null) {
   const t = kanon(x, pamiec);
+  const znany = odciskiTekstow.get(t);
+  if (znany) return znany;
+  const w = odciskTekstu(t);
+  if (znakiOdciskow > 8e6) { odciskiTekstow.clear(); znakiOdciskow = 0; }
+  odciskiTekstow.set(t, w);
+  znakiOdciskow += t.length;
+  return w;
+}
+function odciskTekstu(t) {
   let a = 0xdeadbeef ^ t.length;
   let b = 0x41c6ce57 ^ t.length;
   for (let i = 0; i < t.length; i += 1) {

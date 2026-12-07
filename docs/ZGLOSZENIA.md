@@ -407,3 +407,4 @@ Runda 3 (uwagi z 18.11) – pełny plan z kolejnością: [PLAN-RUNDA-3.md](PLAN-
 - 07.12.2026 (#443; tryb komiksu: stroje, strój w kadrze i na stronie, twarz i cała postać, arkusz postaci; pusty kadr = błąd; opisy ujęć; obrazy bez tekstu): ✅ wszystko wdrożone razem. Test komiks-stroje.
 - 07.12.2026 (#444; style realistyczne, własny styl, obraz wzorcowy stylu, styl na początku opisu, dokładna jakość w komiksie): ✅ 1–5 wdrożone; 6 (OpenAI) – propozycja.
 - 07.12.2026 (#445; kadry: ramki / bez marginesów – tylko przerwy, ciągłość na rozkładówkach, tryb slajdów z max 2 ujęciami): ✅ wdrożone. Test komiks-kadry-wyglad.
+- 07.12.2026 (#446; szybszy zapis, miniatury nowych stylów): ✅ pamięć zapisów między zapisami (ok. 4–5× szybciej), miniatury półrealizmu i fotorealizmu.

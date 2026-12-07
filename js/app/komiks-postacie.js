@@ -43,7 +43,7 @@ const NAPISY = {
   stroje: { dodaj: 'komiks.dodajStroj', naglowek: 'komiks.stroje', nowa: 'komiks.nowyStroj', obraz: 'komiks.obrazStrojuOpis' },
 };
 // Style z przykładowym obrazkiem w img/style/ (nowsze style – sam podpis).
-const OBRAZKI_STYLOW = new Set(['bajka', 'akwarela', 'cartoon', 'manga', 'retro', 'olowek', 'ligne', 'superbohater', 'anime', 'wycinanka']);
+const OBRAZKI_STYLOW = new Set(['bajka', 'akwarela', 'cartoon', 'manga', 'retro', 'olowek', 'ligne', 'superbohater', 'anime', 'wycinanka', 'polrealizm', 'fotorealizm']);
 const OPIS_WZORCA = { postacie: opisWzorcaPostaci, miejsca: opisWzorcaMiejsca, rekwizyty: opisWzorcaRekwizytu };
 const PROPORCJA_WZORCA = { postacie: '3:4', miejsca: '4:3', rekwizyty: '1:1' };
 

@@ -304,3 +304,4 @@ I asystent jest w 3 miejscach, podejrzewam że niektóre rzeczy też. Trzeba to 
 - „Obrazy nie mogą zawierać tekstu. Tekst będzie dodawany dymkami później” – ✅ twardy zakaz tekstu i dymków w każdym opisie obrazu (#443).
 - „Nowe style realistyczne… Własny styl… Obraz wzorcowy stylu… Styl na początku opisu… Domyślna jakość dla komiksu »dokładny«” – ✅ (#444). „Opcjonalnie drugi silnik: OpenAI (gpt-image)” – propozycja, czeka na decyzję.
 - „Dwie opcje okienek: takie jak teraz oraz bez marginesów tylko przerwy; ciągłość na rozkładówkach; tryb slajdów bez przerw z max 2 ujęciami” – ✅ (#445). „Pomiń na razie 6” (OpenAI) – odłożone.
+- „Szybszy zapis projektu… Kafelki nowych stylów… zrób” – ✅ zapis 4–5× szybszy, miniatury Filmowego półrealizmu i Fotorealizmu (#446).
