@@ -203,6 +203,8 @@ revoke it. The AI app doesn't get your password.
 **Tool names.** In the AI app, Makietka’s tools have English names (e.g. `get_project_overview`, `update_elements`,
 `export_pdf`) – like other connectors. The AI assistant inside Makietka works as before.
 
+**Comic settings through AI.** Through the connector the assistant can also change the comic drawing style (including **Your own style** with a description and the **style reference image**) and the panel look (**Frames**, **No margins – only gaps**, **Slides**) – e.g. "set the comic to cinematic semi-realism and slides". These are the same settings as in the Characters window and the Panels window (→ 10.13).
+
 **Drawing pictures.** The connector at `https://api.makietka.app/mcp` (also the one from the Claude connector directory)
 doesn't draw pictures or comic panels – the directory rules require that. For the AI to draw (with your Gemini key), add
 the connector at **`https://api.makietka.app/mcp/full`** – sign-in and everything else work the same. The address with a key

@@ -202,6 +202,8 @@ odebrać. Aplikacja AI nie dostaje Twojego hasła.
 **Nazwy narzędzi.** W aplikacji AI narzędzia Makietki mają nazwy angielskie (np. `get_project_overview`, `update_elements`,
 `export_pdf`) – tak jak inne łączniki. Asystent AI w samej Makietce działa jak dotąd.
 
+**Ustawienia komiksu przez AI.** Asystent przez łącznik może też zmienić styl rysunków komiksu (także **Własny styl** z opisem i **obraz wzorcowy stylu**) oraz wygląd kadrów (**Ramki**, **Bez marginesów – tylko przerwy**, **Slajdy**) – np. „ustaw w komiksie filmowy półrealizm i slajdy”. To te same ustawienia co w oknie Postacie i w oknie Kadry (→ 10.13).
+
 **Rysowanie obrazów.** Łącznik pod adresem `https://api.makietka.app/mcp` (także ten z katalogu łączników Claude)
 nie rysuje obrazów ani kadrów komiksu – tak wymagają zasady katalogu. Żeby AI rysowało (Twoim kluczem Gemini), dodaj
 łącznik pod adresem **`https://api.makietka.app/mcp/full`** – logowanie i wszystko inne działa tak samo. Adres z kluczem

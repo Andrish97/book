@@ -9,7 +9,7 @@ const crypto = require('node:crypto');
 const { atrapaEksportu } = require('./atrapa-eksport.cjs');
 const { atrapaKopii } = require('./atrapa-kopie.cjs');
 
-const CZESCI = ['nazwa', 'sekcje', 'wzorce', 'style', 'tabele', 'serie', 'widok', 'strony', 'usun_strony', 'kolejnosc_stron'];
+const CZESCI = ['nazwa', 'sekcje', 'wzorce', 'style', 'tabele', 'serie', 'widok', 'strony', 'usun_strony', 'kolejnosc_stron', 'komiks_ai', 'komiks_kadry'];
 const TYPY = ['textbox', 'i-text', 'text', 'rect', 'ellipse', 'circle', 'line', 'polygon', 'polyline', 'path', 'image', 'group', 'triangle'];
 
 const kopia = (x) => JSON.parse(JSON.stringify(x));
@@ -257,6 +257,17 @@ function atrapaAi(stan) {
     if ('widok' in z) {
       if (!z.widok || typeof z.widok !== 'object' || Array.isArray(z.widok)) bledy.push('widok: obiekt.');
       else dane.widok = kopia(z.widok);
+    }
+    // ustawienia komiksu (migracja 20261207100000_komiks_ustawienia_ai.sql) – łączone z dotychczasowymi
+    if ('komiks_ai' in z) {
+      const k = z.komiks_ai;
+      if (!k || typeof k !== 'object' || Array.isArray(k) || ('styl' in k && typeof k.styl !== 'string') || ('styl_opis' in k && (typeof k.styl_opis !== 'string' || k.styl_opis.length > 2000))) bledy.push('komiks_ai: { styl: id stylu albo „wlasny”, styl_opis: opis własnego stylu (do 2000 znaków), wzor_stylu: nazwa obrazu projektu albo "" }.');
+      else dane.komiks_ai = { ...(dane.komiks_ai || {}), ...kopia(k) };
+    }
+    if ('komiks_kadry' in z) {
+      const k = z.komiks_kadry;
+      if (!k || typeof k !== 'object' || Array.isArray(k) || ('wyglad' in k && !['ramki', 'bez-ramek', 'slajdy'].includes(k.wyglad)) || ('rynna' in k && !(typeof k.rynna === 'number' && k.rynna >= 0 && k.rynna <= 20))) bledy.push('komiks_kadry: { wyglad: „ramki”, „bez-ramek” albo „slajdy”, rynna: 0–20 (mm) }.');
+      else dane.komiks_kadry = { ...(dane.komiks_kadry || {}), ...kopia(k) };
     }
     if ('strony' in z) {
       if (!identyfikatory(z.strony)) bledy.push('strony: lista obiektów stron, każda z niepowtarzalnym, niepustym „id”.');

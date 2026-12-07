@@ -255,6 +255,12 @@ test('MCP: odczyt i zmiany strony, wzorca, stylu, tabeli, serii i sekcji; odmowa
   await narzedzie('zmien_projekt', { zmiany: { nazwa: 'Kalendarz 2027', widok: { siatka: true } } });
   assert.equal(s.projekt().projekt.nazwa, 'Kalendarz 2027');
   assert.match((await narzedzie('zmien_projekt', { zmiany: { zasoby: {} } })).tekst, /Nieznana część projektu „zasoby”/);
+  // #447: ustawienia komiksu – styl (z własnym opisem i obrazem stylu) i wygląd kadrów; łączone z dotychczasowymi.
+  await narzedzie('zmien_projekt', { zmiany: { komiks_ai: { styl: 'polrealizm', wzor_stylu: 'morze.jpg' }, komiks_kadry: { wyglad: 'bez-ramek', rynna: 3 } } });
+  await narzedzie('zmien_projekt', { zmiany: { komiks_ai: { styl: 'wlasny', styl_opis: 'gouache, thick brush strokes' } } });
+  assert.deepEqual(s.projekt().projekt.komiks_ai, { styl: 'wlasny', wzor_stylu: 'morze.jpg', styl_opis: 'gouache, thick brush strokes' });
+  assert.deepEqual(s.projekt().projekt.komiks_kadry, { wyglad: 'bez-ramek', rynna: 3 });
+  assert.match((await narzedzie('zmien_projekt', { zmiany: { komiks_kadry: { wyglad: 'kolka' } } })).tekst, /komiks_kadry: \{ wyglad: „ramki”, „bez-ramek” albo „slajdy”/);
 
   // Klucz tylko do odczytu: czyta, nie zmienia.
   const czyta = s.uruchom(s.odczyt);
