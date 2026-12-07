@@ -610,16 +610,18 @@ export async function pustyPas(dataUrl) {
 // Położenie postaci na obrazie (#457): po narysowaniu ujęcia z postaciami model tekstowy Gemini (tani) podaje środek
 // twarzy każdej widocznej postaci – dymek staje nad głową mówiącego, ogonek celuje w niego. Zapis w zasob.ai.postacie
 // [{ imie, x, y }] (części obrazu). Błąd – bez położeń (dymki jak dotąd).
+export const LIMIT_POLOZENIA_MS = 30000;
 export async function polozeniePostaci(dataUrl, postacie) {
   const m = /^data:([^;]+);base64,(.*)$/.exec(dataUrl || '');
   if (!m || !postacie.length) return [];
   try {
-    const klucz = (await otwartySejf())?.klucz('gemini');
+    // bez pytania o hasło do kluczy i najwyżej 30 s (#458) – położenie jest dodatkiem, nie może wstrzymać rysowania
+    const klucz = (await otwartySejf({ pytaj: false }))?.klucz('gemini');
     if (!klucz) return [];
     const lista = postacie.map((p) => `${p.imie}${p.wyglad ? ` (${p.wyglad})` : ''}`).join('; ');
     const polecenie = `This comic panel image may show these characters: ${lista}. For each character that is visible, give the centre of their face as fractions of the image width and height (x: 0 = left edge, 1 = right edge; y: 0 = top, 1 = bottom). Leave out characters that are not visible. Answer with JSON only: {"postacie":[{"imie":"<name exactly as given>","x":0.42,"y":0.31}]}`;
     const odp = await zadanie(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL_TEKSTU}:generateContent`, {
-      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': klucz },
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': klucz }, signal: globalThis.AbortSignal?.timeout?.(LIMIT_POLOZENIA_MS),
       body: JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: m[1], data: m[2] } }, { text: polecenie }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0 } }),
     });
     const { tekst, uzycie } = tekstZOdpowiedzi(odp);

@@ -316,3 +316,4 @@ I asystent jest w 3 miejscach, podejrzewam że niektóre rzeczy też. Trzeba to 
 - Etap 2 – dymki przy ujęciach z przesuwaniem, obraz + dymki razem na stronie, panel Ujęcia obok strony, ochrona ręcznie ułożonych stron – ✅ (#455).
 - „Gemini wygenerował miejsce pod tekst… jednokolorowe pasy – popraw” – ✅ polecenie bez miejsca na dymki, wykrywanie pustego pasa (#456).
 - „Kadr 4 został pusty… Ogonki dymków nie celują w mówiącego… zadanie zawisło na «w trakcie»… Gemini i tak dorysował jej twarz” – ✅ zapis na koncie przed „gotowe”, położenie twarzy → dymek nad mówiącym, limity czasu, głos spoza kadru (#457).
+- „rysowanie się zawiesza i nic nie działa” – ✅ limity czekania na konto i położenie twarzy, bez okna hasła w trakcie rysowania (#458); do potwierdzenia.

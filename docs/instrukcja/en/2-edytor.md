@@ -1712,7 +1712,7 @@ this: [Draw] is greyed out, but copying the descriptions works.
 
 ### Step 4. Speech bubbles
 
-[Place bubbles] puts bubbles with the script texts into the right panels. When the panel has a picture drawn by the AI, Makietka knows where each character stands (after drawing it asks the AI – the cost is a fraction of a cent): the bubble goes above the speaker’s head and the tail points at them. Without that, the bubble goes in the panel corner with the tail pointing down. Then:
+[Place bubbles] puts bubbles with the script texts into the right panels. When the panel has a picture drawn by the AI, Makietka knows where each character stands (after drawing it asks the AI – the cost is a fraction of a cent): the bubble goes above the speaker’s head and the tail points at them. Without that (e.g. the AI didn’t answer within 30 s or the key safe was locked – it doesn’t ask for the password so as not to hold up drawing), the bubble goes in the panel corner with the tail pointing down. Then:
 
 1. Move the bubbles and tail ends to where they fit the drawing.
 2. Fixing the script? Click [Place bubbles] again – only the text changes; bubbles you moved stay where they are.

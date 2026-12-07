@@ -1699,7 +1699,7 @@ to: [Rysuj] jest wyszarzony, a kopiowanie opisów działa.
 
 ### Krok 4. Dymki
 
-[Ustaw dymki] stawia dymki z tekstami ze scenariusza w odpowiednich kadrach. Gdy kadr ma obraz narysowany przez AI, Makietka wie, gdzie stoi każda postać (po narysowaniu pyta o to AI – koszt to ułamek grosza): dymek staje nad głową mówiącego, a ogonek celuje w niego. Bez tej wiedzy dymek staje w rogu kadru z ogonkiem w dół. Potem:
+[Ustaw dymki] stawia dymki z tekstami ze scenariusza w odpowiednich kadrach. Gdy kadr ma obraz narysowany przez AI, Makietka wie, gdzie stoi każda postać (po narysowaniu pyta o to AI – koszt to ułamek grosza): dymek staje nad głową mówiącego, a ogonek celuje w niego. Bez tej wiedzy (np. AI nie odpowiedziało w 30 s albo sejf kluczy był zamknięty – o hasło nie pyta, żeby nie wstrzymywać rysowania) dymek staje w rogu kadru z ogonkiem w dół. Potem:
 
 1. Przesuń dymki i końce ogonków tam, gdzie pasują do rysunku.
 2. Poprawiasz scenariusz? Kliknij znów [Ustaw dymki] – zmieni się tylko tekst; przesunięte dymki zostają na miejscu.

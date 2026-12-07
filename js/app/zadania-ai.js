@@ -26,12 +26,15 @@ export const zLimitem = (obietnica, ms, rodzaj) => {
 };
 // Zgodność z kontem (#457): przed zadaniem – najnowszy stan projektu z konta (zmiany łącznika i innych kart), po
 // zadaniu – zapis na koncie, zanim łącznik dostanie „gotowe” (następne narzędzie widzi np. przypisane ujęcia).
+// Każde czekanie ma limit (#458): wolna sieć albo długa wysyłka obrazów nie może wstrzymać rysowania.
+export const LIMIT_KONTA_MS = 20000;
+const najwyzej = (obietnica, ms = LIMIT_KONTA_MS) => Promise.race([Promise.resolve(obietnica).catch(() => {}), czekaj(ms)]);
 async function zKontem(przed) {
   const z = await import('./zapis.js');
-  if (przed) { z.sprawdzKonto(); await z.poWysylkach(); await z.poWysylkach(); return; }
-  await z.zapiszTeraz();
+  if (przed) { z.sprawdzKonto(); await najwyzej(z.poWysylkach()); return; }
+  await najwyzej(z.zapiszTeraz());
   z.synchronizuj();
-  await z.poWysylkach();
+  await najwyzej(z.poWysylkach());
 }
 
 // Otwiera projekt zadania w edytorze (karta bez otwartego projektu albo link z odpowiedzi AI).

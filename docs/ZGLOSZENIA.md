@@ -419,3 +419,4 @@ Runda 3 (uwagi z 18.11) – pełny plan z kolejnością: [PLAN-RUNDA-3.md](PLAN-
 - 07.12.2026 (#455; etap 2 – dymki przy ujęciach, obraz + dymki razem, panel Ujęcia, ochrona ręcznych stron): ✅.
 - 07.12.2026 (#456; puste jednokolorowe pasy „na tekst” w ujęciach z Gemini): ✅ polecenie poprawione, pas wykrywany i oznaczany.
 - 07.12.2026 (#457; test łącznika: pusty kadr 4 mimo „narysowano”, ogonki nie w mówiącego, zadanie wiszące „w trakcie”, twarz postaci spoza kadru): ✅ zapis przed „gotowe”, dymek nad mówiącym, limity czasu, „w kadrze” decyduje.
+- 07.12.2026 (#458; rysowanie się zawiesza): ✅ limity czekania na konto (20 s) i na położenie twarzy (30 s, bez okna hasła); czekamy na potwierdzenie użytkownika.

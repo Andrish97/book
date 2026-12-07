@@ -58,7 +58,11 @@ test('dymek nad głową mówiącego: położenie twarzy z obrazu, ogonek do mów
     const z = await import('./js/app/zadania-ai.js');
     const limit = await z.zLimitem(new Promise(() => {}), 30, 'obraz').then(() => 'bez błędu', (e) => e.message);
     const wCzas = await z.zLimitem(Promise.resolve('ok'), 1000, 'obraz');
-    return { pol, op, u0, u1, dol, limit, wCzas, limity: z.LIMIT_ZADANIA_MS };
+    // #458: zamknięty sejf – bez okna hasła i bez zapytania (rysowanie nie czeka na użytkownika)
+    await s.zamknij();
+    const zamkniety = await n.polozeniePostaci(`data:image/png;base64,${png}`, [{ imie: 'Ala' }]);
+    const okno = Boolean(document.querySelector('dialog[open]'));
+    return { pol, op, u0, u1, dol, limit, wCzas, limity: z.LIMIT_ZADANIA_MS, zamkniety, okno, limitPolozenia: n.LIMIT_POLOZENIA_MS, limitKonta: z.LIMIT_KONTA_MS };
   }, PNG_2X2.toString('base64'));
   // tylko postacie z listy, w obrazie, imiona jak na kartach
   assert.deepEqual(wynik.pol, [{ imie: 'Opiekun', x: 0.75, y: 0.45 }, { imie: 'Ala', x: 0.2, y: 0.6 }]);
@@ -78,4 +82,9 @@ test('dymek nad głową mówiącego: położenie twarzy z obrazu, ogonek do mów
   assert.match(wynik.limit, /przekroczono czas \(0 min\)/);
   assert.equal(wynik.wCzas, 'ok');
   assert.ok(wynik.limity.kadry > wynik.limity.obraz && wynik.limity.obraz > wynik.limity.dymki);
+  // #458: położenie i synchronizacja z kontem nie mogą wstrzymać rysowania
+  assert.deepEqual(wynik.zamkniety, []);
+  assert.equal(wynik.okno, false, 'bez okna hasła do kluczy');
+  assert.equal(zapytania.length, 1, 'bez zapytania przy zamkniętym sejfie');
+  assert.ok(wynik.limitPolozenia <= 30000 && wynik.limitKonta <= 20000);
 });
