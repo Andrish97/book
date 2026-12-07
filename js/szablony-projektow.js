@@ -160,12 +160,13 @@ export function komiksWBloku(p, blok, { przyklad = true } = {}) {
   p.tabele = [...(p.tabele || []), {
     id: uid('t'), nazwa: 'Scenariusz', kolumny: [...KOLUMNY_SCENARIUSZA],
     // strona, kadr, ujęcie, miejsce, w kadrze, opis sceny, postać, tekst, rodzaj
+    // „w kadrze” decyduje, kogo widać (#457): kwestia Ali w kadrze 2,1 to głos spoza kadru.
     wiersze: !przyklad ? [] : [
       ['1', '1', U('ogolny'), t('komiks.szablonMiejsce'), '', '', '', t('komiks.szablon1Scena'), '', t('komiks.szablon1'), 'narracja'],
-      ['1', '2', U('pelny'), t('komiks.szablonMiejsce'), '', '', '', t('komiks.szablon2Scena'), t('komiks.szablonAla'), t('komiks.szablon2'), 'krzyk'],
-      ['1', '3', U('sredni'), '', '', '', '', t('komiks.szablon3Scena'), t('komiks.szablonOla'), t('komiks.szablon3'), 'mowa'],
+      ['1', '2', U('pelny'), t('komiks.szablonMiejsce'), t('komiks.szablonAla'), '', '', t('komiks.szablon2Scena'), t('komiks.szablonAla'), t('komiks.szablon2'), 'krzyk'],
+      ['1', '3', U('sredni'), '', t('komiks.szablonOla'), '', '', t('komiks.szablon3Scena'), t('komiks.szablonOla'), t('komiks.szablon3'), 'mowa'],
       ['2', '1', U('sredni'), '', t('komiks.szablonOla'), '', t('komiks.szablonPaczka'), t('komiks.szablon4Scena'), t('komiks.szablonAla'), t('komiks.szablon4'), 'szept'],
-      ['2', '2', U('zblizenie'), '', '', '', t('komiks.szablonPaczka'), t('komiks.szablon5Scena'), t('komiks.szablonOla'), t('komiks.szablon5'), 'mysl'],
+      ['2', '2', U('zblizenie'), '', t('komiks.szablonOla'), '', t('komiks.szablonPaczka'), t('komiks.szablon5Scena'), t('komiks.szablonOla'), t('komiks.szablon5'), 'mysl'],
     ],
   }];
   // Karty postaci i miejsca (#368) z przykładem – obraz wzorcowy dodaje użytkownik.

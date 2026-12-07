@@ -5,7 +5,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { otworz, krokKomiksu, PNG_2X2 } = require('./pomoc.cjs');
+const { otworz, krokKomiksu, PNG_2X2, atrapaPolozen } = require('./pomoc.cjs');
 
 test('styl: własny opis, realistyczne style (moduł)', async () => {
   const m = await import(pathToFileURL(path.join(__dirname, '..', 'js', 'komiks-ai.js')).href);
@@ -20,6 +20,7 @@ test('styl: własny styl i obraz wzorcowy stylu – pierwszy obraz i styl na poc
   const { strona, bledy } = await otworz(t);
   const zapytania = [];
   await strona.route('https://generativelanguage.googleapis.com/**', async (r) => {
+    if (await atrapaPolozen(r)) return;
     zapytania.push({ url: r.request().url(), tresc: JSON.parse(r.request().postData() || '{}') });
     await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'image/png', data: PNG_2X2.toString('base64') } }] } }], usageMetadata: { promptTokenCount: 600, candidatesTokenCount: 1120 } }) });
   });

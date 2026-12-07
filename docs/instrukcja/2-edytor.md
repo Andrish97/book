@@ -1492,7 +1492,7 @@ W każdym kadrze:
 |---|---|
 | **Ujęcie** | Jak widać scenę: **widok ogólny** (całe miejsce), **plan pełny** (postacie od stóp do głów), **plan średni** (od pasa w górę), **zbliżenie** (twarz), **detal** (ważny przedmiot), **z góry**, **z dołu**, **zza pleców**. **Ujęcie: dowolne** – bez wymagań. |
 | **Miejsce** | Miejsce z kart (krok 2) – jego opis i obraz będą tłem kadru. |
-| **Postacie w kadrze** | Zaznacz postacie widoczne w kadrze, także te, które nic nie mówią (ci, którzy mówią, są zaznaczeni sami). Przy każdej postaci w kadrze wybierz **emocję** (radość, smutek, złość, strach, zaskoczenie, ciekawość, spokój, zmęczenie) i wpisz, **co robi**, np. „biegnie, macha ręką”. AI rysuje wtedy postać z tą miną i w tym ruchu. |
+| **Postacie w kadrze** | Zaznacz postacie widoczne w kadrze, także te, które nic nie mówią. Postać, która dostaje kwestię, zaznacza się sama – odznacz ją, gdy jej nie widać (głos zza drzwi, z telefonu): wtedy to **głos spoza kadru** i AI jej nie narysuje. Kadr bez zaznaczonych postaci AI rysuje bez ludzi i twarzy. Przy każdej postaci w kadrze wybierz **emocję** (radość, smutek, złość, strach, zaskoczenie, ciekawość, spokój, zmęczenie) i wpisz, **co robi**, np. „biegnie, macha ręką”. AI rysuje wtedy postać z tą miną i w tym ruchu. |
 | **Rekwizyty w kadrze** | Przedmioty z kart rekwizytów widoczne w kadrze (np. **Paczka**). Ich opis i obraz wzorcowy idą do AI. |
 | **Strój** | Przy postaci, która ma stroje (krok 2): w jakim stroju jest w tym kadrze. **jak na stronie** – strój ustawiony dla całej strony. |
 | **Co widać w kadrze** | Krótko, np. „Ala biegnie uliczką, w tle kamienice”. Nie trafia na stronę – to opis dla rysownika albo AI. |
@@ -1578,7 +1578,8 @@ Karty to zwykłe tabele **Postacie** i **Miejsca** – zobaczysz je też w oknie
    także [Narysuj dla slajdów]: osobny obraz w kształcie slajdu (bez niego obraz z książki trafia na slajd przycięty;
    takie ujęcie ma znaczek **W slajdach przycięte**). Gdy model zostawi na obrazie pusty, jednolity pas (jakby
    miejsce na tekst), Makietka to wykryje: ujęcie dostaje znaczek **Pusty pas – narysuj jeszcze raz**. Polecenie dla AI
-   każe rysować scenę do samych krawędzi – dymki nakłada się później na gotowy obraz.
+   każe rysować scenę do samych krawędzi – dymki nakłada się później na gotowy obraz. Zlecenie, które trwa za długo
+   (np. AI nie odpowiada), zostaje przerwane z komunikatem – nie wisi bez końca „w trakcie”.
 2. [Złóż strony] – Makietka układa ujęcia na stronach według ich miejsc (rzędy w kolejności czytania; co się nie
    mieści, przechodzi na następną stronę) i wstawia obrazy w kadry. Brakujące strony dochodzą; dymki i inne elementy
    zostają. [Złóż tę stronę] składa jedną stronę, [Inny układ] – odbicie układu w poziomie. Obok widać miniaturę.
@@ -1698,7 +1699,7 @@ to: [Rysuj] jest wyszarzony, a kopiowanie opisów działa.
 
 ### Krok 4. Dymki
 
-[Ustaw dymki] stawia dymki z tekstami ze scenariusza w odpowiednich kadrach, z ogonkiem w dół. Potem:
+[Ustaw dymki] stawia dymki z tekstami ze scenariusza w odpowiednich kadrach. Gdy kadr ma obraz narysowany przez AI, Makietka wie, gdzie stoi każda postać (po narysowaniu pyta o to AI – koszt to ułamek grosza): dymek staje nad głową mówiącego, a ogonek celuje w niego. Bez tej wiedzy dymek staje w rogu kadru z ogonkiem w dół. Potem:
 
 1. Przesuń dymki i końce ogonków tam, gdzie pasują do rysunku.
 2. Poprawiasz scenariusz? Kliknij znów [Ustaw dymki] – zmieni się tylko tekst; przesunięte dymki zostają na miejscu.

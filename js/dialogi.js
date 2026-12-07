@@ -123,7 +123,7 @@ export function dymkiZTabeli(projekt, tabela, { kolumnaTekstu = null, wymiaryStr
     const nr = wKadrze.get(klucz) || 0;
     if (!ciagDalszy(w)) wKadrze.set(klucz, nr + 1); // ciąg dalszy z mostkiem nie zajmuje nowego miejsca w kadrze
     const obszar = obszarKadru(strona, kadrNaStronie, ileKadrow.get(w.strona), wymiaryStrony(strona));
-    const u = uklad(w.klucz);
+    const u = uklad(w.klucz, { strona, kadr: kadrNaStronie });
     const szer = u ? Math.max(10, u.w * obszar.w) : Math.min(55, Math.max(24, obszar.w * 0.42));
     // kolejne dymki kadru: na zmianę z lewej i z prawej, schodkami w dół (czytanie od lewej do prawej)
     // ciąg dalszy kwestii tej samej postaci (mostek, #371): tuż pod poprzednim dymkiem, lekko w prawo, bez ogonka

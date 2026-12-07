@@ -86,8 +86,11 @@ async function odpowiedz(url, opcje) {
 }
 
 // JSON odpowiedzi dostawcy z ponawianiem i czytelnymi błędami – także dla generowania obrazów (js/ai-obrazy.js, #372).
+// Limit czasu jednego zapytania (#457): zawieszone połączenie kończy się błędem zamiast wiecznego „w trakcie”.
+export const LIMIT_ZAPYTANIA_MS = 240000;
 export async function zadanie(url, opcje) {
-  const tekst = await (await odpowiedz(url, opcje)).text();
+  const sygnal = opcje?.signal || globalThis.AbortSignal?.timeout?.(LIMIT_ZAPYTANIA_MS);
+  const tekst = await (await odpowiedz(url, { ...opcje, ...(sygnal ? { signal: sygnal } : {}) })).text();
   try { return tekst ? JSON.parse(tekst) : null; } catch { return null; }
 }
 

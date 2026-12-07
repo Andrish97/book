@@ -17,6 +17,22 @@ export const W_EDYTORZE = ['obraz', 'kadry', 'dymki', 'biblioteka'];
 export const Z_KLUCZEM_GEMINI = ['obraz', 'kadry'];
 
 const czekaj = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
+// Limit czasu zadania w edytorze (#457) – po nim łącznik dostaje błąd zamiast wiecznego „w trakcie”. Kadry i ujęcia
+// rysują kilka obrazów – dłużej.
+export const LIMIT_ZADANIA_MS = { obraz: 6 * 60000, kadry: 25 * 60000, dymki: 3 * 60000, biblioteka: 3 * 60000 };
+export const zLimitem = (obietnica, ms, rodzaj) => {
+  let timer;
+  return Promise.race([obietnica, new Promise((_, nie) => { timer = setTimeout(() => nie(new Error(t('zadaniaAi.zaDlugo', { minut: Math.round(ms / 60000), co: t(`zadaniaAi.rodzaj.${rodzaj}`) }))), ms); })]).finally(() => clearTimeout(timer));
+};
+// Zgodność z kontem (#457): przed zadaniem – najnowszy stan projektu z konta (zmiany łącznika i innych kart), po
+// zadaniu – zapis na koncie, zanim łącznik dostanie „gotowe” (następne narzędzie widzi np. przypisane ujęcia).
+async function zKontem(przed) {
+  const z = await import('./zapis.js');
+  if (przed) { z.sprawdzKonto(); await z.poWysylkach(); await z.poWysylkach(); return; }
+  await z.zapiszTeraz();
+  z.synchronizuj();
+  await z.poWysylkach();
+}
 
 // Otwiera projekt zadania w edytorze (karta bez otwartego projektu albo link z odpowiedzi AI).
 async function otworzProjekt(id) {
@@ -51,6 +67,10 @@ async function linkProjektu(z) {
 
 async function wEdytorze(z, pasek) {
   await otworzProjekt(z.projekt_id);
+  await zKontem(true).catch(() => {});
+  try { return await wEdytorzeBez(z, pasek); } finally { await zKontem(false).catch(() => {}); }
+}
+async function wEdytorzeBez(z, pasek) {
   const { wykonajLokalne } = await import('./czat-narzedzia-lokalne.js');
   const u = z.ustawienia || {};
   if (z.rodzaj === 'biblioteka') return wstawElement(u);
@@ -93,7 +113,7 @@ async function wstawElement(u) {
 export async function wykonajZadanie(z, { rpc, karta }) {
   const pasek = postep(t('zadaniaAi.wykonuje', { co: t(`zadaniaAi.rodzaj.${z.rodzaj}`) }), { opoznienie: 0 });
   try {
-    const wynik = z.rodzaj === 'link' ? await linkProjektu(z) : await wEdytorze(z, pasek);
+    const wynik = z.rodzaj === 'link' ? await linkProjektu(z) : await zLimitem(wEdytorze(z, pasek), LIMIT_ZADANIA_MS[z.rodzaj] || 6 * 60000, z.rodzaj);
     await rpc('zakoncz_zadanie', { p_id: z.id, p_karta: karta, p_wynik: wynik, p_blad: null });
     if (z.rodzaj !== 'link') powiadom(t('zadaniaAi.gotowe', { co: t(`zadaniaAi.rodzaj.${z.rodzaj}`) }));
   } catch (e) {

@@ -856,6 +856,14 @@ async function zPlikow(strona, akcja) {
   await strona.click(`.menu-przycisku [data-wartosc="${akcja}"]`);
 }
 
+// Zapytanie o położenie twarzy na obrazie ujęcia (#457) – atrapa odpowiada sama i nie liczy go do zapytań testu.
+async function atrapaPolozen(r, postacie = []) {
+  const tresc = r.request().postData() || '';
+  if (!tresc.includes('centre of their face')) return false;
+  await r.fulfill({ json: { candidates: [{ content: { parts: [{ text: JSON.stringify({ postacie }) }] } }] } });
+  return true;
+}
+
 module.exports = {
-  zPlikow,
+  zPlikow, atrapaPolozen,
   krotkieLinkiGoscia, oknoAi, zamknijAi, otworz, drugieUrzadzenie, nowyProjekt, ekran, wAplikacji, PNG_2X2, podlaczAtrape, zaloguj, zamknijOkno, krokKomiksu, zMenu };

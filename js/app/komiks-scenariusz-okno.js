@@ -59,6 +59,10 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {} } = {})
   const tb = K.scenariuszProjektu() || await K.otworzScenariusz({ bezOkna: true });
   let strony = scenariuszZTabeli(tb);
   if (!strony.length) strony = [{ nr: 1, kadry: [nowyKadr(1)] }];
+  // „W kadrze” decyduje, kogo widać (#457). Scenariusz, który tej kolumny nie używał (mówiący był w kadrze sam),
+  // dostaje mówiących wpisanych do „w kadrze” – wygląda tak samo, a mówiącego można już odznaczyć (głos spoza kadru).
+  const dopiszMowiacych = (k) => { for (const q of k.kwestie) if (q.postac && !k.wKadrze.some((x) => male(x) === male(q.postac))) k.wKadrze.push(q.postac); };
+  if (!strony.some((s) => s.kadry.some((k) => k.wKadrze.length))) for (const s of strony) for (const k of s.kadry) dopiszMowiacych(k);
   const kartyPostaci = karty(stan.projekt, 'postacie');
   const postacie = kartyPostaci.map((k) => k.imie);
   const kartaPostaci = (imie) => kartyPostaci.find((k) => male(k.imie) === male(imie));
@@ -81,7 +85,7 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {} } = {})
     clearTimeout(timer); timer = null;
     if (!zmieniono) return false;
     zmieniono = false;
-    const jest = (k, imie) => k.kwestie.some((q) => male(q.postac) === male(imie)) || k.wKadrze.some((x) => male(x) === male(imie));
+    const jest = (k, imie) => k.wKadrze.some((x) => male(x) === male(imie));
     scenariuszDoTabeli(tb, strony.map((s) => ({ ...s, kadry: s.kadry.map((k) => ({ ...k, gra: (k.gra || []).filter((g) => jest(k, g.imie)) })) })));
     zaplanujZapis();
     stanZapisu.textContent = t('scenariusz.zapisanoAuto');
@@ -205,7 +209,7 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {} } = {})
     // Postacie w kadrze (uwaga E3): kafelki z buzią; obecna postać rozwija emocję, strój i to, co robi.
     k.gra ||= [];
     const mowi = (imie) => k.kwestie.some((q) => male(q.postac) === male(imie));
-    const jest = (imie) => mowi(imie) || k.wKadrze.some((x) => male(x) === male(imie));
+    const jest = (imie) => k.wKadrze.some((x) => male(x) === male(imie));
     const graPostaci = (imie) => {
       let g = k.gra.find((x) => male(x.imie) === male(imie));
       if (!g) { g = { imie, emocja: '', stroj: '', robi: '' }; k.gra.push(g); }
@@ -218,7 +222,7 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {} } = {})
       const wiersz = el('div', { class: `postac-w-kadrze${jest(imie) ? ' obecna' : ''}` });
       const c = el('input', { type: 'checkbox', value: imie });
       c.checked = jest(imie);
-      if (mowi(imie)) { c.disabled = true; c.title = t('scenariusz.mowiJestWKadrze'); }
+      if (mowi(imie) && !c.checked) c.title = t('scenariusz.mowiSpozaKadru'); // mówi, ale go nie widać
       c.addEventListener('change', () => { k.wKadrze = c.checked ? [...k.wKadrze, imie] : k.wKadrze.filter((x) => male(x) !== male(imie)); zmiana(); rysuj(); });
       wiersz.append(el('label', { class: 'znacznik chip-postaci' }, c, buzia(kartaPostaci(imie), imie), el('span', { tekst: imie })));
       if (jest(imie)) {
@@ -260,7 +264,7 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {} } = {})
     for (const q of k.kwestie) {
       const kto = wybor('postac', [['', t('komiks.rodzaj_narracja')], ...postacie.map((x) => [x, x])], q.postac, t('scenariusz.kto'));
       const rodzaj = wybor('rodzaj', RODZAJE.map((r) => [r, t(`komiks.rodzaj_${r}`)]), q.rodzaj || 'mowa', t('scenariusz.rodzaj'));
-      kto.addEventListener('change', () => { q.postac = kto.value; if (!kto.value) q.rodzaj = 'narracja'; else if (q.rodzaj === 'narracja') q.rodzaj = 'mowa'; zmiana(); rysuj(); });
+      kto.addEventListener('change', () => { q.postac = kto.value; if (!kto.value) q.rodzaj = 'narracja'; else if (q.rodzaj === 'narracja') q.rodzaj = 'mowa'; dopiszMowiacych(k); zmiana(); rysuj(); });
       rodzaj.addEventListener('change', () => { q.rodzaj = rodzaj.value; zmiana(); });
       rodzaj.classList.toggle('bez-rodzaju', !q.postac); // narracja – bez wyboru rodzaju dymka (miejsce w siatce zostaje)
       const tekst = el('input', { type: 'text', name: 'tekst', placeholder: t('scenariusz.tekstPrzyklad'), 'aria-label': t('scenariusz.tekst') });
@@ -280,7 +284,7 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {} } = {})
           postacie.length ? wKadrze : null,
           rekwizyty.length ? rzeczy : null,
           el('div', { class: 'rozmowa' }, el('span', { class: 'etykieta-kadru', tekst: t('scenariusz.kwestie') }), kwestie,
-            przycisk(t('scenariusz.dodajKwestie'), 'plus', () => { k.kwestie.push({ postac: postacie[0] || '', tekst: '', rodzaj: postacie.length ? 'mowa' : 'narracja' }); zmiana(); rysuj(); lista.querySelector(`[data-strona="${s.nr}"] [data-kadr="${k.nr}"] .kwestia:last-child input[name="tekst"]`)?.focus(); }))),
+            przycisk(t('scenariusz.dodajKwestie'), 'plus', () => { k.kwestie.push({ postac: postacie[0] || '', tekst: '', rodzaj: postacie.length ? 'mowa' : 'narracja' }); dopiszMowiacych(k); zmiana(); rysuj(); lista.querySelector(`[data-strona="${s.nr}"] [data-kadr="${k.nr}"] .kwestia:last-child input[name="tekst"]`)?.focus(); }))),
         ujecieKadru(s, k, info)));
     return kadr;
   };

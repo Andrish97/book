@@ -4,7 +4,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const zlib = require('node:zlib');
-const { otworz, nowyProjekt, krokKomiksu, zMenu } = require('./pomoc.cjs');
+const { otworz, nowyProjekt, krokKomiksu, zMenu, atrapaPolozen } = require('./pomoc.cjs');
 
 function png(r, g, b) {
   const crc = (buf) => { let c = ~0; for (const x of buf) { c ^= x; for (let k = 0; k < 8; k += 1) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); } return ~c >>> 0; };
@@ -18,6 +18,7 @@ test('komiks AI: styl, obraz wzorcowy z opisu, rysowanie kadrów strony z odnies
   const { strona, bledy } = await otworz(t);
   const zapytania = [];
   await strona.route('https://generativelanguage.googleapis.com/**', async (r) => {
+    if (await atrapaPolozen(r)) return;
     zapytania.push(JSON.parse(r.request().postData() || '{}'));
     await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ candidates: [{ content: { parts: [{ inlineData: { mimeType: 'image/png', data: png(10 * zapytania.length, 90, 160).toString('base64') } }] } }], usageMetadata: { promptTokenCount: 600, candidatesTokenCount: 1120, candidatesTokensDetails: [{ modality: 'IMAGE', tokenCount: 1120 }] } }) });
   });
@@ -133,6 +134,7 @@ test('komiks AI: scenariusz z pomysłu i z dokumentu – podgląd, zapis do tabe
     sceny: [{ strona: 1, kadr: 1, postac: '', tekst: 'Był ranek.', rodzaj: 'narracja', opis_sceny: 'Podwórko', miejsce: 'Podwórko' }, { strona: 1, kadr: 2, postac: 'Ala', tekst: 'Paczka!', rodzaj: 'krzyk', opis_sceny: 'Ala widzi paczkę', miejsce: 'Podwórko' },
       { strona: 2, kadr: 1, postac: 'Ala', tekst: 'Kotek!', rodzaj: 'zly-rodzaj', opis_sceny: 'Kotek w paczce', miejsce: '' }, { strona: 2, kadr: 2, postac: 'Ala', tekst: 'Zostaje z nami.', rodzaj: 'mowa', opis_sceny: '', miejsce: '' }, { strona: 2, kadr: 3, postac: 'Kot Filemon', tekst: 'Miau!', rodzaj: 'mowa', opis_sceny: 'Kotek się uśmiecha', miejsce: '' }] };
   await strona.route('https://generativelanguage.googleapis.com/**', async (r) => {
+    if (await atrapaPolozen(r)) return;
     zapytania.push(JSON.parse(r.request().postData() || '{}'));
     await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(odpowiedz) }] } }], usageMetadata: { promptTokenCount: 900, candidatesTokenCount: 700 } }) });
   });

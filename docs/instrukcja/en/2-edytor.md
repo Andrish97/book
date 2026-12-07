@@ -1497,7 +1497,7 @@ In each panel:
 |---|---|
 | **Shot** | How the scene is seen: **wide shot** (the whole place), **full shot** (characters from head to toe), **medium shot** (from the waist up), **close-up** (the face), **detail** (an important object), **from above**, **from below**, **over the shoulder**. **Shot: any** – no requirements. |
 | **Place** | A place from the cards (step 2) – its description and image become the panel's background. |
-| **Characters in the panel** | Tick the characters visible in the panel, including those who say nothing (those who speak are ticked automatically). For each character in the panel choose an **emotion** (joy, sadness, anger, fear, surprise, curiosity, calm, tiredness) and type **what they are doing**, e.g. “running, waving”. The AI then draws the character with that expression and in that motion. |
+| **Characters in the panel** | Tick the characters visible in the panel, including those who say nothing. A character who gets a line is ticked automatically – untick them when they can’t be seen (a voice behind a door, on the phone): it is then an **off-panel voice** and the AI won’t draw them. A panel with no ticked characters is drawn with no people or faces. For each character in the panel choose an **emotion** (joy, sadness, anger, fear, surprise, curiosity, calm, tiredness) and type **what they are doing**, e.g. “running, waving”. The AI then draws the character with that expression and in that motion. |
 | **Props in the panel** | Objects from the prop cards visible in the panel (e.g. **Parcel**). Their description and reference image go to the AI. |
 | **Costume** | For a character with costumes (step 2): which costume they wear in this panel. **as on the page** – the costume set for the whole page. |
 | **What the panel shows** | Briefly, e.g. “Ala runs down the lane, houses behind her”. It does not go on the page – it is a description for the artist or the AI. |
@@ -1588,7 +1588,8 @@ stay). The cards are ordinary **Postacie** (characters) and **Miejsca** (places)
    slides]: a separate image in the slide's shape (without it the book image goes onto the slide cropped; such a shot
    has a **Cropped in slides** badge). If the model leaves an empty solid band in the image (as if space for text),
    Makietka detects it: the shot gets an **Empty band – draw again** badge. The AI prompt asks for the scene to reach
-   the very edges – bubbles are laid over the finished picture later.
+   the very edges – bubbles are laid over the finished picture later. A job that takes too long (e.g. the AI doesn’t
+   answer) is stopped with a message – it doesn’t hang “in progress” forever.
 2. [Compose pages] – Makietka lays the shots out on the pages by their places (rows in reading order; what doesn't fit
    moves to the next page) and puts the images into the panels. Missing pages are added; bubbles and other elements
    stay. [Compose this page] composes one page, [Another layout] – the layout mirrored horizontally. A thumbnail is shown
@@ -1711,7 +1712,7 @@ this: [Draw] is greyed out, but copying the descriptions works.
 
 ### Step 4. Speech bubbles
 
-[Place bubbles] puts bubbles with the script texts into the right panels, with the tail pointing down. Then:
+[Place bubbles] puts bubbles with the script texts into the right panels. When the panel has a picture drawn by the AI, Makietka knows where each character stands (after drawing it asks the AI – the cost is a fraction of a cent): the bubble goes above the speaker’s head and the tail points at them. Without that, the bubble goes in the panel corner with the tail pointing down. Then:
 
 1. Move the bubbles and tail ends to where they fit the drawing.
 2. Fixing the script? Click [Place bubbles] again – only the text changes; bubbles you moved stay where they are.

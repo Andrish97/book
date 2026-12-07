@@ -480,8 +480,9 @@ test('komiks: okno Scenariusz – kadry z ujęciem i miejscem z listy, kto w kad
   await kadr1.getByRole('button', { name: 'Kwestia' }).click();
   await kadr1.locator('.kwestia').nth(1).locator('select[name="postac"]').selectOption('Ola');
   await kadr1.locator('.kwestia').nth(1).locator('input[name="tekst"]').fill('Gdzie?');
-  // Emocje i działania postaci w kadrze (E3): mówiąca postać jest w kadrze (pole zablokowane).
-  assert.equal(await kadr1.locator('.w-kadrze input[value="Ala"]').isDisabled(), true);
+  // Emocje i działania postaci w kadrze (E3): mówiąca postać trafia do „w kadrze” sama, ale można ją odznaczyć – wtedy to głos spoza kadru (#457).
+  assert.equal(await kadr1.locator('.w-kadrze input[value="Ala"]').isChecked(), true);
+  assert.equal(await kadr1.locator('.w-kadrze input[value="Ala"]').isDisabled(), false);
   const ala = kadr1.locator('.postac-w-kadrze:has(input[value="Ala"])');
   await ala.locator('select[name="emocja"]').selectOption('radość');
   await ala.locator('input[name="robi"]').fill('wskazuje palcem');
@@ -493,8 +494,8 @@ test('komiks: okno Scenariusz – kadry z ujęciem i miejscem z listy, kto w kad
   await strona.waitForFunction(() => !document.querySelector('#dlg-komiks').open);
   const wiersze = await strona.evaluate(() => window.seriodruk.stan.projekt.tabele.find((x) => x.kolumny.includes('ujęcie')).wiersze);
   assert.deepEqual(wiersze, [
-    ['1', '1', 'widok ogólny', 'Rynek', 'Ola', 'Ala (radość): wskazuje palcem; Ola (zaskoczenie)', '', 'Ala i Ola na rynku', 'Ala', 'Patrz!', 'mowa'],
-    ['1', '1', 'widok ogólny', 'Rynek', 'Ola', 'Ala (radość): wskazuje palcem; Ola (zaskoczenie)', '', 'Ala i Ola na rynku', 'Ola', 'Gdzie?', 'mowa'],
+    ['1', '1', 'widok ogólny', 'Rynek', 'Ala, Ola', 'Ala (radość): wskazuje palcem; Ola (zaskoczenie)', '', 'Ala i Ola na rynku', 'Ala', 'Patrz!', 'mowa'],
+    ['1', '1', 'widok ogólny', 'Rynek', 'Ala, Ola', 'Ala (radość): wskazuje palcem; Ola (zaskoczenie)', '', 'Ala i Ola na rynku', 'Ola', 'Gdzie?', 'mowa'],
     ['1', '2', 'zbliżenie', '', '', '', '', '', '', '', ''],
   ]);
   assert.deepEqual(bledy, []);
