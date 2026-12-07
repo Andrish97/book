@@ -1476,6 +1476,13 @@ mówiącego, rodzaj dymka i tekst.
   **Podpowiedź: 1/6 strony – pole – dopełni stronę**) – klik je ustawia.
 - [Narysuj ujęcia tej strony] przy stronie rysuje jej ujęcia bez obrazu (po pytaniu o koszt).
 - W trybie **swobodnym** zamiast miejsca jest **Kształt obrazu** i **Wymiar (mm)**, np. 120×80.
+- [Dymki…] (gdy kadr ma kwestie) – okno **Dymki ujęcia**: podgląd ujęcia z dymkami z kwestii. Dymek przesuwasz myszą
+  albo palcem (z klawiatury – strzałkami), uchwyt z prawej zmienia szerokość, kropka to czubek ogonka. Tekst zmieniasz
+  w scenariuszu. Ułożenie zapisuje się w częściach kadru, więc pasuje do każdego układu strony i każdej wersji: dymki,
+  które są już na stronach, przechodzą w to miejsce, a nowe z [Ustaw dymki] stają tam od razu. [Ustaw od nowa] wraca
+  do ułożenia domyślnego.
+
+![Okno Dymki ujęcia: dymki z kwestii na obrazie ujęcia, uchwyt szerokości i czubek ogonka](k-komiks-dymki-ujecia.png)
 
 ![Okno Scenariusz: strona, kadry, ujęcie, miejsce, kto jest w kadrze i kwestie](k-komiks-scenariusz.png)
 
@@ -1585,7 +1592,17 @@ Karty to zwykłe tabele **Postacie** i **Miejsca** – zobaczysz je też w oknie
    później, na granicy strony – na sąsiednią stronę. Kolejność ujęć jest wspólna dla druku i slajdów.
 3. Tryb **swobodny**: przy ujęciu [Wstaw na stronę] – kadr z obrazem ujęcia trafia na środek bieżącej strony (w
    wymiarze ujęcia albo 100 mm szerokości); potem przesuwasz go i zmieniasz rozmiar.
-4. Na końcu **dymki z kwestii** (krok 4).
+4. Na końcu **dymki z kwestii** (krok 4). [Dymki…] przy ujęciu – jak w scenariuszu.
+
+**Obraz i dymki razem.** Na stronie kadr ujęcia z dymkami to jedna całość: przesuwasz albo skalujesz kadr – dymki
+idą za nim (to samo miejsce w kadrze). Dymek możesz też przesunąć sam.
+
+**Ręczne układanie.** [Ujęcia] na pasku (w trybie komiksu) otwiera obok strony panel z miniaturami ujęć (przy
+każdym – na której stronie już jest). Ujęcie przeciągnięte na kadr wypełnia go swoim obrazem; upuszczone na wolne
+miejsce strony – tworzy nowy kadr w kształcie ujęcia (w trybie swobodnym – w wymiarze ujęcia). Klik – ujęcie na
+środek strony. **Strona ułożona ręcznie**: gdy zmienisz kadr ujęcia na stronie (przesuniesz, zmienisz rozmiar) albo
+dodasz ujęcie z panelu, strona dostaje w sekcji Strony znaczek **ułożona ręcznie**. [Złóż strony] jej nie nadpisze –
+zapyta, czy złożyć ją mimo to; [Złóż tę stronę] przy niej składa ją od nowa.
 
 **Wersja komiksu** (u góry galerii): **druk** w jednym z popularnych formatów – **Zeszyt amerykański** (168 × 260 mm),
 **Album europejski** (216 × 285 mm), **Powieść graficzna** (170 × 240 mm), **Manga (B6)** (128 × 182 mm), A4, A5,

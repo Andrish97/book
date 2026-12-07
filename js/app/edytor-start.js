@@ -591,6 +591,7 @@ export const akcje = {
   'komiks-efekt': () => obsluzAkcjeKomiksu('komiks-efekt'),
   'komiks-mostek': () => obsluzAkcjeKomiksu('komiks-mostek'),
   'komiks-kadry': () => obsluzAkcjeKomiksu('komiks-kadry'),
+  'komiks-ujecia': async () => (await import('./komiks-dymki-ujecia.js')).oknoPaneluUjec(), // panel ujęć obok strony (#455)
   'komiks-podziel': () => obsluzAkcjeKomiksu('komiks-podziel'),
   'komiks-scenariusz': () => obsluzAkcjeKomiksu('komiks-scenariusz'),
   'komiks-dymki': () => obsluzAkcjeKomiksu('komiks-dymki'),
@@ -692,6 +693,14 @@ kontener.addEventListener('dragover', (e) => e.preventDefault());
 kontener.addEventListener('drop', (e) => {
   e.preventDefault();
   // Element przeciągnięty z biblioteki: staje w miejscu upuszczenia (#131A).
+  // Ujęcie komiksu z panelu Ujęcia (#455): na kadr albo na wolne miejsce strony.
+  const ujecie = e.dataTransfer.getData('text/x-ujecie');
+  if (ujecie) {
+    const p = edytor.canvas.getScenePoint(e);
+    import('./komiks-narzedzia.js').then((k) => k.upuscUjecie(ujecie, { x: p.x, y: p.y }))
+      .then(() => import('./komiks-dymki-ujecia.js')).then((m) => m.odswiezPanelUjec()).catch((er) => powiadom(er.message, true));
+    return;
+  }
   const zBiblioteki = e.dataTransfer.getData(TYP_PRZECIAGANIA);
   if (zBiblioteki) {
     const [kat, el] = zBiblioteki.split('|');

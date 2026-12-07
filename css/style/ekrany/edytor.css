@@ -494,6 +494,31 @@ body.w-komiksie .pasek-narzedzi .tylko-komiks { display: inline-flex; }
 .gotowy-uklad { padding: 3px; border: 1px solid var(--linia); border-radius: var(--r-s); background: var(--powierzchnia); color: var(--akcent); cursor: pointer; display: inline-flex; }
 .gotowy-uklad:hover { border-color: var(--akcent); background: var(--akcent-tlo); }
 .znacznik-uwagi { align-self: start; padding: 1px 8px; border-radius: 999px; background: var(--uwaga-tlo); color: var(--uwaga); font-size: 12px; }
+/* Dymki ujęcia (#455): podgląd z dymkami do przesuwania */
+#dlg-dymki-ujecia { width: min(820px, calc(100vw - 24px)); }
+.scena-dymkow { position: relative; margin: 0 auto; background: var(--wypelnienie); border-radius: var(--r-s); overflow: hidden; touch-action: none; user-select: none; }
+.scena-dymkow > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.ogonki-dymkow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ogonek-dymka { fill: var(--kartka); stroke: var(--czern); stroke-width: .3; vector-effect: non-scaling-stroke; }
+.dymek-ujecia { position: absolute; padding: 6px 10px; border: 1.5px solid var(--czern); border-radius: 999px; background: var(--kartka); color: var(--czern); font-size: 13px; line-height: 1.2; text-align: center; text-transform: uppercase; cursor: grab; box-shadow: var(--cien-1); }
+.dymek-ujecia:focus-visible { outline: 2px solid var(--akcent); outline-offset: 2px; }
+.dymek-ujecia.rodzaj-narracja { border-radius: 2px; text-align: left; background: var(--kartka-ciepla); }
+.dymek-ujecia.rodzaj-mysl { border-style: dashed; }
+.dymek-ujecia.rodzaj-krzyk { font-weight: 700; border-width: 2.5px; }
+.dymek-ujecia.rodzaj-szept { font-style: italic; border-style: dotted; }
+.uchwyt-szerokosci { position: absolute; right: -7px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 3px; background: var(--akcent); cursor: ew-resize; }
+.czubek-ogonka { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--akcent); border: 2px solid var(--kartka); cursor: move; }
+/* Panel „Ujęcia” obok strony (#455) */
+.panel-ujec { width: min(300px, calc(100vw - 24px)); padding: 12px; }
+.panel-ujec.obok-strony { position: fixed; inset: 72px 12px auto auto; margin: 0; max-height: calc(100dvh - 96px); overflow: auto; z-index: 60; box-shadow: var(--cien-3); }
+.naglowek-panelu { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.naglowek-panelu h2 { margin: 0; font-size: 16px; }
+.lista-panelu-ujec { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.pozycja-panelu-ujec { display: flex; flex-direction: column; gap: 2px; padding: 6px; border: 1px solid var(--linia); border-radius: var(--r-s); background: var(--powierzchnia); color: var(--tusz); font: inherit; font-size: 12px; text-align: left; cursor: grab; }
+.pozycja-panelu-ujec:hover { border-color: var(--akcent); }
+.pozycja-panelu-ujec img, .pozycja-panelu-ujec .bez-obrazu { width: 100%; height: 80px; object-fit: contain; background: var(--wypelnienie); border-radius: 4px; display: grid; place-items: center; color: var(--cichy); }
+.pozycja-panelu-ujec .nazwa { font-weight: 600; }
+.pozycja-panelu-ujec.uzyte { opacity: .7; }
 /* Galeria ujęć (#451): najpierw ujęcia, potem strony */
 .ujecia-studio { max-width: 1100px; display: grid; gap: 12px; }
 .ujecia-studio > .ciche { margin: 0; max-width: 860px; }

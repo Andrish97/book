@@ -106,6 +106,16 @@ async function zrobZrzutyKomiksu(kadr, { ciemny = false } = {}) {
     await d.waitForSelector('#dlg-komiks .galeria-ujec .obraz-ujecia img');
     await d.waitForTimeout(500);
     await kadr(d, 'k-komiks-ujecia.png', { obszar: '#dlg-komiks', zaznacz: ['#dlg-komiks [data-ujecia-akcja="zloz"]', '#dlg-komiks select[name="wersja-komiksu"]'], margines: 0 });
+    // Dymki ujęcia (#455): okno z podglądem ujęcia i dymkami z kwestii.
+    const zKwestia = await d.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).listaUjec().filter((u) => u.kwestii)[1] || (await import('./js/app/komiks-narzedzia.js')).listaUjec().find((u) => u.kwestii));
+    if (zKwestia) {
+      await naJezykZrzutu();
+      await d.evaluate(([s, k]) => { import('./js/app/komiks-dymki-ujecia.js').then((m) => m.oknoDymkowUjecia(s, k)); }, [zKwestia.strona, zKwestia.kadr]);
+      await d.waitForSelector('#dlg-dymki-ujecia[open] .dymek-ujecia');
+      await d.waitForTimeout(400);
+      await kadr(d, 'k-komiks-dymki-ujecia.png', { obszar: '#dlg-dymki-ujecia .formularz', zaznacz: '#dlg-dymki-ujecia .dymek-ujecia', margines: 0 });
+      await d.click('#dlg-dymki-ujecia [data-rola="anuluj"]');
+    }
     await d.click('#dlg-komiks .gora-studia button[value="zamknij"]');
   } finally {
     for (const f of sprzatanie) await f();

@@ -3,7 +3,7 @@
 // stronie, [Złóż strony], [Inny układ], przeciąganie ujęć (#452), obraz dla slajdów (książka + slajdy). Tryb swobodny –
 // lista ujęć z [Wstaw na stronę] (układanie ręczne). Obrazy rysuje AI; strony zmieniają się w danych projektu.
 
-import { listaUjec, pozycjeUjec, szacujUjecia, rysujUjecia, wgrajUjecie, zlozStrony, ukladyStrony, stronyKomiksu, wersjaKomiksu, przelaczWersje, FORMATY_DRUKU_KOMIKSU, formatDrukuKomiksu, ustawPoczatekStrony, przeniesUjecie, przesunUjecie, trybKomiksu, ustawTrybKomiksu, gotoweUkladyStrony, ustawUkladStrony, wstawUjecieNaStrone } from './komiks-narzedzia.js';
+import { listaUjec, pozycjeUjec, szacujUjecia, rysujUjecia, wgrajUjecie, zlozStrony, ukladyStrony, stronyKomiksu, wersjaKomiksu, przelaczWersje, FORMATY_DRUKU_KOMIKSU, formatDrukuKomiksu, ustawPoczatekStrony, przeniesUjecie, przesunUjecie, trybKomiksu, ustawTrybKomiksu, gotoweUkladyStrony, ustawUkladStrony, wstawUjecieNaStrone, stronaReczna } from './komiks-narzedzia.js';
 import { NAJWIECEJ_NA_SLAJDZIE } from '../kadry.js';
 import { rodzajKsztaltu, TRYBY_KOMIKSU, pakujUjecia, kadryZCzesci } from '../komiks-ujecia.js';
 import { wymiaryFormatu } from '../projekt.js';
@@ -77,10 +77,15 @@ export function galeriaUjec(kontener, { poZmianie = () => {}, zamknijStudio = nu
       await rysujZPotwierdzeniem(wybrane, { jakosc, slajd, postep: (i, ile) => { stanTekst.textContent = t('komiks.ujeciaRysuje', { i, ile }); odswiezPrzyciski(); } });
     } catch (e) { pokazBlad(e); } finally { trwa = false; stanTekst.textContent = ''; odswiez(); poZmianie(); }
   }
+  // Składanie: strony ułożone ręcznie (#455) zostają – pytanie, czy złożyć je mimo to. Jedna strona (strony = [nr]) –
+  // zawsze od nowa (przycisk przy tej stronie).
   async function zloz(strony = null, warianty = {}) {
     blad.hidden = true;
     try {
-      const w = await zlozStrony({ strony, warianty });
+      let w = await zlozStrony({ strony, warianty, sila: Boolean(strony?.length) });
+      if (w.pominiete.length && await potwierdz(t('komiks.stronyReczneTytul'), t('komiks.stronyReczne', { strony: w.pominiete.join(', ') }), t('komiks.stronyReczneTak'))) {
+        w = await zlozStrony({ strony: w.pominiete, warianty, sila: true });
+      }
       powiadom(t('komiks.ujeciaZlozone', { stron: w.stron, obrazow: w.obrazow, kadrow: w.kadrow }));
     } catch (e) { pokazBlad(e); }
     odswiez(); poZmianie();
@@ -145,6 +150,7 @@ export function galeriaUjec(kontener, { poZmianie = () => {}, zamknijStudio = nu
     const pozniej = przyciskIkona('dalej', t('komiks.ujeciePozniej', { nr: u.nr }), () => przenies(() => przesunUjecie(u.ref, 1)), u.nr === ujecia.length);
     // książka + slajdy: obraz dla slajdów (gdy obraz z książki byłby na slajdzie mocno przycięty)
     const dlaSlajdow = tryb === 'ksiazka-slajdy' ? przycisk(u.obrazSlajdu ? t('komiks.ujecieSlajdJeszczeRaz') : t('komiks.ujecieDlaSlajdow'), 'iskry', () => rysuj([u], true), { 'data-ujecia-akcja': 'rysuj-slajd', 'data-ai': '' }) : null;
+    const dymki = u.kwestii ? przycisk(t('komiks.dymkiUjecia'), 'dymek', async () => { const { oknoDymkowUjecia } = await import('./komiks-dymki-ujecia.js'); if (await oknoDymkowUjecia(u.strona, u.kadr)) { odswiez(); poZmianie(); } }, { 'data-ujecia-akcja': 'dymki' }) : null;
     const wstaw = swobodny ? przycisk(t('komiks.ujecieWstawNaStrone'), 'strony', async () => { await przenies(() => wstawUjecieNaStrone(u.ref)); zamknijStudio?.(); }, { 'data-ujecia-akcja': 'wstaw' }) : null;
     const trybMiejsca = slajdy && tryb === 'ksiazka-slajdy' ? 'slajdy' : tryb;
     const opisMiejsca = `${u.miejsce ? nazwaMiejsca(u.miejsce, trybMiejsca) : nazwaKsztaltu(u.ksztalt)}${u.auto ? ` · ${t('komiks.ujecieAuto')}` : ''}`;
@@ -155,7 +161,7 @@ export function galeriaUjec(kontener, { poZmianie = () => {}, zamknijStudio = nu
         u.opis ? el('span', { class: 'ciche opis-ujecia', tekst: u.opis }) : null),
       el('div', { class: 'przyciski-ujecia' },
         przycisk(u.obrazGlowny ? t('komiks.ujecieJeszczeRaz') : t('komiks.ujecieNarysuj'), 'iskry', () => rysuj([u]), { 'data-ujecia-akcja': 'rysuj', 'data-ai': '' }),
-        przycisk(t('komiks.ujecieWgraj'), 'obraz', () => plik.click(), { 'data-ujecia-akcja': 'wgraj' }), plik, dlaSlajdow, wstaw, podzial, wczesniej, pozniej));
+        przycisk(t('komiks.ujecieWgraj'), 'obraz', () => plik.click(), { 'data-ujecia-akcja': 'wgraj' }), plik, dymki, dlaSlajdow, wstaw, podzial, wczesniej, pozniej));
     // upuszczone na ujęcie – staje przed nim
     upuszczanie(fig, (ref) => (ref !== u.ref ? przenies(() => przeniesUjecie(ref, { przed: u.ref })) : null));
     return fig;
@@ -209,6 +215,7 @@ export function galeriaUjec(kontener, { poZmianie = () => {}, zamknijStudio = nu
       }
       const naglowek = el('header', { class: 'naglowek-strony-ujec' },
         el('h3', { tekst: t('scenariusz.strona', { nr }) }), miniaturaUkladu(uklady[biezacy], format),
+        stronaReczna(st) ? el('span', { class: 'znacznik-uwagi', 'data-reczna': '', title: t('komiks.stronaRecznaOpis'), tekst: t('komiks.stronaReczna') }) : null,
         przycisk(t('komiks.ujeciaZlozStrone'), 'strony', () => zloz([nr]), { 'data-ujecia-akcja': 'zloz-strone' }), inny);
       const siatka = el('div', { class: 'siatka-ujec' }, ...ujecia.filter((x) => x.naStronie === nr).map((u) => kafelek(u, ujecia, { slajdy, tryb })));
       const sekcjaStrony = el('section', { class: 'strona-ujec', 'data-strona': String(nr) }, naglowek,

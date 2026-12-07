@@ -11,7 +11,7 @@
 import { domyslnyDymek, RODZAJE_DYMKA } from './dymek.js';
 import { t } from './jezyk.js';
 
-const bezOgonkow = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/Ł/g, 'L').toLowerCase().trim();
+export const bezOgonkow = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/Ł/g, 'L').toLowerCase().trim();
 const KOLUMNY = {
   strona: ['strona', 'page', 'str', 'сторінка'],
   kadr: ['kadr', 'panel', 'кадр'],
@@ -50,7 +50,9 @@ function obszarKadru(strona, kadr, ileKadrow, wymiary) {
 // wymiaryStrony(strona) → { lewy, gora, szer, wys } – obszar w marginesach (mm).
 // styl – opcjonalny styl tekstu dymków (np. „Dialog”, #367): { id, …wartości } – nowe dymki dostają jego wygląd.
 // kolorPostaci(imię) → kolor wypełnienia dymka z karty postaci (#368) albo null.
-export function dymkiZTabeli(projekt, tabela, { kolumnaTekstu = null, wymiaryStrony, noweId, styl = null, kolorPostaci = () => null }) {
+// uklad(klucz) (#455) – ułożenie dymka ustawione przy ujęciu: { x, y, w, ox, oy } – części kadru (lewy górny róg,
+// szerokość, czubek ogonka); nowy dymek staje wtedy w tym miejscu kadru.
+export function dymkiZTabeli(projekt, tabela, { kolumnaTekstu = null, wymiaryStrony, noweId, styl = null, kolorPostaci = () => null, uklad = () => null }) {
   const k = kolumnyDialogu(tabela, kolumnaTekstu);
   const wynik = { dodane: 0, zmienione: 0, usuniete: 0, pominiete: [] };
   if (k.strona < 0 || k.tekst < 0) throw new Error('W tabeli brakuje kolumny „strona” albo „tekst”.');
@@ -121,23 +123,25 @@ export function dymkiZTabeli(projekt, tabela, { kolumnaTekstu = null, wymiaryStr
     const nr = wKadrze.get(klucz) || 0;
     if (!ciagDalszy(w)) wKadrze.set(klucz, nr + 1); // ciąg dalszy z mostkiem nie zajmuje nowego miejsca w kadrze
     const obszar = obszarKadru(strona, kadrNaStronie, ileKadrow.get(w.strona), wymiaryStrony(strona));
-    const szer = Math.min(55, Math.max(24, obszar.w * 0.42));
+    const u = uklad(w.klucz);
+    const szer = u ? Math.max(10, u.w * obszar.w) : Math.min(55, Math.max(24, obszar.w * 0.42));
     // kolejne dymki kadru: na zmianę z lewej i z prawej, schodkami w dół (czytanie od lewej do prawej)
     // ciąg dalszy kwestii tej samej postaci (mostek, #371): tuż pod poprzednim dymkiem, lekko w prawo, bez ogonka
     const dalszy = ciagDalszy(w) ? poprzedni.obiekt : null;
-    const left = dalszy ? Math.min(obszar.x + obszar.w - szer - 3, (dalszy.left || 0) + 6) : obszar.x + 3 + (nr % 2 ? obszar.w - szer - 6 : 0);
-    const top = dalszy ? (dalszy.top || 0) + wysokoscDymka(dalszy) + 4 : obszar.y + 3 + nr * Math.min(14, obszar.h / 4);
+    const left = u ? obszar.x + u.x * obszar.w : dalszy ? Math.min(obszar.x + obszar.w - szer - 3, (dalszy.left || 0) + 6) : obszar.x + 3 + (nr % 2 ? obszar.w - szer - 6 : 0);
+    const top = u ? obszar.y + u.y * obszar.h : dalszy ? (dalszy.top || 0) + wysokoscDymka(dalszy) + 4 : obszar.y + 3 + nr * Math.min(14, obszar.h / 4);
+    const ogonekU = u && u.ox != null ? { x: obszar.x + u.ox * obszar.w - left, y: obszar.y + u.oy * obszar.h - top } : null;
     const d = {
       type: 'textbox', id: noweId(), left, top, width: szer, text: w.tekst, styles: [],
       fontFamily: 'Comic Neue', fontSize: Math.round((10 * 25.4 / 72) * 1000) / 1000, fontWeight: w.rodzaj === 'krzyk' ? 'bold' : 'normal',
       fill: '#1a1a1a', lineHeight: 1.1, textAlign: w.rodzaj === 'narracja' ? 'left' : 'center', strokeWidth: 0,
       wielkosc_liter: 'wielkie', spojniki: true, zasady_pl: true, nazwa,
       ...(styl ? { ...styl.wartosci, styl: styl.id, ...(w.rodzaj === 'krzyk' ? { fontWeight: 'bold' } : {}), textAlign: w.rodzaj === 'narracja' ? 'left' : 'center' } : {}),
-      dymek: domyslnyDymek({ rodzaj: w.rodzaj, wypelnienie: (w.postac && kolorPostaci(w.postac)) || undefined, ogonek: w.rodzaj === 'narracja' || (dalszy && !nowe.has(dalszy)) ? null : { x: szer * (nr % 2 ? 0.7 : 0.3), y: Math.min(28, obszar.h * 0.45) } }),
+      dymek: domyslnyDymek({ rodzaj: w.rodzaj, wypelnienie: (w.postac && kolorPostaci(w.postac)) || undefined, ogonek: w.rodzaj === 'narracja' || (u ? u.ox == null : (dalszy && !nowe.has(dalszy))) ? null : (ogonekU || { x: szer * (nr % 2 ? 0.7 : 0.3), y: Math.min(28, obszar.h * 0.45) }) }),
       z_dialogu: { tabela: tabela.id, klucz: w.klucz, wiersz: w.nr },
     };
     // ogonek ma ostatni dymek ciągu (para ustawiona teraz – wcześniej ustawionego ogonka nie ruszamy)
-    if (dalszy && nowe.has(dalszy)) dalszy.dymek.ogonek = null;
+    if (dalszy && nowe.has(dalszy) && !uklad(dalszy.z_dialogu?.klucz)) dalszy.dymek.ogonek = null;
     nowe.add(d);
     strona.obiekty.push(d);
     polacz(w, d);

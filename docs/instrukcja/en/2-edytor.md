@@ -1481,6 +1481,13 @@ it **Place on the page** and the [Draw] / [Again] (AI) and [Upload…] buttons. 
   completes the page**) – a click sets it.
 - [Draw this page's shots] next to a page draws its shots without an image (after asking about the cost).
 - In **free** mode, instead of the place there is **Image shape** and **Size (mm)**, e.g. 120×80.
+- [Bubbles…] (when the panel has lines) – the **Shot bubbles** window: a preview of the shot with bubbles from the
+  lines. Move a bubble with the mouse or a finger (with the keyboard – arrow keys), the right handle changes the width,
+  the dot is the tail tip. You change the text in the script. The arrangement is saved in parts of the panel, so it
+  fits any page layout and version: bubbles already on the pages move there, and new ones from [Place bubbles] appear
+  there at once. [Reset] returns to the default arrangement.
+
+![The Shot bubbles window: bubbles from the lines on the shot image, the width handle and the tail tip](k-komiks-dymki-ujecia.png)
 
 ![The Script window: page, panels, shot, place, who is in the panel and the lines](k-komiks-scenariusz.png)
 
@@ -1595,7 +1602,17 @@ stay). The cards are ordinary **Postacie** (characters) and **Miejsca** (places)
    The shot order is shared by print and slides.
 3. **Free** mode: [Place on page] next to a shot puts a panel with the shot's image in the middle of the current page
    (in the shot's size or 100 mm wide); then move and resize it.
-4. Finally, **speech bubbles from the lines** (step 4).
+4. Finally, **speech bubbles from the lines** (step 4). [Bubbles…] next to a shot – as in the script.
+
+**Image and bubbles together.** On the page a shot panel with its bubbles is one whole: move or scale the panel and
+the bubbles follow it (same place in the panel). You can still move a bubble on its own.
+
+**Laying out by hand.** [Shots] on the bar (in comic mode) opens a panel with shot thumbnails next to the page (each
+shows which page it is already on). A shot dragged onto a panel fills it with its image; dropped on free space on the
+page – it creates a new panel in the shot's shape (in free mode – in the shot's size). Click – the shot goes to the
+middle of the page. **Page laid out by hand**: when you change a shot panel on the page (move, resize) or add a shot
+from the panel, the page gets a **laid out by hand** badge in the Pages section. [Compose pages] won't overwrite it –
+it asks whether to compose it anyway; [Compose this page] next to it recomposes it.
 
 **Comic version** (at the top of the gallery): **print** in one of the popular formats – **US comic book** (168 × 260
 mm), **European album** (216 × 285 mm), **Graphic novel** (170 × 240 mm), **Manga (B6)** (128 × 182 mm), A4, A5, B5 – or

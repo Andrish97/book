@@ -171,8 +171,15 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {} } = {})
     const narysuj = przycisk(id ? t('komiks.ujecieJeszczeRaz') : t('komiks.ujecieNarysuj'), 'iskry', () => rysujUjecia([{ strona: s.nr, kadr: k.nr }]));
     narysuj.dataset.ai = '';
     narysuj.dataset.ujecieAkcja = 'rysuj';
+    // dymki z kwestii przy ujęciu (#455): ułożenie w podglądzie ujęcia
+    const dymki = k.kwestie.some((q) => q.tekst) ? przycisk(t('komiks.dymkiUjecia'), 'dymek', async () => {
+      zapiszOdRazu();
+      const { oknoDymkowUjecia } = await import('./komiks-dymki-ujecia.js');
+      await oknoDymkowUjecia(s.nr, k.nr);
+    }) : null;
+    if (dymki) dymki.dataset.ujecieAkcja = 'dymki';
     return el('figure', { class: `ujecie-kadru${adres ? '' : ' pusty'}`, 'data-ujecie-kadru': `${s.nr}/${k.nr}` }, obraz, pola,
-      el('div', { class: 'przyciski-ujecia' }, narysuj, przycisk(t('komiks.ujecieWgraj'), 'obraz', () => plik.click()), plik));
+      el('div', { class: 'przyciski-ujecia' }, narysuj, przycisk(t('komiks.ujecieWgraj'), 'obraz', () => plik.click()), plik, dymki));
   };
   // Ułamek strony do napisu: 0,8333 → „5/6”.
   const ulamek = (x) => {
