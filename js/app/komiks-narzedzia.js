@@ -15,7 +15,9 @@ import { kolorPostaci } from '../postacie.js';
 import { oknoPostaci } from './komiks-postacie.js';
 import { planImportu, wstawStrone, wstawDoKadru, pusteKadry } from '../import-stron.js';
 import { przyjmijPlik, wymiaryPliku, poNazwie } from '../obrazy-projektu.js';
-import { nowaStrona, uid, uporzadkujStrony } from '../projekt.js';
+import { nowaStrona, uid, uporzadkujStrony, wymiaryFormatu } from '../projekt.js';
+import { zmienFormat } from '../format-projektu.js';
+import { przeliczOkladki } from '../okladka.js';
 import { biblioteka } from '../biblioteki.js';
 import { kadryStrony, stylProjektu, STYL_DOMYSLNY, STYL_WLASNY, wzorStyluProjektu, JAKOSC_KOMIKSU } from '../komiks-ai.js';
 import { zapytanieScenariusza, scenariuszZOdpowiedzi, zapiszScenariusz } from '../komiks-scenariusz-ai.js';
@@ -1043,14 +1045,20 @@ export async function zlozStrony({ strony: wybrane = null, warianty = {}, zPlotn
 // się od nowa (każda wersja ma swój podział ujęć na strony), dymki idą za swoimi kadrami. Format druku zapamiętany przy
 // przejściu na slajdy wraca przy powrocie.
 export const wersjaKomiksu = (p = stan.projekt) => (wygladKadrow(p) === 'slajdy' ? formatSlajdu(sekcjaKomiksu(p)) || '16:9' : 'druk');
-export async function przelaczWersje(cel) {
+// Formaty druku w przełączniku wersji (#453): popularne formaty komiksów i A4, A5, B5.
+export const FORMATY_DRUKU_KOMIKSU = ['komiks-us', 'komiks-album', 'komiks-gn', 'komiks-manga', 'A4', 'A5', 'B5'];
+export const formatDrukuKomiksu = (p = stan.projekt) => (wygladKadrow(p) === 'slajdy' ? p.komiks_kadry?.druk?.wydruk?.format || '' : sekcjaKomiksu(p).wydruk.format || '');
+// cel: „druk”, „druk:<format>” (np. druk:komiks-us – zmiana formatu stron, elementy skalowane) albo „16:9” / „4:3”.
+export async function przelaczWersje(celWersji) {
   const p = stan.projekt;
   const obecna = wersjaKomiksu(p);
-  if (cel === obecna || !['druk', ...Object.keys(FORMATY_SLAJDU)].includes(cel)) return null;
+  const [cel, format] = String(celWersji).startsWith('druk:') ? ['druk', String(celWersji).slice(5)] : [String(celWersji), null];
+  if (!['druk', ...Object.keys(FORMATY_SLAJDU)].includes(cel) || (format && (cel !== 'druk' || !wymiaryFormatu(format)))) return null;
+  if (cel === obecna && (!format || format === sekcjaKomiksu(p).wydruk.format)) return null;
   zapiszBiezacyCel();
   const kk = { ...(p.komiks_kadry || {}) };
   const sekcje = p.sekcje.filter((x) => typSekcji(x) === 'komiks');
-  if (obecna === 'druk') kk.druk = { wydruk: JSON.parse(JSON.stringify(sekcjaKomiksu(p).wydruk)), uklad: sekcjaKomiksu(p).uklad, wyglad: wygladKadrow(p) };
+  if (obecna === 'druk' && cel !== 'druk') kk.druk = { wydruk: JSON.parse(JSON.stringify(sekcjaKomiksu(p).wydruk)), uklad: sekcjaKomiksu(p).uklad, wyglad: wygladKadrow(p) };
   if (cel === 'druk') {
     if (kk.druk) for (const s of sekcje) { s.wydruk = JSON.parse(JSON.stringify(kk.druk.wydruk)); s.uklad = kk.druk.uklad || s.uklad; }
     kk.wyglad = kk.druk?.wyglad && kk.druk.wyglad !== 'slajdy' ? kk.druk.wyglad : 'ramki';
@@ -1059,6 +1067,15 @@ export async function przelaczWersje(cel) {
     kk.wyglad = 'slajdy';
   }
   p.komiks_kadry = kk;
+  // format druku (#453): wybrany albo – po slajdach bez zapamiętanego druku – A4; elementy stron przeskalowane
+  const fmt = cel === 'druk' ? (format || (!kk.druk && obecna !== 'druk' ? 'A4' : null)) : null;
+  if (fmt) {
+    const [w, h] = wymiaryFormatu(fmt);
+    zmienFormat(p, sekcje.map((x) => x.id), { szerokosc_mm: w, wysokosc_mm: h }, { sposob: 'skaluj', dopasowanie: 'zmiesc' });
+    for (const x of sekcje) x.wydruk = { ...x.wydruk, format: fmt };
+    przeliczOkladki(p);
+    stan.miniatury?.clear?.();
+  }
   for (const st of stronyKomiksu(p)) delete st.uklad_ujec;
   return zlozStrony({ zPlotna: false });
 }

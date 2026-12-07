@@ -8,7 +8,7 @@
 // Okładki liczone same (#119) pomijamy – przeliczą się po zmianie środka. Czysta funkcja na danych projektu
 // (bez płótna) – tę samą logikę widać w podglądzie okna i w testach.
 
-import { FORMATY } from './projekt.js';
+import { FORMATY, FORMATY_KOMIKSU } from './projekt.js';
 
 export const SPOSOBY = { skaluj: 'Skaluj wszystko', przesun: 'Zostaw rozmiary, przesuń względem krawędzi', format: 'Tylko zmień format' };
 export const DOPASOWANIA = { zmiesc: 'Zmieść całą stronę', szerokosc: 'Dopasuj szerokość', wysokosc: 'Dopasuj wysokość' };
@@ -16,7 +16,7 @@ export const DOPASOWANIA = { zmiesc: 'Zmieść całą stronę', szerokosc: 'Dopa
 const zaokr = (v) => Math.round(v * 1000) / 1000;
 
 export function nazwaFormatu(sz, wy) {
-  for (const [n, [a, b]] of Object.entries(FORMATY)) {
+  for (const [n, [a, b]] of [...Object.entries(FORMATY), ...Object.entries(FORMATY_KOMIKSU)]) {
     if ((Math.abs(sz - a) < 0.05 && Math.abs(wy - b) < 0.05) || (Math.abs(sz - b) < 0.05 && Math.abs(wy - a) < 0.05)) return n;
   }
   return 'wlasny';

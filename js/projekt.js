@@ -26,6 +26,16 @@ export const FORMATY = {
   Kwadrat: [210, 210],
 };
 
+// Popularne formaty komiksów (#453) – nazwy przez klucze formatKomiksu.* (zeszyt amerykański, album europejski,
+// powieść graficzna, manga B6).
+export const FORMATY_KOMIKSU = {
+  'komiks-us': [168, 260],
+  'komiks-album': [216, 285],
+  'komiks-gn': [170, 240],
+  'komiks-manga': [128, 182],
+};
+export const wymiaryFormatu = (id) => FORMATY[id] || FORMATY_KOMIKSU[id] || null;
+
 export const MM_NA_PT = 25.4 / 72;
 export const ptNaMm = (pt) => pt * MM_NA_PT;
 export const mmNaPt = (mm) => mm / MM_NA_PT;

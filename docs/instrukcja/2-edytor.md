@@ -1566,7 +1566,11 @@ zestaw posłuży do druku i do slajdów.
    później, na granicy strony – na sąsiednią stronę. Kolejność ujęć jest wspólna dla druku i slajdów.
 4. Na końcu **dymki z kwestii** (krok 4).
 
-**Wersja komiksu** (u góry galerii): **Druk**, **Ekran 16:9 (1920 × 1080)** albo **Rzutnik 4:3 (1440 × 1080)**.
+**Wersja komiksu** (u góry galerii): **druk** w jednym z popularnych formatów – **Zeszyt amerykański** (168 × 260 mm),
+**Album europejski** (216 × 285 mm), **Powieść graficzna** (170 × 240 mm), **Manga (B6)** (128 × 182 mm), A4, A5,
+B5 – albo slajdy: **Ekran 16:9 (1920 × 1080)** lub **Rzutnik 4:3 (1440 × 1080)**. Kształt obrazów ujęć i format strony to
+dwie różne rzeczy: obrazy zostają, a Makietka układa je na stronie nowego formatu (elementy stron skaluje). Te same
+formaty komiksu są w ustawieniach sekcji i w zmianie formatu (grupa **Komiks** na liście formatów).
 Jeden komiks możesz przełączać między wersjami: strony składają się od nowa z tych samych obrazów, a dymki ze
 scenariusza idą za swoimi kadrami (w to samo miejsce kadru). W slajdach strona scenariusza z więcej niż
 dwoma kadrami to kilka slajdów po 2 ujęcia. Format druku wraca przy powrocie do **Druk**. Zmianę cofniesz przez

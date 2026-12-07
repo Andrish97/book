@@ -1,12 +1,13 @@
 // Panel właściwości, gdy nic nie jest zaznaczone: ustawienia strony albo wzorca. Do tego lista pól, które można wstawić w tekst.
 
-import { FORMATY, stronyZWzorcem, tloStrony, WZORCE_Z_SEKCJI, stronySekcji, normalizujWydruk } from '../projekt.js';
+import { wymiaryFormatu, stronyZWzorcem, tloStrony, WZORCE_Z_SEKCJI, stronySekcji, normalizujWydruk } from '../projekt.js';
 import { bokStrony, rozwin, tabelaSerii, tabeleSerii } from '../serie.js';
 import { typSekcji } from '../typ-sekcji.js';
 import { panelPolaczen } from './skladanka-narzedzia.js';
 import { maElementyDoWklejenia, wklejElementy } from './schowek-okno.js';
 import { POLA_DOKUMENTU, WSZYSTKIE_POLA_DOKUMENTU, nazwaPola } from '../pola.js';
 import { wybranyJezyk } from '../jezyk.js';
+import { etykietaFormatu } from './formaty-opcje.js';
 import { $ } from '../ui.js';
 import { ikona } from '../ikony.js';
 import { liczba, stan, biezacyWzorzec, biezacaSekcja, biezacaStrona, edytor, tenSamRozmiar, jednaStrona } from './kontekst.js';
@@ -25,10 +26,10 @@ function opisMarginesow(wydruk, rozkladowki) {
 }
 
 export function nazwaFormatu(w, pelny = false, rozkladowki = false) {
-  const standard = Boolean(FORMATY[w.format]);
+  const standard = Boolean(wymiaryFormatu(w.format));
   const orient = standard && w.szerokosc_mm > w.wysokosc_mm ? ' poziomo' : '';
-  if (!pelny) return standard ? `${w.format}${orient}` : `${liczba(w.szerokosc_mm)}×${liczba(w.wysokosc_mm)} mm`;
-  return tt('panelStrony.mmSpadMm', { x: standard ? `${w.format}${orient}` : tt('panelStrony.formatWlasny'), liczba: liczba(w.szerokosc_mm), liczba2: liczba(w.wysokosc_mm), liczba3: liczba(w.spad_mm), opisMarginesow: opisMarginesow(w, rozkladowki) });
+  if (!pelny) return standard ? `${etykietaFormatu(w.format)}${orient}` : `${liczba(w.szerokosc_mm)}×${liczba(w.wysokosc_mm)} mm`;
+  return tt('panelStrony.mmSpadMm', { x: standard ? `${etykietaFormatu(w.format)}${orient}` : tt('panelStrony.formatWlasny'), liczba: liczba(w.szerokosc_mm), liczba2: liczba(w.wysokosc_mm), liczba3: liczba(w.spad_mm), opisMarginesow: opisMarginesow(w, rozkladowki) });
 }
 
 // Strona sama w rozkładówce (pierwsza albo ostatnia, np. pierwsza strona bloku) – przełącznik niczego na niej nie zmienia.

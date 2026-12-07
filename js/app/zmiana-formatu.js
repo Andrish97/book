@@ -1,7 +1,8 @@
 // Okno „Zmień format” (#131D): format sekcji (z okna ustawień sekcji) albo całego projektu (menu ⋯ projektu),
 // sposób postępowania z elementami i podgląd przed/po. Logika w js/format-projektu.js.
 
-import { FORMATY } from '../projekt.js';
+import { wymiaryFormatu } from '../projekt.js';
+import { opcjeFormatow, etykietaFormatu } from './formaty-opcje.js';
 import { zmienFormat, elementyPozaStrona, nazwaFormatu } from '../format-projektu.js';
 import { przeliczOkladki } from '../okladka.js';
 import { $, powiadom } from '../ui.js';
@@ -80,9 +81,7 @@ export function otworzZmianeFormatu(zakresSekcji = null) {
   if (!pierwsza) { powiadom(tt('zmianaFormatu.tuJestTylkoOkladka'), true); return; }
   const w = pierwsza.wydruk;
   const sel = f.elements.format;
-  sel.replaceChildren();
-  for (const [nazwa, [sz, wy]] of Object.entries(FORMATY)) sel.add(new Option(`${nazwa} (${sz} × ${wy} mm)`, nazwa));
-  sel.add(new Option('Własny', 'wlasny'));
+  opcjeFormatow(sel);
   sel.value = nazwaFormatu(w.szerokosc_mm, w.wysokosc_mm);
   f.elements.szerokosc_mm.value = w.szerokosc_mm;
   f.elements.wysokosc_mm.value = w.wysokosc_mm;
@@ -114,12 +113,12 @@ async function zastosuj() {
   zaplanujZapis();
   const poza = elementyPozaStrona(projekt, wynik.sekcje).length;
   const nazwa = nazwaFormatu(o.szerokosc_mm, o.wysokosc_mm);
-  powiadom(tt('zmianaFormatu.nowyFormatStr', { x: nazwa === 'wlasny' ? `${o.szerokosc_mm} × ${o.wysokosc_mm} mm` : nazwa, strony: wynik.strony, x2: wynik.wzorce ? tt('zmianaFormatu.wzorce', { wzorce: wynik.wzorce }) : '', x3: poza ? tt('zmianaFormatu.pozaStronaSprawdzOstrzezenia', { poza }) : '' }),
+  powiadom(tt('zmianaFormatu.nowyFormatStr', { x: nazwa === 'wlasny' ? `${o.szerokosc_mm} × ${o.wysokosc_mm} mm` : etykietaFormatu(nazwa), strony: wynik.strony, x2: wynik.wzorce ? tt('zmianaFormatu.wzorce', { wzorce: wynik.wzorce }) : '', x3: poza ? tt('zmianaFormatu.pozaStronaSprawdzOstrzezenia', { poza }) : '' }),
     Boolean(poza), { etykieta: tt('zmianaFormatu.cofnij'), fn: () => cofnijKrok(-1) });
 }
 
 f.elements.format.addEventListener('change', () => {
-  const wym = FORMATY[f.elements.format.value];
+  const wym = wymiaryFormatu(f.elements.format.value);
   if (!wym) return;
   const poziomo = liczba(f.elements.szerokosc_mm.value) > liczba(f.elements.wysokosc_mm.value);
   f.elements.szerokosc_mm.value = poziomo ? Math.max(...wym) : wym[0];

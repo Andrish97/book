@@ -4,9 +4,11 @@
 // (te same obrazy w innym układzie), na końcu dymki z kwestii. Obrazy rysuje AI w tle studia; strony zmieniają
 // się w danych projektu.
 
-import { listaUjec, pozycjeUjec, szacujUjecia, rysujUjecia, wgrajUjecie, zlozStrony, ukladyStrony, stronyKomiksu, wersjaKomiksu, przelaczWersje, ustawPoczatekStrony, przeniesUjecie, przesunUjecie } from './komiks-narzedzia.js';
+import { listaUjec, pozycjeUjec, szacujUjecia, rysujUjecia, wgrajUjecie, zlozStrony, ukladyStrony, stronyKomiksu, wersjaKomiksu, przelaczWersje, FORMATY_DRUKU_KOMIKSU, formatDrukuKomiksu, ustawPoczatekStrony, przeniesUjecie, przesunUjecie } from './komiks-narzedzia.js';
 import { wygladKadrow, NAJWIECEJ_NA_SLAJDZIE } from '../kadry.js';
 import { rodzajKsztaltu } from '../komiks-ujecia.js';
+import { wymiaryFormatu } from '../projekt.js';
+import { etykietaFormatu } from './formaty-opcje.js';
 import { JAKOSC_KOMIKSU } from '../komiks-ai.js';
 import { opisKosztu } from '../ai-koszty.js';
 import { adresZasobu } from '../zasoby.js';
@@ -115,7 +117,7 @@ export function galeriaUjec(kontener, { poZmianie = () => {} } = {}) {
     const strony = [...new Set(ujecia.map((u) => u.naStronie))];
     const slajdy = wygladKadrow(stan.projekt) === 'slajdy';
     const brak = ujecia.filter((u) => !u.obraz);
-    wersja.value = wersjaKomiksu();
+    opcjeWersji();
     for (const b of kontener.querySelectorAll('[data-ujecia-akcja]')) b.disabled = trwa;
     rysujBrak.querySelector('span').textContent = brak.length ? t('komiks.ujeciaRysujBrakujace', { ile: brak.length }) : t('komiks.ujeciaWszystkie');
     rysujBrak.disabled = trwa || !brak.length;
@@ -185,11 +187,27 @@ export function galeriaUjec(kontener, { poZmianie = () => {} } = {}) {
   wyborJakosci.addEventListener('change', () => { jakosc = wyborJakosci.value; });
   const rysujBrak = przycisk('', 'iskry', () => rysuj(listaUjec().filter((u) => !u.obraz)), { klasa: 'przycisk', 'data-ujecia-akcja': 'rysuj-brakujace', 'data-ai': '' });
   // Wersja komiksu (#451): druk albo slajdy – te same obrazy, strony i dymki składane od nowa.
-  const wersja = el('select', { name: 'wersja-komiksu', 'aria-label': t('komiks.wersja') },
-    el('option', { value: 'druk', tekst: t('komiks.wersjaDruk') }), el('option', { value: '16:9', tekst: t('komiks.formatSlajdu169') }), el('option', { value: '4:3', tekst: t('komiks.formatSlajdu43') }));
+  // druk w popularnych formatach (#453) albo slajdy; „druk” – obecny format, gdy nie ma go na liście
+  const wersja = el('select', { name: 'wersja-komiksu', 'aria-label': t('komiks.wersja') });
+  const wartoscWersji = () => {
+    const w = wersjaKomiksu();
+    if (w !== 'druk') return w;
+    const f = formatDrukuKomiksu();
+    return FORMATY_DRUKU_KOMIKSU.includes(f) ? `druk:${f}` : 'druk';
+  };
+  const opcjeWersji = () => {
+    const obecna = wartoscWersji();
+    const druk = el('optgroup', { label: t('komiks.wersjaDruk') });
+    if (obecna === 'druk') druk.append(el('option', { value: 'druk', tekst: t('komiks.wersjaDrukObecny') }));
+    for (const f of FORMATY_DRUKU_KOMIKSU) { const [sz, wy] = wymiaryFormatu(f); druk.append(el('option', { value: `druk:${f}`, tekst: `${etykietaFormatu(f)} (${sz} × ${wy} mm)` })); }
+    if (wersjaKomiksu() !== 'druk' && !FORMATY_DRUKU_KOMIKSU.includes(formatDrukuKomiksu())) druk.prepend(el('option', { value: 'druk', tekst: t('komiks.wersjaDrukPoprzedni') }));
+    const slajdy = el('optgroup', { label: t('komiks.wersjaSlajdy') }, el('option', { value: '16:9', tekst: t('komiks.formatSlajdu169') }), el('option', { value: '4:3', tekst: t('komiks.formatSlajdu43') }));
+    wersja.replaceChildren(druk, slajdy);
+    wersja.value = obecna;
+  };
   wersja.addEventListener('change', async () => {
     const cel = wersja.value;
-    if (!await potwierdz(t('komiks.wersjaTytul'), t('komiks.wersjaPytanie'), t('komiks.wersjaTak'))) { wersja.value = wersjaKomiksu(); return; }
+    if (!await potwierdz(t('komiks.wersjaTytul'), t('komiks.wersjaPytanie'), t('komiks.wersjaTak'))) { wersja.value = wartoscWersji(); return; }
     blad.hidden = true;
     try { const w = await przelaczWersje(cel); if (w) powiadom(t('komiks.ujeciaZlozone', { stron: w.stron, obrazow: w.obrazow, kadrow: w.kadrow })); } catch (e) { pokazBlad(e); }
     odswiez(); poZmianie();

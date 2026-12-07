@@ -1576,8 +1576,12 @@ same set works for print and for slides.
    The shot order is shared by print and slides.
 4. Finally, **speech bubbles from the lines** (step 4).
 
-**Comic version** (at the top of the gallery): **Print**, **Screen 16:9 (1920 × 1080)** or **Projector 4:3 (1440 ×
-1080)**. You can switch one comic between versions: the pages are recomposed from the same images, and the script speech
+**Comic version** (at the top of the gallery): **print** in one of the popular formats – **US comic book** (168 × 260
+mm), **European album** (216 × 285 mm), **Graphic novel** (170 × 240 mm), **Manga (B6)** (128 × 182 mm), A4, A5, B5 – or
+slides: **Screen 16:9 (1920 × 1080)** or **Projector 4:3 (1440 × 1080)**. The shape of the shot images and the page
+format are two different things: the images stay, and Makietka lays them out on the page of the new format (page
+elements are scaled). The same comic formats are in the section settings and in format change (the **Comic** group in the
+format list). You can switch one comic between versions: the pages are recomposed from the same images, and the script speech
 bubbles follow their panels (to the same place in the panel). In slides, a script page with
 more than two panels becomes several slides of 2 shots. The print format comes back when you switch back to
 **Print**. Undo with Ctrl+Z.

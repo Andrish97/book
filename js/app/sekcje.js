@@ -2,7 +2,8 @@
 // kolejność i usuwanie.
 
 import { MATERIALY, FOLIE_OKLADKI, ROGI } from '../materialy.js';
-import { FORMATY, nowaSekcja, nowaStrona, uporzadkujStrony } from '../projekt.js';
+import { FORMATY, FORMATY_KOMIKSU, wymiaryFormatu, nowaSekcja, nowaStrona, uporzadkujStrony } from '../projekt.js';
+import { opcjeFormatow } from './formaty-opcje.js';
 import { rozwin } from '../serie.js';
 import {
   PAPIERY, STREFY, normalizujOkladke, domyslnaOkladka, geometriaOkladki, jestOkladka, przeliczOkladki,
@@ -69,10 +70,8 @@ export function otworzUstawieniaSekcji(id) {
   f.elements.uklad.value = wzor.uklad;
   f.elements.pierwsza.value = wzor.pierwsza;
   const sel = f.elements.format;
-  sel.replaceChildren();
-  for (const [nazwa, [sz, wy]] of Object.entries(FORMATY)) sel.add(new Option(`${nazwa} (${sz} × ${wy} mm)`, nazwa));
-  sel.add(new Option('Własny', 'wlasny'));
-  sel.value = FORMATY[w.format] ? w.format : 'wlasny';
+  opcjeFormatow(sel);
+  sel.value = wymiaryFormatu(w.format) ? w.format : 'wlasny';
   f.elements.szerokosc_mm.value = w.szerokosc_mm;
   f.elements.wysokosc_mm.value = w.wysokosc_mm;
   f.elements.spad_mm.value = w.spad_mm;
@@ -228,7 +227,7 @@ $('#dlg-sekcja form').addEventListener('input', (e) => {
 });
 
 function wykryjFormat(sz, wy) {
-  for (const [nazwa, [a, b]] of Object.entries(FORMATY)) {
+  for (const [nazwa, [a, b]] of [...Object.entries(FORMATY), ...Object.entries(FORMATY_KOMIKSU)]) {
     if ((a === sz && b === wy) || (a === wy && b === sz)) return nazwa;
   }
   return 'wlasny';
@@ -607,7 +606,7 @@ $('#dlg-sekcja').addEventListener('close', () => {
 });
 $('#dlg-sekcja select[name="format"]').addEventListener('change', () => {
   const f = $('#dlg-sekcja form');
-  const wym = FORMATY[f.elements.format.value];
+  const wym = wymiaryFormatu(f.elements.format.value);
   if (!wym) return;
   const poziomo = Number(f.elements.szerokosc_mm.value) > Number(f.elements.wysokosc_mm.value);
   f.elements.szerokosc_mm.value = poziomo ? Math.max(...wym) : wym[0];

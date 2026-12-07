@@ -414,3 +414,4 @@ Runda 3 (uwagi z 18.11) – pełny plan z kolejnością: [PLAN-RUNDA-3.md](PLAN-
 - 07.12.2026 (#450; kreator komiksu niewygodny – pełny ekran, sekcje, ładniejszy scenariusz): ✅ studio komiksu na cały ekran, scenariusz z zapisem automatycznym. Do zrobienia później (krok 2 propozycji): przeciąganie kadrów i stron.
 - 07.12.2026 (#451; ujęcia niezależne od układu, slajdy jak ekran, przełączanie wersji, przypisywanie ujęć do stron, zrzuty instrukcji): ✅ najpierw ujęcia, potem strony; slajdy 16:9 / 4:3; wersja druk ↔ slajdy; zrzuty studia w instrukcji.
 - 07.12.2026 (#452; przeciąganie ujęć między stronami): ✅ przeciąganie, pole „nowa strona”, strzałki.
+- 07.12.2026 (#453; popularne formaty druku komiksu): ✅ zeszyt amerykański, album europejski, powieść graficzna, manga B6.
