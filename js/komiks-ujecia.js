@@ -79,7 +79,7 @@ export function rodzajKsztaltu(k) {
 // ── Tryby i miejsca na stronie (#454) ──────────────────────────────────────────────────────────────────────────────
 // Tryb komiksu: książka (miejsca na stronie, układy), slajdy (cały slajd / pół), książka + slajdy (podpowiedzi 1/3 i 1/6
 // – pasują i do strony, i do slajdu), swobodny (proporcja albo wymiar ujęcia, układanie ręczne).
-export const TRYBY_KOMIKSU = ['ksiazka', 'slajdy', 'ksiazka-slajdy', 'swobodny'];
+export const TRYBY_KOMIKSU = ['swobodny', 'ksiazka', 'ksiazka-slajdy', 'slajdy']; // #468: ręczny, rozkładany (druk), rozkładany + slajdy, slajdy
 // Miejsce na stronie: [część szerokości, część wysokości] obszaru kadrów. Pas – na całą szerokość, kolumna – wysoka.
 export const MIEJSCA = {
   1: [1, 1], '1/2': [1, 1 / 2], '1/2k': [1 / 2, 1], '1/3': [1, 1 / 3], '1/3k': [1 / 3, 1], '2/3': [1, 2 / 3], '2/3k': [2 / 3, 1],

@@ -379,7 +379,7 @@ Dymek to jeden element: ramka tekstu z dymkiem dookoła. Wstawisz go z [Bibliote
 | **szept** | Owal z przerywanym obrysem. |
 | **narracja** | Prostokątna ramka bez ogonka. |
 
-- Koniec ogonka przesuwasz pomarańczowym uchwytem na stronie – ustaw go przy ustach postaci. Ogonek jedzie razem z dymkiem.
+- Koniec ogonka przesuwasz pomarańczowym uchwytem na stronie – ustaw go przy ustach postaci. Czubek ogonka zostaje przy postaci: przesunięcie, powiększenie, zmiana szerokości albo obrót dymka zmienia tylko dymek, a ogonek wydłuża się albo skraca do tego samego miejsca. Gdy zaznaczysz dymek razem z kadrem i przesuniesz je naraz, czubek jedzie z nimi.
 - W części **Dymek** panelu zmienisz **Rodzaj**, włączysz albo wyłączysz **Ogonek**, ustawisz **Wypełnienie**, **Obrys** i **Grubość obrysu**. Krój, rozmiar i kolor tekstu – jak w zwykłym tekście (→ 5).
 - Dymek wychodzi w PDF jako wektor, tak jak na stronie.
 
@@ -1476,7 +1476,7 @@ kadru – pod pola kadru; nic się nie nakłada.
   zielono, za dużo – na pomarańczowo). Przy kadrze Makietka podpowiada miejsce, które dopełni stronę (np.
   **Podpowiedź: 1/6 strony – pole – dopełni stronę**) – klik je ustawia.
 - [Narysuj ujęcia tej strony] przy stronie rysuje jej ujęcia bez obrazu (po pytaniu o koszt).
-- W trybie **swobodnym** zamiast miejsca jest **Kształt obrazu** i **Wymiar (mm)**, np. 120×80.
+- W trybie **ręcznym** zamiast miejsca jest **Kształt obrazu** i **Wymiar (mm)**, np. 120×80.
 - [Dymki…] (gdy kadr ma kwestie) – okno **Dymki ujęcia**: podgląd ujęcia z dymkami z kwestii. Dymek przesuwasz myszą
   albo palcem (z klawiatury – strzałkami), uchwyt z prawej zmienia szerokość, kropka to czubek ogonka. Tekst zmieniasz
   w scenariuszu. Ułożenie zapisuje się w częściach kadru, więc pasuje do każdego układu strony i każdej wersji: dymki,
@@ -1485,7 +1485,7 @@ kadru – pod pola kadru; nic się nie nakłada.
   **Dymki należą do ujęcia – jedno ułożenie.** [Złóż strony] stawia dymki z kwestii samo, razem z obrazem ujęcia.
   Dymek możesz też przesunąć ręcznie w zwykłym edytorze – to zmienia to samo ułożenie, więc dymek stoi tak samo na
   stronie do druku, na slajdzie i w oknie **Dymki ujęcia**. Osobne ułożenie jest tylko wtedy, gdy slajd ma własny obraz
-  ([Narysuj dla slajdów]) – na start takie jak w druku. W trybie **Książka + slajdy** u góry edytora (i w podglądzie)
+  ([Narysuj dla slajdów]) – na start takie jak w druku. W trybie **Rozkładany + slajdy** u góry edytora (i w podglądzie)
   jest przełącznik **Druk / Slajdy**.
   Położenie i wielkość pisma liczą się względem samego obrazu ujęcia: na slajdzie (obraz większy) dymek jest
   proporcjonalnie większy i stoi w tym samym miejscu obrazu co w druku, a gdy kadr przycina obraz, dymek zostaje w kadrze.
@@ -1576,23 +1576,23 @@ Karty to zwykłe tabele **Postacie** i **Miejsca** – zobaczysz je też w oknie
 
 ![Strony: tryb i wersja komiksu, ujęcia na stronach, gotowe układy, Złóż strony](k-komiks-ujecia.png)
 
-**Tryb komiksu** (u góry sekcji):
+**Tryb komiksu** wybierasz w jednym miejscu: **Przegląd** studia (blok **Tryb komiksu**), razem z formatem – **Format druku** (A4, B5, zeszyt amerykański…) i/lub **Format slajdów** (16:9 albo 4:3), zależnie od trybu. Nagłówek studia zawsze pokazuje tryb i format, np. „Tryb: Rozkładany + slajdy · A4 · 16:9” – klik prowadzi do Przeglądu. W sekcji **Strony** jest już tylko nazwa trybu. Tryby:
 
 | Tryb | Miejsca ujęć | Składanie stron | Wersje |
 |---|---|---|---|
-| **Książka** | cała, 1/2, 1/3, 2/3, 1/4, 1/6 | samo albo z gotowych układów | druk w formatach |
+| **Rozkładany (druk)** | cała, 1/2, 1/3, 2/3, 1/4, 1/6 | samo albo z gotowych układów | druk w formatach |
 | **Slajdy** | cały slajd, pół slajdu | samo albo z gotowych układów | ekran 16:9, rzutnik 4:3 |
-| **Książka + slajdy** | tylko 1/3 i 1/6 – w slajdach 1/3 to cały slajd, 1/6 pół; strona druku = 3 slajdy | samo albo z gotowych układów | obie naraz: sekcja druku i sekcja **Komiks – slajdy** |
-| **Swobodny** | kształt albo wymiar ujęcia | ręcznie: [Wstaw na stronę] | – (wersję na slajdy zrobisz w kopii projektu) |
+| **Rozkładany + slajdy** | tylko 1/3 i 1/6 – w slajdach 1/3 to cały slajd, 1/6 pół; strona druku = 3 slajdy | samo albo z gotowych układów | obie naraz: sekcja druku i sekcja **Komiks – slajdy** |
+| **Ręczny** | kształt albo wymiar ujęcia | sam: [Wstaw na stronę] albo gotowe siatki kadrów (Kadry) | – (wersję na slajdy zrobisz w kopii projektu) |
 
-W trybie **Książka + slajdy** projekt ma dwie wersje naraz: sekcję druku i obok niej sekcję **Komiks – slajdy** (16:9 albo 4:3). [Złóż strony] składa obie z tych samych ujęć, lista stron i podgląd pokazują obie, a eksport PDF wybiera je w **Zakres → Wybrane sekcje** (np. sama sekcja slajdów – bez okładki). Przełącznik **Druk / Slajdy** w edytorze przechodzi do strony drugiej wersji z tym samym ujęciem (zaznaczonym albo pierwszym na stronie); w podglądzie przewija do drugiej wersji. Ręczne zmiany kadrów zostają w swojej wersji, a dymki są wspólne – przesunięty w jednej wersji przesuwa się i w drugiej. Wyjście z trybu usuwa sekcję slajdów (składa się ją od nowa z ujęć). Nowy obraz ujęcia (także [Narysuj dla slajdów]) od razu trafia do kadrów złożonych stron.
+W trybie **Rozkładany + slajdy** projekt ma dwie wersje naraz: sekcję druku i obok niej sekcję **Komiks – slajdy** (16:9 albo 4:3). [Złóż strony] składa obie z tych samych ujęć, lista stron i podgląd pokazują obie, a w eksporcie PDF pole **Wersja komiksu** wybiera jednym ruchem: **Druk** (wszystkie sekcje bez slajdów), **Slajdy** (sama sekcja slajdów, bez okładki, „Do oglądania”) albo **Obie wersje w jednym pliku**; ręczna zmiana zakresu ustawia „Własny wybór sekcji”. Przełącznik **Druk / Slajdy** w edytorze przechodzi do strony drugiej wersji z tym samym ujęciem (zaznaczonym albo pierwszym na stronie); w podglądzie przewija do drugiej wersji. Ręczne zmiany kadrów zostają w swojej wersji, a dymki są wspólne – przesunięty w jednej wersji przesuwa się i w drugiej. Wyjście z trybu usuwa sekcję slajdów (składa się ją od nowa z ujęć). Nowy obraz ujęcia (także [Narysuj dla slajdów]) od razu trafia do kadrów złożonych stron.
 
 Miejsca automatyczne (bez wyboru w scenariuszu) dobierane są razem dla całej strony: ujęcia mogą się zmniejszyć albo powiększyć, żeby strona była pełna – bez pustego pola obok mniejszego ujęcia. Miejsca wybrane ręcznie zostają, a automatyczne dopasowują się do nich.
 
-W trybie **Slajdy** (i w slajdach trybu **Książka + slajdy**) połówki idą parami: ujęcie, które samo zostałoby na pół slajdu, automatycznie dostaje cały slajd, a ręcznie wybrane „pół slajdu” dobiera sąsiednie ujęcie jako drugą połowę. Scenariusz pokazuje przy stronie, ile zajmie slajdów. Po [Złóż strony] zbędne puste strony z szablonu znikają, a miniatury stron rysują się od nowa. W trybie **Książka + slajdy** w **Podglądzie** jest przełącznik **Druk / Slajdy** – te same ujęcia od razu jako strony do druku albo slajdy (slajdy wracają w ostatnim formacie, 16:9 albo 4:3).
+W trybie **Slajdy** (i w slajdach trybu **Rozkładany + slajdy**) połówki idą parami: ujęcie, które samo zostałoby na pół slajdu, automatycznie dostaje cały slajd, a ręcznie wybrane „pół slajdu” dobiera sąsiednie ujęcie jako drugą połowę. Scenariusz pokazuje przy stronie, ile zajmie slajdów. Po [Złóż strony] zbędne puste strony z szablonu znikają, a miniatury stron rysują się od nowa. W trybie **Rozkładany + slajdy** w **Podglądzie** jest przełącznik **Druk / Slajdy** – te same ujęcia od razu jako strony do druku albo slajdy (slajdy wracają w ostatnim formacie, 16:9 albo 4:3).
 
 1. [Narysuj brakujące ujęcia] – AI rysuje ujęcia bez obrazu (po pytaniu o koszt). Przy każdym ujęciu jest też
-   [Narysuj] albo [Jeszcze raz] (AI) oraz [Wgraj…] (własny obraz z urządzenia). W trybie **książka + slajdy** –
+   [Narysuj] albo [Jeszcze raz] (AI) oraz [Wgraj…] (własny obraz z urządzenia). W trybie **Rozkładany + slajdy** –
    także [Narysuj dla slajdów]: osobny obraz w kształcie slajdu (bez niego obraz z książki trafia na slajd przycięty;
    takie ujęcie ma znaczek **W slajdach przycięte**). Gdy model zostawi na obrazie pusty, jednolity pas (jakby
    miejsce na tekst), Makietka to wykryje: ujęcie dostaje znaczek **Pusty pas – narysuj jeszcze raz**. Polecenie dla AI
@@ -1614,7 +1614,7 @@ W trybie **Slajdy** (i w slajdach trybu **Książka + slajdy**) połówki idą p
    stronę – trafia na jej koniec, a na pole **Upuść tutaj ujęcie – nowa strona** pod ostatnią stroną – na nową
    stronę. Bez myszy (np. na telefonie) przesuwają je strzałki **‹ ›** przy ujęciu: o jedno miejsce wcześniej albo
    później, na granicy strony – na sąsiednią stronę. Kolejność ujęć jest wspólna dla druku i slajdów.
-3. Tryb **swobodny**: przy ujęciu [Wstaw na stronę] – kadr z obrazem ujęcia trafia na środek bieżącej strony (w
+3. Tryb **ręczny**: przy ujęciu [Wstaw na stronę] – kadr z obrazem ujęcia trafia na środek bieżącej strony (w
    wymiarze ujęcia albo 100 mm szerokości); potem przesuwasz go i zmieniasz rozmiar.
 4. Na końcu **dymki z kwestii** (krok 4). [Dymki…] przy ujęciu – jak w scenariuszu.
 
@@ -1623,7 +1623,7 @@ idą za nim (to samo miejsce w kadrze). Dymek możesz też przesunąć sam.
 
 **Ręczne układanie.** [Ujęcia] na pasku (w trybie komiksu) otwiera obok strony panel z miniaturami ujęć (przy
 każdym – na której stronie już jest). Ujęcie przeciągnięte na kadr wypełnia go swoim obrazem; upuszczone na wolne
-miejsce strony – tworzy nowy kadr w kształcie ujęcia (w trybie swobodnym – w wymiarze ujęcia). Klik – ujęcie na
+miejsce strony – tworzy nowy kadr w kształcie ujęcia (w trybie ręcznym – w wymiarze ujęcia). Klik – ujęcie na
 środek strony. **Strona ułożona ręcznie**: gdy zmienisz kadr ujęcia na stronie (przesuniesz, zmienisz rozmiar) albo
 dodasz ujęcie z panelu, strona dostaje w sekcji Strony znaczek **ułożona ręcznie**. [Złóż strony] jej nie nadpisze –
 zapyta, czy złożyć ją mimo to; [Złóż tę stronę] przy niej składa ją od nowa.

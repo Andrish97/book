@@ -95,3 +95,44 @@ test('dymek: rodzaje w panelu, narracja bez ogonka, po wczytaniu projektu uchwyt
   assert.deepEqual([wynik.rodzaj, wynik.uchwyt, wynik.bezPamieci], ['krzyk', true, true]);
   assert.deepEqual(bledy, []);
 });
+
+// #468: „dymki źle się zachowują w zwykłym edytorze, szczególnie wypustka do postaci” – czubek ogonka zostaje w miejscu
+// przy przesuwaniu (myszą) i powiększaniu dymka za róg; uchwyt ogonka dalej go przestawia.
+test('dymek: przesunięcie i powiększenie nie zabierają czubka ogonka od postaci', async (t) => {
+  const { strona, bledy } = await otworz(t);
+  await nowyProjekt(strona, 'Komiks 3');
+  const czubek = () => strona.evaluate(() => { const d = window.seriodruk.edytor.canvas.getObjects().find((o) => o.dymek); const p = new fabric.Point(d.dymek.ogonek.x - d.width / 2, d.dymek.ogonek.y - d.height / 2).transform(d.calcTransformMatrix()); return [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10]; });
+  // środek dymka na ekranie (piksele okna)
+  const naEkranie = (fx = 0.5, fy = 0.5) => strona.evaluate(([a, b]) => {
+    const c = window.seriodruk.edytor.canvas;
+    const d = c.getObjects().find((o) => o.dymek);
+    const r = c.upperCanvasEl.getBoundingClientRect();
+    const p = new fabric.Point(-d.width / 2 + d.width * a, -d.height / 2 + d.height * b).transform(fabric.util.multiplyTransformMatrices(c.viewportTransform, d.calcTransformMatrix()));
+    return { x: r.left + p.x * (r.width / c.getWidth()), y: r.top + p.y * (r.height / c.getHeight()) };
+  }, [fx, fy]);
+  await strona.evaluate(() => { const e = window.seriodruk.edytor; const d = e.dodajDymek('mowa', { x: 60, y: 60 }); d.set('text', 'Uwaga!'); d.initDimensions(); e.canvas.discardActiveObject(); e.canvas.requestRenderAll(); });
+  const przed = await czubek();
+  const start = await strona.evaluate(() => window.seriodruk.edytor.canvas.getObjects().find((o) => o.dymek).left);
+  // przeciągnięcie dymka myszą
+  const s = await naEkranie();
+  await strona.mouse.move(s.x, s.y);
+  await strona.mouse.down();
+  await strona.mouse.move(s.x + 60, s.y - 40, { steps: 6 });
+  await strona.mouse.up();
+  const poRuchu = await strona.evaluate(() => { const d = window.seriodruk.edytor.canvas.getObjects().find((o) => o.dymek); return [d.left, d.top]; });
+  assert.ok(poRuchu[0] > start + 10, `dymek się przesunął: ${start} → ${poRuchu[0]}`);
+  assert.deepEqual(await czubek(), przed, 'czubek ogonka po przesunięciu w tym samym miejscu');
+  // powiększenie za prawy dolny róg (skala → pismo i szerokość)
+  await strona.evaluate(() => { const c = window.seriodruk.edytor.canvas; c.setActiveObject(c.getObjects().find((o) => o.dymek)); c.requestRenderAll(); });
+  const rog = await strona.evaluate(() => { const c = window.seriodruk.edytor.canvas; const d = c.getActiveObject(); d.setCoords(); const br = d.oCoords.br; const r = c.upperCanvasEl.getBoundingClientRect(); return { x: r.left + br.x * (r.width / c.getWidth()), y: r.top + br.y * (r.height / c.getHeight()) }; });
+  const pismo = await strona.evaluate(() => window.seriodruk.edytor.canvas.getActiveObject().fontSize);
+  await strona.mouse.move(rog.x, rog.y);
+  await strona.mouse.down();
+  await strona.mouse.move(rog.x + 50, rog.y + 30, { steps: 6 });
+  await strona.mouse.up();
+  const po = await strona.evaluate(() => { const d = window.seriodruk.edytor.canvas.getActiveObject(); return { pismo: d.fontSize, skala: d.scaleX }; });
+  assert.ok(po.pismo > pismo * 1.1 && po.skala === 1, `dymek powiększony (pismo ${pismo} → ${po.pismo})`);
+  const poSkali = await czubek();
+  assert.ok(Math.abs(poSkali[0] - przed[0]) < 0.3 && Math.abs(poSkali[1] - przed[1]) < 0.3, `czubek po powiększeniu w miejscu: ${przed} → ${poSkali}`);
+  assert.deepEqual(bledy, []);
+});

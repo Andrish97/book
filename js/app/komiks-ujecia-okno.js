@@ -1,13 +1,10 @@
-// Galeria ujęć w studiu komiksu (#451, #454 – sekcja „Strony”): tryb komiksu (książka, slajdy, książka + slajdy,
-// swobodny), wersja (druk w formatach albo slajdy), ujęcia na stronach z miejscami (1/3, 1/6…), gotowe układy przy
+// Galeria ujęć w studiu komiksu (#451, #454 – sekcja „Strony”; tryb i format – w Przeglądzie, #468): ujęcia na stronach z miejscami (1/3, 1/6…), gotowe układy przy
 // stronie, [Złóż strony], [Inny układ], przeciąganie ujęć (#452), obraz dla slajdów (książka + slajdy). Tryb swobodny –
 // lista ujęć z [Wstaw na stronę] (układanie ręczne). Obrazy rysuje AI; strony zmieniają się w danych projektu.
 
-import { listaUjec, pozycjeUjec, szacujUjecia, rysujUjecia, opisPostepuUjec, podsumowanieUjec, wgrajUjecie, zlozStrony, ukladyStrony, stronyKomiksu, wersjaKomiksu, przelaczWersje, FORMATY_DRUKU_KOMIKSU, formatDrukuKomiksu, ustawPoczatekStrony, przeniesUjecie, przesunUjecie, trybKomiksu, ustawTrybKomiksu, gotoweUkladyStrony, ustawUkladStrony, wstawUjecieNaStrone, stronaReczna } from './komiks-narzedzia.js';
+import { listaUjec, pozycjeUjec, szacujUjecia, rysujUjecia, opisPostepuUjec, podsumowanieUjec, wgrajUjecie, zlozStrony, ukladyStrony, stronyKomiksu, wersjaKomiksu, ustawPoczatekStrony, przeniesUjecie, przesunUjecie, trybKomiksu, gotoweUkladyStrony, ustawUkladStrony, wstawUjecieNaStrone, stronaReczna } from './komiks-narzedzia.js';
 import { NAJWIECEJ_NA_SLAJDZIE } from '../kadry.js';
-import { rodzajKsztaltu, TRYBY_KOMIKSU, pakujUjecia, kadryZCzesci } from '../komiks-ujecia.js';
-import { wymiaryFormatu } from '../projekt.js';
-import { etykietaFormatu } from './formaty-opcje.js';
+import { rodzajKsztaltu, pakujUjecia, kadryZCzesci } from '../komiks-ujecia.js';
 import { JAKOSC_KOMIKSU } from '../komiks-ai.js';
 import { opisKosztu } from '../ai-koszty.js';
 import { adresZasobu } from '../zasoby.js';
@@ -194,10 +191,7 @@ export function galeriaUjec(kontener, { poZmianie = () => {}, zamknijStudio = nu
     const ujecia = listaUjec();
     const slajdy = wersjaKomiksu() !== 'druk';
     const swobodny = tryb === 'swobodny';
-    wyborTrybu.value = tryb;
-    opisTrybu.textContent = t(`komiks.trybOpis_${tryb.replace('-', '_')}`);
-    opcjeWersji();
-    poleWersji.hidden = swobodny;
+    opisTrybu.textContent = `${t('komiks.tryb')}: ${t(`komiks.tryb_${tryb.replace('-', '_')}`)}`;
     zlozWszystko.hidden = swobodny;
     const brak = ujecia.filter((u) => !u.obrazGlowny);
     rysujBrak.querySelector('span').textContent = brak.length ? t('komiks.ujeciaRysujBrakujace', { ile: brak.length }) : t('komiks.ujeciaWszystkie');
@@ -249,42 +243,8 @@ export function galeriaUjec(kontener, { poZmianie = () => {}, zamknijStudio = nu
     odswiezPrzyciski();
   }
 
-  // Tryb komiksu (#454).
-  const wyborTrybu = el('select', { name: 'tryb-komiksu', 'aria-label': t('komiks.tryb') }, ...TRYBY_KOMIKSU.map((x) => el('option', { value: x, tekst: t(`komiks.tryb_${x.replace('-', '_')}`) })));
-  const opisTrybu = el('span', { class: 'ciche' });
-  wyborTrybu.addEventListener('change', async () => {
-    const cel = wyborTrybu.value;
-    blad.hidden = true;
-    try { await ustawTrybKomiksu(cel); } catch (e) { pokazBlad(e); }
-    odswiez(); poZmianie();
-  });
-  // Wersja: druk w popularnych formatach (#453) albo slajdy – zależnie od trybu; „druk” – obecny format spoza listy.
-  const wersja = el('select', { name: 'wersja-komiksu', 'aria-label': t('komiks.wersja') });
-  const wartoscWersji = () => {
-    const w = wersjaKomiksu();
-    if (w !== 'druk') return w;
-    const f = formatDrukuKomiksu();
-    return FORMATY_DRUKU_KOMIKSU.includes(f) ? `druk:${f}` : 'druk';
-  };
-  const opcjeWersji = () => {
-    const tryb = stan.projekt.komiks_kadry?.tryb; // bez wybranego trybu – obie grupy
-    const obecna = wartoscWersji();
-    const druk = el('optgroup', { label: t('komiks.wersjaDruk') });
-    if (obecna === 'druk') druk.append(el('option', { value: 'druk', tekst: t('komiks.wersjaDrukObecny') }));
-    for (const f of FORMATY_DRUKU_KOMIKSU) { const [sz, wy] = wymiaryFormatu(f); druk.append(el('option', { value: `druk:${f}`, tekst: `${etykietaFormatu(f)} (${sz} × ${wy} mm)` })); }
-    if (wersjaKomiksu() !== 'druk' && !FORMATY_DRUKU_KOMIKSU.includes(formatDrukuKomiksu())) druk.prepend(el('option', { value: 'druk', tekst: t('komiks.wersjaDrukPoprzedni') }));
-    const slajdy = el('optgroup', { label: t('komiks.wersjaSlajdy') }, el('option', { value: '16:9', tekst: t('komiks.formatSlajdu169') }), el('option', { value: '4:3', tekst: t('komiks.formatSlajdu43') }));
-    wersja.replaceChildren(...(tryb === 'slajdy' ? [slajdy] : tryb === 'ksiazka' ? [druk] : [druk, slajdy]));
-    wersja.value = obecna;
-  };
-  wersja.addEventListener('change', async () => {
-    const cel = wersja.value;
-    if (!await potwierdz(t('komiks.wersjaTytul'), t('komiks.wersjaPytanie'), t('komiks.wersjaTak'))) { wersja.value = wartoscWersji(); return; }
-    blad.hidden = true;
-    try { const w = await przelaczWersje(cel); if (w) powiadom(t('komiks.ujeciaZlozone', { stron: w.stron, obrazow: w.obrazow, kadrow: w.kadrow })); } catch (e) { pokazBlad(e); }
-    odswiez(); poZmianie();
-  });
-  const poleWersji = el('label', { class: 'pole wersja-komiksu' }, el('span', { tekst: t('komiks.wersja') }), wersja, el('span', { class: 'ciche', tekst: t('komiks.wersjaOpis') }));
+  // Tryb i format (#468) wybiera się w Przeglądzie studia – tu tylko nazwa trybu.
+  const opisTrybu = el('p', { class: 'ciche tryb-galerii', 'data-tryb-galerii': '' });
   const wyborJakosci = el('select', { name: 'jakosc-ujec', 'aria-label': t('aiObraz.jakosc') },
     el('option', { value: 'szkic', tekst: t('aiObraz.jakoscSzkic') }), el('option', { value: 'dokladny', tekst: t('aiObraz.jakoscDokladny') }));
   wyborJakosci.value = jakosc;
@@ -293,8 +253,7 @@ export function galeriaUjec(kontener, { poZmianie = () => {}, zamknijStudio = nu
   const zlozWszystko = przycisk(t('komiks.ujeciaZlozWszystkie'), 'strony', () => zloz(), { klasa: 'przycisk glowny', 'data-ujecia-akcja': 'zloz' });
   kontener.replaceChildren(
     el('p', { class: 'ciche' }, t('komiks.ujeciaOpis')),
-    el('label', { class: 'pole tryb-komiksu' }, el('span', { tekst: t('komiks.tryb') }), wyborTrybu, opisTrybu),
-    poleWersji,
+    opisTrybu,
     el('div', { class: 'akcje-ujec' }, rysujBrak, wyborJakosci, zlozWszystko),
     stanTekst, blad, lista);
   odswiez();

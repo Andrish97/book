@@ -379,7 +379,7 @@ A speech bubble is one element: a text frame with a bubble around it. Insert it 
 | **whisper** | Oval with a dashed outline. |
 | **narration** | Rectangular box without a tail. |
 
-- Drag the orange handle on the page to move the tip of the tail – put it at the character's mouth. The tail moves together with the bubble.
+- Drag the orange handle on the page to move the tip of the tail – put it at the character's mouth. The tip of the tail stays at the character: moving, enlarging, resizing or rotating the bubble changes only the bubble, and the tail gets longer or shorter to reach the same spot. When you select the bubble together with its panel and move them at once, the tip moves with them.
 - In the **Speech bubble** part of the panel you change the **Type**, turn the **Tail** on or off, and set **Fill**, **Outline** and **Outline width**. Font, size and text colour work as in ordinary text (→ 5).
 - The bubble comes out in the PDF as vectors, just like on the page.
 
@@ -1481,7 +1481,7 @@ it **Place on the page** and the [Draw] / [Again] (AI) and [Upload…] buttons. 
   orange). Next to a panel Makietka suggests the place that completes the page (e.g. **Tip: 1/6 page – box –
   completes the page**) – a click sets it.
 - [Draw this page's shots] next to a page draws its shots without an image (after asking about the cost).
-- In **free** mode, instead of the place there is **Image shape** and **Size (mm)**, e.g. 120×80.
+- In **manual** mode, instead of the place there is **Image shape** and **Size (mm)**, e.g. 120×80.
 - [Bubbles…] (when the panel has lines) – the **Shot bubbles** window: a preview of the shot with bubbles from the
   lines. Move a bubble with the mouse or a finger (with the keyboard – arrow keys), the right handle changes the width,
   the dot is the tail tip. You change the text in the script. The arrangement is saved in parts of the panel, so it
@@ -1586,20 +1586,20 @@ stay). The cards are ordinary **Postacie** (characters) and **Miejsca** (places)
 
 ![Pages: comic mode and version, shots on pages, ready layouts, Compose pages](k-komiks-ujecia.png)
 
-**Comic mode** (at the top of the section):
+**Comic mode** is chosen in one place: the studio **Overview** (the **Comic mode** block), together with the format – **Print format** (A4, B5, US comic…) and/or **Slide format** (16:9 or 4:3), depending on the mode. The studio header always shows the mode and format, e.g. “Mode: Auto layout + slides · A4 · 16:9” – a click leads to the Overview. The **Pages** section only shows the mode name. Modes:
 
 | Mode | Shot places | Composing pages | Versions |
 |---|---|---|---|
-| **Book** | full, 1/2, 1/3, 2/3, 1/4, 1/6 | automatic or from ready layouts | print in formats |
+| **Auto layout (print)** | full, 1/2, 1/3, 2/3, 1/4, 1/6 | automatic or from ready layouts | print in formats |
 | **Slides** | full slide, half a slide | automatic or from ready layouts | screen 16:9, projector 4:3 |
-| **Book + slides** | only 1/3 and 1/6 – in slides 1/3 is a full slide, 1/6 half; one print page = 3 slides | automatic or from ready layouts | both at once: the print section and the **Comic – slides** section |
-| **Free** | shot shape or size | by hand: [Place on page] | – (make the slide version in a copy of the project) |
+| **Auto layout + slides** | only 1/3 and 1/6 – in slides 1/3 is a full slide, 1/6 half; one print page = 3 slides | automatic or from ready layouts | both at once: the print section and the **Comic – slides** section |
+| **Manual** | shot shape or size | yourself: [Place on page] or ready panel grids (Panels) | – (make the slide version in a copy of the project) |
 
-In **Book + slides** mode the project has both versions at once: the print section and next to it the **Comic – slides** section (16:9 or 4:3). [Compose pages] composes both from the same shots, the page list and the preview show both, and PDF export picks them under **Range → Chosen sections** (e.g. just the slides section – without the cover). The **Print / Slides** switch in the editor goes to the page of the other version with the same shot (the selected one or the first on the page); in the preview it scrolls to the other version. Manual panel changes stay in their version, while bubbles are shared – a bubble moved in one version moves in the other too. Leaving the mode removes the slides section (it is composed again from the shots). A new shot image (also [Draw for slides]) goes straight into the panels of composed pages.
+In **Auto layout + slides** mode the project has both versions at once: the print section and next to it the **Comic – slides** section (16:9 or 4:3). [Compose pages] composes both from the same shots, the page list and the preview show both, and in PDF export the **Comic version** field picks them in one move: **Print** (all sections without slides), **Slides** (just the slides section, without the cover, “For viewing”) or **Both versions in one file**; changing the range by hand sets “Custom choice of sections”. The **Print / Slides** switch in the editor goes to the page of the other version with the same shot (the selected one or the first on the page); in the preview it scrolls to the other version. Manual panel changes stay in their version, while bubbles are shared – a bubble moved in one version moves in the other too. Leaving the mode removes the slides section (it is composed again from the shots). A new shot image (also [Draw for slides]) goes straight into the panels of composed pages.
 
 Automatic places (not chosen in the script) are picked together for the whole page: shots may shrink or grow so the page is full – no empty area next to a smaller shot. Places chosen by hand stay, and the automatic ones fit around them.
 
-In **Slides** mode (and in the slides of **Book + slides**) halves go in pairs: a shot that would be alone on half a slide automatically gets a full slide, and a hand-picked “half a slide” takes the next shot as its other half. The script shows next to each page how many slides it will take. After [Compose pages], spare empty pages from the template are removed and page thumbnails are redrawn. In **Book + slides** mode the **Preview** has a **Print / Slides** switch – the same shots straight away as print pages or slides (slides come back in their last format, 16:9 or 4:3).
+In **Slides** mode (and in the slides of **Auto layout + slides**) halves go in pairs: a shot that would be alone on half a slide automatically gets a full slide, and a hand-picked “half a slide” takes the next shot as its other half. The script shows next to each page how many slides it will take. After [Compose pages], spare empty pages from the template are removed and page thumbnails are redrawn. In **Auto layout + slides** mode the **Preview** has a **Print / Slides** switch – the same shots straight away as print pages or slides (slides come back in their last format, 16:9 or 4:3).
 
 1. [Draw missing shots] – the AI draws the shots without an image (after asking about the cost). Each shot also has
    [Draw] or [Again] (AI) and [Upload…] (your own image from the device). In **book + slides** mode – also [Draw for
@@ -1624,7 +1624,7 @@ In **Slides** mode (and in the slides of **Book + slides**) halves go in pairs: 
    end, and on the **Drop a shot here – new page** area below the last page – onto a new page. Without a mouse (e.g. on
    a phone) the **‹ ›** arrows next to the shot move it one place earlier or later, at a page edge – to the next page.
    The shot order is shared by print and slides.
-3. **Free** mode: [Place on page] next to a shot puts a panel with the shot's image in the middle of the current page
+3. **Manual** mode: [Place on page] next to a shot puts a panel with the shot's image in the middle of the current page
    (in the shot's size or 100 mm wide); then move and resize it.
 4. Finally, **speech bubbles from the lines** (step 4). [Bubbles…] next to a shot – as in the script.
 
@@ -1633,7 +1633,7 @@ the bubbles follow it (same place in the panel). You can still move a bubble on 
 
 **Laying out by hand.** [Shots] on the bar (in comic mode) opens a panel with shot thumbnails next to the page (each
 shows which page it is already on). A shot dragged onto a panel fills it with its image; dropped on free space on the
-page – it creates a new panel in the shot's shape (in free mode – in the shot's size). Click – the shot goes to the
+page – it creates a new panel in the shot's shape (in manual mode – in the shot's size). Click – the shot goes to the
 middle of the page. **Page laid out by hand**: when you change a shot panel on the page (move, resize) or add a shot
 from the panel, the page gets a **laid out by hand** badge in the Pages section. [Compose pages] won't overwrite it –
 it asks whether to compose it anyway; [Compose this page] next to it recomposes it.

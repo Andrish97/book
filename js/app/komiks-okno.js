@@ -15,6 +15,7 @@ import * as K from './komiks-narzedzia.js';
 import { postacieW } from './komiks-postacie.js';
 import { edytorScenariusza } from './komiks-scenariusz-okno.js';
 import { galeriaUjec } from './komiks-ujecia-okno.js';
+import { blokTrybu, opisTrybu } from './komiks-tryb.js';
 
 const el = (tag, wl = {}, ...dzieci) => {
   const e = document.createElement(tag);
@@ -71,8 +72,11 @@ export async function oknoKomiksu(sekcja = null) {
   const tresc = el('div', { class: 'tresc-studia' });
   const zamknij = el('button', { type: 'button', class: 'przycisk glowny', value: 'zamknij', tekst: t('komiks.gotowe') });
   zamknij.addEventListener('click', async () => { await domknijSekcje(); dlg.close('zamknij'); });
+  // tryb i format (#468) – widoczne zawsze, klik prowadzi do Przeglądu, gdzie się je zmienia
+  const trybStudia = el('button', { type: 'button', class: 'przycisk maly tryb-studia', 'data-krok-akcja': 'tryb', title: t('komiksOkno.trybZmien') });
+  trybStudia.addEventListener('click', () => pokaz('przeglad'));
   const f = el('div', { class: 'formularz-studia' },
-    el('header', { class: 'gora-studia' }, el('h2', { tekst: t('komiksOkno.tytul') }), el('span', { class: 'ciche nazwa-komiksu', tekst: stan.projekt.nazwa || '' }), zamknij),
+    el('header', { class: 'gora-studia' }, el('h2', { tekst: t('komiksOkno.tytul') }), el('span', { class: 'ciche nazwa-komiksu', tekst: stan.projekt.nazwa || '' }), trybStudia, zamknij),
     el('div', { class: 'cialo-studia' }, menu, tresc));
   dlg.replaceChildren(f);
 
@@ -85,6 +89,7 @@ export async function oknoKomiksu(sekcja = null) {
     return b;
   };
   const rysujMenu = () => {
+    trybStudia.textContent = t('komiksOkno.trybNaglowek', { tryb: opisTrybu() });
     const s = stanKomiksu();
     const znaczniki = {
       przeglad: '',
@@ -111,7 +116,7 @@ export async function oknoKomiksu(sekcja = null) {
       el('span', { class: 'nr-kroku', 'aria-hidden': 'true', tekst: String(nr) }),
       el('div', { class: 'tresc-kroku' }, el('h3', { tekst: tytul }), el('p', { class: 'ciche', tekst: opis }), stanTekst ? el('p', { class: 'stan-kroku', tekst: stanTekst }) : null, dodatek,
         el('div', { class: 'przyciski-kroku' }, ...przyciski.map(przyciskAkcji))));
-    return [el('p', { class: 'ciche', tekst: t('komiksOkno.opis') }), el('ol', { class: 'kroki-komiksu' },
+    return [el('p', { class: 'ciche', tekst: t('komiksOkno.opis') }), blokTrybu({ poZmianie: rysujMenu }), el('ol', { class: 'kroki-komiksu' },
       krok(1, t('komiksOkno.historia'), t('komiksOkno.historiaOpis'),
         s.kwestii ? t('komiksOkno.historiaStan', { kwestii: s.kwestii, stron: s.stronScen }) : t('komiksOkno.historiaBrak'),
         [[t('komiksOkno.scenariusz'), 'tabela', () => pokaz('historia'), !s.kwestii, 'scenariusz-przeglad'], [t('komiksOkno.scenariuszAi'), 'iskry', wykonaj(() => K.oknoScenariuszaAi()), false, 'scenariusz-ai']]),

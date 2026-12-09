@@ -192,6 +192,29 @@ export function przygotujDymek(o) {
   o.objectCaching = false; // dymek i ogonek wychodzą poza ramkę – bez pamięci podręcznej (przycięłaby je)
 }
 
+// Czubek ogonka przypięty do miejsca na stronie (#468, „dymki źle się zachowują w zwykłym edytorze, szczególnie
+// wypustka do postaci”): przesunięcie, powiększenie, zmiana szerokości albo obrót dymka nie zabiera czubka od postaci –
+// zmienia się tylko dymek. Czubek przestawia się uchwytem ogonka. Zaznaczenie kilku elementów (np. kadr z dymkiem)
+// przesuwa wszystko razem, z czubkiem.
+const czubekNaScenie = (o) => new fabric.Point(o.dymek.ogonek.x - o.width / 2, o.dymek.ogonek.y - o.height / 2).transform(o.calcTransformMatrix());
+export function przypnijOgonki(canvas) {
+  canvas.on('before:transform', (e) => {
+    const tr = e.transform;
+    const o = tr?.target;
+    if (!o?.dymek || tr.action === 'ogonek') { if (o) o._czubek = null; return; }
+    o._czubek = o.dymek.ogonek && o.dymek.rodzaj !== 'narracja' ? czubekNaScenie(o) : null;
+  });
+  const trzymaj = (e) => {
+    const o = e.target;
+    if (!o?._czubek || !o.dymek?.ogonek) return;
+    const lok = o._czubek.transform(fabric.util.invertTransform(o.calcTransformMatrix()));
+    o.dymek = { ...o.dymek, ogonek: { x: Math.round((lok.x + o.width / 2) * 100) / 100, y: Math.round((lok.y + o.height / 2) * 100) / 100 } };
+    o.dirty = true;
+  };
+  for (const z of ['object:moving', 'object:scaling', 'object:rotating', 'object:resizing', 'object:skewing']) canvas.on(z, trzymaj);
+  canvas.on('mouse:up', () => { for (const o of canvas.getObjects()) if (o._czubek) o._czubek = null; });
+}
+
 // Łatka na ramkę tekstu: dymek zamiast tła ramki.
 export function zainstalujDymki() {
   const P = fabric.Textbox.prototype;

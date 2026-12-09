@@ -33,7 +33,7 @@ import { toKod, nowyKod, ulozKod, utrwalSkaleKodu } from './kod-obiekt.js';
 import { nowyKalendarz, toKalendarz } from './kalendarz-miesiaca.js';
 import { ustawKontrolkiKsztaltu, normalizujKsztalt } from './tekst-ksztalt.js';
 import { nowyWykres, toWykres } from './wykres.js';
-import { domyslnyDymek, przygotujDymek } from './dymek.js';
+import { domyslnyDymek, przygotujDymek, przypnijOgonki } from './dymek.js';
 import { ulozElementyDanych, ulozElementDanych, poSkalowaniuElementuDanych, toKolaz, ulozKolaz } from './elementy-danych.js';
 import { KSZTALTY, ukladKolazu, wzorKresek } from './ksztalty-biblioteka.js';
 import { szablonPlanera, zastosujSzablon } from './szablony-planera.js';
@@ -140,6 +140,7 @@ export class Edytor extends EventTarget {
     // Tabela skalowana uchwytem: kolumny i wiersze zmieniają wymiary od razu, pismo zostaje w swoim rozmiarze.
     c.on('object:scaling', (e) => this._skalujTabele(e.target, e.transform));
     c.on('object:resizing', (e) => this._przyciagnijRozmiar(e.target, e.e, e.transform));
+    przypnijOgonki(c); // czubek ogonka dymka zostaje przy postaci (#468) – po przyciąganiu
     c.on('object:rotating', (e) => {
       // Z Shiftem obrót skacze co 15°.
       if (e.e?.shiftKey) e.target.rotate(Math.round(e.target.angle / 15) * 15);
@@ -4704,6 +4705,8 @@ function utrwalSkaleTekstu(obj) {
   for (const wiersz of Object.values(obj.styles || {})) {
     for (const znak of Object.values(wiersz || {})) if (znak.fontSize) znak.fontSize *= obj.scaleY;
   }
+  // ogonek dymka (mm od lewego górnego rogu ramki) – w tej samej skali, czubek zostaje w miejscu (#468)
+  if (obj.dymek?.ogonek) obj.dymek = { ...obj.dymek, ogonek: { x: Math.round(obj.dymek.ogonek.x * obj.scaleX * 100) / 100, y: Math.round(obj.dymek.ogonek.y * obj.scaleY * 100) / 100 } };
   obj.set({
     fontSize: obj.fontSize * obj.scaleY,
     width: obj.width * obj.scaleX,

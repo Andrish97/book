@@ -103,18 +103,29 @@ test('tryby: podpowiedź w scenariuszu, gotowy układ, książka + slajdy z obra
   assert.ok(['16:9', '21:9'].includes(zapytania[0].generationConfig.imageConfig.aspectRatio));
 
   // Strony: gotowy układ 1/2 + 1/4 + 1/4 dla strony 1 – miejsca w scenariuszu, strona złożona.
-  await dlg.locator('.pozycja-studia[data-sekcja="obrazy"]').click();
+  // tryb i format – w Przeglądzie (#468); w galerii tylko nazwa trybu
+  await dlg.locator('.pozycja-studia[data-sekcja="przeglad"]').click();
   await dlg.locator('select[name="tryb-komiksu"]').waitFor();
   assert.equal(await dlg.locator('select[name="tryb-komiksu"]').inputValue(), 'ksiazka');
+  assert.deepEqual(await dlg.locator('select[name="tryb-komiksu"] option').allTextContents(), ['Ręczny', 'Rozkładany (druk)', 'Rozkładany + slajdy', 'Slajdy']);
+  assert.equal(await dlg.locator('select[name="format-slajdow"]').isVisible(), false);
+  await dlg.locator('.pozycja-studia[data-sekcja="obrazy"]').click();
+  await dlg.locator('[data-tryb-galerii]').waitFor();
+  assert.equal(await dlg.locator('[data-tryb-galerii]').textContent(), 'Tryb komiksu: Rozkładany (druk)');
+  assert.equal(await dlg.locator('select[name="tryb-komiksu"]').count(), 0);
   await dlg.locator('.strona-ujec[data-strona="1"] .gotowy-uklad[data-uklad="1/2 1/4 1/4"]').click();
   await strona.waitForFunction(() => window.seriodruk.stan.projekt.strony.some((s) => (s.obiekty || []).filter((o) => o.z_ujecia).length === 3));
   assert.deepEqual((await scen())[0], ['1/2', '1/4', '1/4']);
 
   // Książka + slajdy: obraz dla slajdów, wersja 16:9 bierze obraz slajdu.
+  await dlg.locator('.pozycja-studia[data-sekcja="przeglad"]').click();
   await dlg.locator('select[name="tryb-komiksu"]').selectOption('ksiazka-slajdy');
   await strona.waitForFunction(() => window.seriodruk.stan.projekt.komiks_kadry?.tryb === 'ksiazka-slajdy');
-  const opcje = await dlg.locator('select[name="wersja-komiksu"] option').allTextContents();
-  assert.ok(opcje.includes('Ekran 16:9 (1920 × 1080)') && opcje.some((o) => o.startsWith('Zeszyt amerykański')));
+  // oba formaty: druku i slajdów; nagłówek studia z trybem
+  assert.ok((await dlg.locator('select[name="format-slajdow"] option').allTextContents()).includes('Ekran 16:9 (1920 × 1080)'));
+  assert.ok((await dlg.locator('select[name="format-druku"] option').allTextContents()).some((o) => o.startsWith('Zeszyt amerykański')));
+  await strona.waitForFunction(() => document.querySelector('.tryb-studia').textContent.startsWith('Tryb: Rozkładany + slajdy') && document.querySelector('.tryb-studia').textContent.endsWith('16:9'));
+  await dlg.locator('.pozycja-studia[data-sekcja="obrazy"]').click();
   const n0 = zapytania.length;
   await dlg.locator('.ujecie[data-ujecie="1"] [data-ujecia-akcja="rysuj-slajd"]').click();
   await strona.click('#potwierdz-tak');
@@ -122,18 +133,19 @@ test('tryby: podpowiedź w scenariuszu, gotowy układ, książka + slajdy z obra
   assert.equal(zapytania[n0].generationConfig.imageConfig.aspectRatio, '16:9', 'obraz dla slajdu – kształt slajdu');
   const u1 = (await strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).listaUjec()))[0];
   assert.ok(u1.obrazSlajdu && u1.obrazSlajdu !== u1.obrazGlowny);
-  // dwie sekcje (#467): wersja 16:9 – przejście do sekcji slajdów; slajd z obrazem dla slajdów, druk – z obrazem z książki
-  await dlg.locator('select[name="wersja-komiksu"]').selectOption('16:9');
-  if (await strona.locator('#dlg-potwierdz[open]').count()) await strona.click('#potwierdz-tak');
-  await strona.waitForFunction(() => { const p = window.seriodruk.stan.projekt; const st = p.strony[window.seriodruk.stan.indeks]; return p.sekcje.find((s) => s.id === st?.sekcja)?.komiks_wersja === 'slajdy'; }, null, { timeout: 15000 });
+  // dwie sekcje (#467): slajd z obrazem dla slajdów, druk – z obrazem z książki
+  await strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).synchronizujWersje());
   const wKadrach = await strona.evaluate(() => { const p = window.seriodruk.stan.projekt; return p.sekcje.filter((s) => s.typ === 'komiks').map((s) => p.strony.filter((st) => st.sekcja === s.id).flatMap((st) => st.obiekty || []).find((o) => o.z_ujecia?.strona === 1 && o.z_ujecia.kadr === 1)?.zasob); });
   assert.deepEqual(wKadrach, [u1.obrazGlowny, u1.obrazSlajdu], 'druk – obraz z książki, slajd – obraz dla slajdów');
 
-  // Tryb swobodny: bez składania, wymiar w scenariuszu, wstawienie ujęcia na stronę.
+  // Tryb ręczny (swobodny): bez składania i bez formatów, wymiar w scenariuszu, wstawienie ujęcia na stronę.
+  await dlg.locator('.pozycja-studia[data-sekcja="przeglad"]').click();
   await dlg.locator('select[name="tryb-komiksu"]').selectOption('swobodny');
   await strona.waitForFunction(() => window.seriodruk.stan.projekt.komiks_kadry?.tryb === 'swobodny');
+  assert.equal(await dlg.locator('select[name="format-druku"]').isVisible(), false);
+  assert.equal(await dlg.locator('select[name="format-slajdow"]').isVisible(), false);
+  await dlg.locator('.pozycja-studia[data-sekcja="obrazy"]').click();
   assert.equal(await dlg.locator('[data-ujecia-akcja="zloz"]').isVisible(), false);
-  assert.equal(await dlg.locator('select[name="wersja-komiksu"]').isVisible(), false);
   await dlg.locator('.pozycja-studia[data-sekcja="historia"]').click();
   const wym = dlg.locator('[data-strona="1"] [data-kadr="2"] input[name="wymiar"]');
   await wym.fill('120×80');
@@ -144,6 +156,6 @@ test('tryby: podpowiedź w scenariuszu, gotowy układ, książka + slajdy z obra
   await strona.waitForFunction(() => !document.querySelector('#dlg-komiks').open);
   const wstawiony = await strona.evaluate(() => { const o = window.seriodruk.edytor.canvas.getObjects().find((x) => x.z_ujecia?.strona === 1 && x.z_ujecia.kadr === 2); return o && [Math.round(o.width), Math.round(o.height)]; });
   assert.deepEqual(wstawiony, [120, 80]);
-  await assert.rejects(strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).zlozStrony()), /trybie swobodnym/);
+  await assert.rejects(strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).zlozStrony()), /trybie ręcznym/);
   assert.deepEqual(bledy, []);
 });

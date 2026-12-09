@@ -367,6 +367,13 @@ body.w-komiksie .pasek-narzedzi .tylko-komiks { display: inline-flex; }
 .gora-studia { display: flex; align-items: center; gap: 12px; padding: 10px 20px; background: var(--powierzchnia); border-bottom: 1px solid var(--linia); flex: none; }
 .gora-studia h2 { margin: 0; font-size: 18px; }
 .gora-studia .nazwa-komiksu { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gora-studia .tryb-studia { flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Tryb i format komiksu w Przeglądzie (#468) */
+.blok-trybu { margin: 0 0 16px; padding: 12px 14px; border: 1px solid var(--linia); border-radius: 10px; background: var(--powierzchnia); }
+.blok-trybu h4 { margin: 0 0 8px; }
+.blok-trybu .opis-trybu { margin: 6px 0 0; }
+.blok-trybu .formaty-komiksu { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; }
+.blok-trybu .formaty-komiksu .pole { flex: 1 1 220px; margin: 0; }
 .cialo-studia { flex: 1; min-height: 0; display: grid; grid-template-columns: 220px 1fr; }
 .menu-studia { display: flex; flex-direction: column; gap: 2px; padding: 12px 10px; background: var(--powierzchnia); border-right: 1px solid var(--linia); overflow: auto; }
 .pozycja-studia { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 10px; padding: 10px 12px; border: 0; border-radius: var(--r-m); background: none; color: var(--tusz-2); font: inherit; font-weight: 600; text-align: left; cursor: pointer; min-height: var(--dotyk); }

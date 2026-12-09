@@ -102,9 +102,28 @@ test('dwie wersje: sekcja slajdów, obie złożone, przełącznik przechodzi do 
   await strona.locator('#podglad-wersja').waitFor();
   const wPodgladzie = await K(() => { const p = window.seriodruk.stan.projekt; const ids = new Set([...document.querySelectorAll('#podglad-tresc .podglad-strona[data-id]')].map((e) => e.dataset.id)); return p.sekcje.filter((s) => s.typ === 'komiks').map((s) => p.strony.filter((st) => st.sekcja === s.id).every((st) => ids.has(st.id))); });
   assert.deepEqual(wPodgladzie, [true, true]);
-  await strona.click('#podglad-wersja [data-akcja="podglad-slajdy"]');
-  assert.equal(await strona.locator('#podglad-wersja [data-akcja="podglad-slajdy"]').getAttribute('aria-pressed'), 'true');
+  await K(() => document.querySelector('#podglad-wersja [data-akcja="podglad-slajdy"]').click());
+  await strona.waitForFunction(() => document.querySelector('#podglad-wersja [data-akcja="podglad-slajdy"]').getAttribute('aria-pressed') === 'true', null, { timeout: 20000 });
   await K(async () => (await import('./js/app/podglad-ekran.js')).zamknijPodglad());
+
+  // Eksport PDF (#468): skrót „Wersja komiksu” – druk (bez slajdów), slajdy (sama sekcja, do oglądania), obie (cały projekt).
+  await K(() => document.querySelector('[data-akcja="pdf"]').click());
+  await strona.waitForSelector('#dlg-pdf[open]');
+  const pdf = () => K(() => { const f = document.querySelector('#form-pdf').elements; const sl = window.seriodruk.stan.projekt.sekcje.find((s) => s.komiks_wersja === 'slajdy').id; const zazn = [...document.querySelectorAll('#pdf-lista-sekcji input:checked')].map((i) => i.value); return { wersja: f.wersjaKomiksu.value, zakres: f.zakres.value, druk: f.druk.value, slajdy: zazn.includes(sl), inne: zazn.filter((x) => x !== sl).length }; });
+  assert.equal(await strona.locator('#pdf-pole-wersja').isVisible(), true);
+  const wszystkich = await K(() => document.querySelectorAll('#pdf-lista-sekcji input').length);
+  const naSlajdzie = await K(() => { const p = window.seriodruk.stan.projekt; return p.sekcje.find((s) => s.id === p.strony[window.seriodruk.stan.indeks].sekcja).komiks_wersja === 'slajdy'; });
+  assert.equal((await pdf()).wersja, naSlajdzie ? 'slajdy' : 'druk', 'na start – wersja bieżącej sekcji');
+  await strona.selectOption('#form-pdf select[name="wersjaKomiksu"]', 'druk');
+  assert.deepEqual(await pdf(), { wersja: 'druk', zakres: 'sekcje', druk: (await pdf()).druk, slajdy: false, inne: wszystkich - 1 });
+  await strona.selectOption('#form-pdf select[name="wersjaKomiksu"]', 'slajdy');
+  assert.deepEqual(await pdf(), { wersja: 'slajdy', zakres: 'sekcje', druk: 'podglad', slajdy: true, inne: 0 });
+  await strona.selectOption('#form-pdf select[name="wersjaKomiksu"]', 'obie');
+  assert.equal((await pdf()).zakres, 'wszystko');
+  // ręczna zmiana zakresu – „Własny wybór sekcji”
+  await strona.selectOption('#form-pdf select[name="zakres"]', 'strony');
+  assert.equal((await pdf()).wersja, 'wlasne');
+  await K(() => document.querySelector('#dlg-pdf').close());
 
   // Wyjście z trybu: sekcja slajdów znika, druk zostaje.
   const w3 = await K(async () => {

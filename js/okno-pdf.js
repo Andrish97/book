@@ -31,6 +31,8 @@ export class OknoPdf {
       if (e.target === el.czcionki) this.czcionkiRecznie = true;
       if (e.target === el.nawigacja) this.nawigacjaRecznie = true;
       else if (!this.czcionkiRecznie && (e.target === el.tryb || e.target === el.krzywe)) el.czcionki.checked = el.tryb.value === 'obraz' || el.krzywe.checked;
+      if (e.target === el.wersjaKomiksu) this.ustawWersjeKomiksu(el.wersjaKomiksu.value);
+      else if (e.target === el.zakres || e.target.name === 'sekcje_eksportu') this.dopasujWersjeKomiksu();
       this.odswiez();
     });
     // Profil od drukarni: plik .icc wczytany z dysku (zostaje w pamięci okna, nie w projekcie).
@@ -54,6 +56,10 @@ export class OknoPdf {
     const ile = this.ciag.egzemplarze.length;
     // Zakres (#312): wybrane sekcje (na start – bieżąca) i strony jak w Wordzie (na start – wszystkie).
     wypelnijSekcje($('#pdf-lista-sekcji'), this.zrodlo.projekt(), this.ciag, [this.zrodlo.sekcja()?.id].filter(Boolean));
+    // Komiks w dwóch wersjach (#468): skrót „Wersja komiksu” – na start wersja bieżącej sekcji.
+    const slajdy = this.sekcjaSlajdow();
+    $('#pdf-pole-wersja').hidden = !slajdy;
+    if (slajdy) this.ustawWersjeKomiksu(this.zrodlo.sekcja()?.id === slajdy.id ? 'slajdy' : 'druk');
     if (!this.f.elements.strony.value.trim()) this.f.elements.strony.value = ile > 1 ? `1-${ile}` : '1';
     $('#pdf-komunikat').textContent = '';
     // Rzeczy do sprawdzenia przed drukiem – nie blokują eksportu.
@@ -82,6 +88,37 @@ export class OknoPdf {
     sprawdzMieszczenie(this.zrodlo.projekt(), this.ciag, { przerwij: () => nr !== this.nrSprawdzenia || !this.okno.open }).then((teksty) => {
       if (nr === this.nrSprawdzenia && this.okno.open && teksty.length) pokazUwagi([...uwagi, ...teksty]);
     });
+  }
+
+  // Sekcja slajdów komiksu, gdy projekt ma obie wersje (druk i slajdy), inaczej null.
+  sekcjaSlajdow() {
+    const sekcje = this.zrodlo.projekt().sekcje;
+    const sl = sekcje.find((s) => s.komiks_wersja === 'slajdy');
+    return sl && sekcje.some((s) => s.typ === 'komiks' && s.komiks_wersja !== 'slajdy') ? sl : null;
+  }
+  // druk – wszystkie sekcje bez slajdów; slajdy – sama sekcja slajdów, do oglądania; obie – cały projekt.
+  ustawWersjeKomiksu(wersja) {
+    const e = this.f.elements;
+    const sl = this.sekcjaSlajdow();
+    if (!sl || !['druk', 'slajdy', 'obie'].includes(wersja)) return;
+    e.wersjaKomiksu.value = wersja;
+    e.zakres.value = wersja === 'obie' ? 'wszystko' : 'sekcje';
+    for (const i of $('#pdf-lista-sekcji').querySelectorAll('input[name="sekcje_eksportu"]')) i.checked = wersja === 'slajdy' ? i.value === sl.id : i.value !== sl.id;
+    if (wersja === 'slajdy') e.druk.value = 'podglad';
+    this.odswiez();
+  }
+  // Zakres zmieniony ręcznie – skrót pokazuje pasującą wersję albo „Własny wybór sekcji”.
+  dopasujWersjeKomiksu() {
+    const e = this.f.elements;
+    const sl = this.sekcjaSlajdow();
+    if (!sl) return;
+    const wybrane = new Set(wybraneSekcje($('#pdf-lista-sekcji')));
+    const wszystkie = [...$('#pdf-lista-sekcji').querySelectorAll('input[name="sekcje_eksportu"]')].map((i) => i.value);
+    const druk = wszystkie.filter((id) => id !== sl.id);
+    e.wersjaKomiksu.value = e.zakres.value === 'wszystko' ? 'obie'
+      : e.zakres.value !== 'sekcje' ? 'wlasne'
+        : wybrane.size === 1 && wybrane.has(sl.id) ? 'slajdy'
+          : !wybrane.has(sl.id) && druk.every((id) => wybrane.has(id)) ? 'druk' : 'wlasne';
   }
 
   zamknij() {

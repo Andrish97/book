@@ -135,10 +135,11 @@ test('ujęcia: rysowanie bez stron, złożenie stron, inny układ, wersja slajdy
   // Dymki z kwestii, potem wersja „slajdy 16:9”: format ekranu, slajdy po 2 ujęcia, dymki w kadrach ujęć.
   await strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).ustawDymki());
   const kwestii = await strona.evaluate(async () => { const { scenariuszZTabeli } = await import('./js/komiks-scenariusz.js'); const K = await import('./js/app/komiks-narzedzia.js'); return scenariuszZTabeli(K.scenariuszProjektu()).reduce((a, s) => a + s.kadry.reduce((b, k) => b + k.kwestie.filter((q) => q.tekst).length, 0), 0); });
-  await dlg.locator('select[name="wersja-komiksu"]').selectOption('16:9');
-  await strona.click('#potwierdz-tak');
-  // koniec przełączania: lista wersji odświeżona po złożeniu stron
-  await strona.waitForFunction(() => document.querySelector('select[name="wersja-komiksu"]').value === '16:9' && window.seriodruk.stan.projekt.sekcje.find((s) => s.typ === 'komiks').wydruk.szerokosc_mm === 338.67);
+  // tryb Slajdy w Przeglądzie (#468)
+  await dlg.locator('.pozycja-studia[data-sekcja="przeglad"]').click();
+  await dlg.locator('select[name="tryb-komiksu"]').selectOption('slajdy');
+  // koniec przełączania: format slajdów widoczny po złożeniu stron
+  await strona.waitForFunction(() => document.querySelector('select[name="format-slajdow"]')?.value === '16:9' && !document.querySelector('select[name="tryb-komiksu"]').disabled && window.seriodruk.stan.projekt.sekcje.find((s) => s.typ === 'komiks').wydruk.szerokosc_mm === 338.67);
   const slajdy = await strony();
   assert.deepEqual(slajdy.format, [338.67, 190.5]);
   assert.ok(slajdy.strony.every((s) => s.kadry.length <= 2), 'najwyżej 2 ujęcia na slajdzie');
@@ -147,9 +148,8 @@ test('ujęcia: rysowanie bez stron, złożenie stron, inny układ, wersja slajdy
   assert.deepEqual(slajdy.strony.flatMap((s) => s.kadry.map((k) => k.zasob)).sort(), naStronach.filter((k) => k.u).map((k) => k.zasob).sort(), 'te same obrazy');
   await strona.waitForFunction((n) => window.seriodruk.stan.projekt.strony.reduce((a, s) => a + (s.obiekty || []).filter((o) => o.z_dialogu).length, 0) === n, kwestii);
   // Z powrotem do druku – format wraca.
-  await dlg.locator('select[name="wersja-komiksu"]').selectOption('druk');
-  await strona.click('#potwierdz-tak');
-  await strona.waitForFunction((w) => !document.querySelector('#dlg-potwierdz').open && window.seriodruk.stan.projekt.komiks_kadry?.wyglad !== 'slajdy' && window.seriodruk.stan.projekt.sekcje.find((s) => s.typ === 'komiks').wydruk.szerokosc_mm === w, druk.format[0]);
+  await dlg.locator('select[name="tryb-komiksu"]').selectOption('ksiazka');
+  await strona.waitForFunction((w) => !document.querySelector('select[name="tryb-komiksu"]').disabled && window.seriodruk.stan.projekt.komiks_kadry?.wyglad !== 'slajdy' && window.seriodruk.stan.projekt.sekcje.find((s) => s.typ === 'komiks').wydruk.szerokosc_mm === w, druk.format[0]);
   const znow = await strony();
   assert.deepEqual(znow.format, druk.format);
   assert.equal(znow.strony.length, druk.strony.length);
@@ -258,23 +258,24 @@ test('formaty druku komiksu: przełącznik wersji, ze slajdów wprost na mangę,
   });
   await strona.waitForFunction(() => document.body.classList.contains('w-komiksie'));
   const wydruk = () => strona.evaluate(() => { const w = window.seriodruk.stan.projekt.sekcje.find((s) => s.typ === 'komiks').wydruk; return [w.format, w.szerokosc_mm, w.wysokosc_mm]; });
-  await strona.evaluate(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('obrazy'));
+  await strona.evaluate(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('przeglad'));
   const dlg = strona.locator('#dlg-komiks');
-  const wersja = dlg.locator('select[name="wersja-komiksu"]');
+  const wersja = dlg.locator('select[name="format-druku"]');
   await wersja.waitFor();
   const opcje = await wersja.locator('option').allTextContents();
-  for (const n of ['Zeszyt amerykański (168 × 260 mm)', 'Album europejski (216 × 285 mm)', 'Powieść graficzna (170 × 240 mm)', 'Manga (B6) (128 × 182 mm)', 'Ekran 16:9 (1920 × 1080)']) assert.ok(opcje.includes(n), n);
+  for (const n of ['Zeszyt amerykański (168 × 260 mm)', 'Album europejski (216 × 285 mm)', 'Powieść graficzna (170 × 240 mm)', 'Manga (B6) (128 × 182 mm)']) assert.ok(opcje.includes(n), n);
   // zeszyt amerykański: format stron, strony złożone z ujęć
   await wersja.selectOption('druk:komiks-us');
   await strona.click('#potwierdz-tak');
   await strona.waitForFunction(() => window.seriodruk.stan.projekt.sekcje.find((s) => s.typ === 'komiks').wydruk.format === 'komiks-us');
   assert.deepEqual(await wydruk(), ['komiks-us', 168, 260]);
-  await strona.waitForFunction(() => document.querySelector('select[name="wersja-komiksu"]').value === 'druk:komiks-us');
+  await strona.waitForFunction(() => document.querySelector('select[name="format-druku"]').value === 'druk:komiks-us');
   assert.ok(await strona.evaluate(() => window.seriodruk.stan.projekt.strony.some((s) => (s.obiekty || []).some((o) => o.z_ujecia))));
-  // slajdy, potem wprost manga
-  await wersja.selectOption('16:9');
-  await strona.click('#potwierdz-tak');
+  // tryb Slajdy, z powrotem Rozkładany (druk) i manga
+  await dlg.locator('select[name="tryb-komiksu"]').selectOption('slajdy');
   await strona.waitForFunction(() => window.seriodruk.stan.projekt.sekcje.find((s) => s.typ === 'komiks').wydruk.szerokosc_mm === 338.67);
+  await dlg.locator('select[name="tryb-komiksu"]').selectOption('ksiazka');
+  await strona.waitForFunction(() => window.seriodruk.stan.projekt.sekcje.find((s) => s.typ === 'komiks').wydruk.format === 'komiks-us' && !document.querySelector('select[name="format-druku"]').disabled);
   await wersja.selectOption('druk:komiks-manga');
   await strona.click('#potwierdz-tak');
   await strona.waitForFunction(() => window.seriodruk.stan.projekt.sekcje.find((s) => s.typ === 'komiks').wydruk.format === 'komiks-manga');
