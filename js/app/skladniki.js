@@ -25,6 +25,7 @@ import { generujMiniatury, ramkaNaNastepnejStronie, przejdzDoRamki, dokladajStro
 import { edytujWzorzec } from './wzorce.js';
 import { wybierzZrodloObrazu } from './zrodlo-obrazu.js';
 import { t as tt } from '../jezyk.js';
+import { panelUjecia } from './komiks-panel-ujecia.js';
 
 export { instrukcja } from './instrukcja-leniwa.js';
 // Obraz, który dostanie plik wybrany przyciskiem „Podmień zdjęcie”.
@@ -42,6 +43,7 @@ export const panel = new PanelWlasciwosci($('#wlasciwosci'), $('#tytul-wlasciwos
   poZmianieKsiazki: () => { zaplanujZapis(); setTimeout(() => odswiezKsiazke().catch((e) => console.error(e)), 50); },
   budujPusty: (p) => (stan.tryb === 'wzorzec' ? panelWzorca(p) : panelStrony(p)),
   czesc: (p, obj) => panelCzesci(p, obj), // część składanki (#233)
+  przedElementem: (p, obj) => { if (obj?.z_ujecia && obj.kadr_nr != null && !obj.slajd_tytulowy) panelUjecia(p, obj); }, // ujęcie komiksu (#472)
   // Dodatkowe ustawienia elementu zależne od tego, co edytujemy.
   dodatkiElementu: (p, obj, sekcja) => {
     if (stan.tryb !== 'wzorzec') return;

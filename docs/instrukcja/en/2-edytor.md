@@ -1632,6 +1632,8 @@ In **Slides** mode (and in the slides of **Auto layout + slides**) halves go in 
    (in the shot's size or 100 mm wide); then move and resize it.
 4. Finally, **speech bubbles from the lines**: [Shot bubbles] in the shot card or [Place bubbles in all shots] at the top of the script (also step 4).
 
+**In the editor** you make the final touches on a finished page. A selected shot panel has a **Shot** part in the panel (script page and panel) with buttons [Shot card in the script] (the studio on that card), [Draw again] / [Draw] (AI), [Upload…] and [Shot bubbles] – the same as in the shot card, not a separate copy. In the auto layout modes [Panels] on the bar sets only the **panel look** (frames or gaps) and the gap – [Apply and compose pages] composes the pages again; ready panel layouts and splitting a panel are in **Manual** mode, and on slides (Slides mode and the slides of Auto layout + slides) there is no [Panels] button – the slide look comes from the mode.
+
 **Image and bubbles together.** On the page a shot panel with its bubbles is one whole: move or scale the panel and
 the bubbles follow it (same place in the panel). You can still move a bubble on its own.
 

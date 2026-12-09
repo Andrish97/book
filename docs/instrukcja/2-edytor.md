@@ -1622,6 +1622,8 @@ W trybie **Slajdy** (i w slajdach trybu **Rozkładany + slajdy**) połówki idą
    wymiarze ujęcia albo 100 mm szerokości); potem przesuwasz go i zmieniasz rozmiar.
 4. Na końcu **dymki z kwestii**: [Dymki ujęcia] w karcie ujęcia albo [Ustaw dymki we wszystkich ujęciach] u góry scenariusza (też krok 4).
 
+**W edytorze** robisz ostatnie poprawki na gotowej stronie. Zaznaczony kadr ujęcia ma w panelu część **Ujęcie** (strona i kadr scenariusza) z przyciskami [Karta ujęcia w scenariuszu] (studio na tej karcie), [Jeszcze raz] / [Narysuj] (AI), [Wgraj…] i [Dymki ujęcia] – to samo co w karcie ujęcia, nie osobna kopia. W trybach rozkładanych [Kadry] na pasku ustawia tylko **wygląd kadrów** (ramki albo przerwy) i odstęp – [Zastosuj i złóż strony] składa strony od nowa; gotowe układy kadrów i podział kadru są w trybie **Ręcznym**, a na slajdach (tryb Slajdy i slajdy trybu Rozkładany + slajdy) przycisku [Kadry] nie ma – wygląd slajdów wynika z trybu.
+
 **Obraz i dymki razem.** Na stronie kadr ujęcia z dymkami to jedna całość: przesuwasz albo skalujesz kadr – dymki
 idą za nim (to samo miejsce w kadrze). Dymek możesz też przesunąć sam.
 

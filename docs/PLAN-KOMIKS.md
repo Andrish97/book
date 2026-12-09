@@ -330,3 +330,4 @@ I asystent jest w 3 miejscach, podejrzewam że niektóre rzeczy też. Trzeba to 
 - „dymki źle się zachowują w zwykłym edytorze, szczególnie wypustka do postaci” – ✅ czubek ogonka zostaje przy postaci (#469).
 - „a co z okładkami itd?”, „może zrobić komiks jako sekcję? … pozostałe zostają bez zmian” – ✅ okładka bez zmian przy slajdach, slajd tytułowy, tryb w panelu sekcji komiksu, PDF Slajdy bez okładki (#470).
 - krok 2 planu trybów („tak, rób dalej”) – ✅ karta ujęcia przy kadrze w scenariuszu (obraz, dymki, obraz dla slajdów), Strony tylko do układania, „inna droga” w trybie ręcznym, slajdy bez składki (#471).
+- krok 3 planu trybów – ✅ edytor do poprawek: część „Ujęcie” w panelu (karta, rysowanie, wgranie, dymki), Kadry w trybach rozkładanych tylko z wyglądem, slajdy bez Kadry (#472).

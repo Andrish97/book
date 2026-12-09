@@ -175,8 +175,11 @@ export function ustawFormatSlajdu(id) {
   return true;
 }
 
+// Tryb wybrany wprost jako rozkładany (druk, druk + slajdy, slajdy) – projekty bez wybranego trybu działają jak dotąd.
+export const trybRozkladany = (p = stan.projekt) => ['ksiazka', 'ksiazka-slajdy', 'slajdy'].includes(p?.komiks_kadry?.tryb);
+export const bezOknaKadrow = (p = stan.projekt) => trybRozkladany(p) && wygladKadrow(p) === 'slajdy'; // slajdy: wygląd to tryb
 export function oknoKadrow() {
-  if (!wKomiksie()) return;
+  if (!wKomiksie() || bezOknaKadrow()) return;
   let dlg = $('#dlg-kadry');
   if (!dlg) {
     dlg = document.createElement('dialog');
@@ -200,14 +203,27 @@ export function oknoKadrow() {
       <div class="przyciski-dialogu"><button class="przycisk" value="podziel" data-ikona="linia" title="${t('pasekNarzedzi.komiksPodzielOpis')}">${t('pasekNarzedzi.komiksPodziel')}</button><button class="przycisk" value="nie">${t('komiks.anuluj')}</button><button class="przycisk glowny" value="tak">${t('komiks.ulozKadry')}</button></div></form>`;
   const f = dlg.querySelector('form');
   f.elements.format_slajdu.value = formatSlajdu(biezacaSekcja()) || '16:9';
+  // Tryby rozkładane (#472): strony składają się same – tu tylko wygląd kadrów (ramki albo przerwy) i odstęp; gotowe
+  // układy, podział kadru i slajdy (to tryb) – w trybie ręcznym. Zastosowanie składa strony od nowa.
+  const auto = trybRozkladany();
+  if (auto) {
+    for (const x of f.querySelectorAll('.uklady-kadrow, [data-rola="wszedzie"], [data-rola="rozkladowka"], [data-rola="format-slajdu"], button[value="podziel"]')) x.remove();
+    f.querySelector('input[name="wyglad"][value="slajdy"]')?.closest('label').remove();
+    if (!f.elements.wyglad.value) f.querySelector('input[name="wyglad"][value="ramki"]').checked = true;
+    const uwaga = [...f.querySelectorAll('p.ciche')].at(-1);
+    uwaga.textContent = t('komiks.kadryAutoOpis');
+    uwaga.dataset.rola = 'kadry-auto';
+    f.querySelector('button[value="tak"]').textContent = t('komiks.kadryAutoZastosuj');
+  }
   const odswiez = () => {
     const w = f.elements.wyglad.value;
     const slajdy = w === 'slajdy';
+    f.querySelector('[data-rola="rynna"]').hidden = slajdy;
+    f.querySelector('[data-rola="spad"]').hidden = w !== 'ramki' || auto;
+    if (auto) { f.querySelector('[data-rola="opis-wygladu"]').textContent = t(`komiks.wygladOpis_${w}`); return; }
     f.querySelector('[data-rola="format-slajdu"]').hidden = !slajdy;
     for (const l of f.querySelectorAll('[data-uklad]')) l.hidden = slajdy && !UKLADY_SLAJDOW.includes(l.dataset.uklad);
     if (slajdy && !UKLADY_SLAJDOW.includes(f.elements.uklad.value)) f.querySelector('input[name="uklad"][value="1"]').checked = true;
-    f.querySelector('[data-rola="rynna"]').hidden = slajdy;
-    f.querySelector('[data-rola="spad"]').hidden = w !== 'ramki';
     f.querySelector('[data-rola="rozkladowka"]').hidden = !edytor.rozkladowka || slajdy;
     f.querySelector('[data-rola="opis-wygladu"]').textContent = t(`komiks.wygladOpis_${w}`);
   };
@@ -217,6 +233,14 @@ export function oknoKadrow() {
     if (dlg.returnValue === 'podziel') { zacznijPodzial(); return; } // podział kadru linią (#377 – zamiast osobnego przycisku)
     if (dlg.returnValue !== 'tak') return;
     const w = f.elements.wyglad.value;
+    if (auto) {
+      const rynnaA = Math.max(0, Math.min(20, Number(String(f.elements.rynna.value).replace(',', '.')) || 0));
+      zapiszBiezacyCel();
+      stan.projekt.komiks_kadry = { ...(stan.projekt.komiks_kadry || {}), wyglad: w, rynna: rynnaA };
+      if (!zlozoneZUjec(stan.projekt)) { zaplanujZapis(); return; }
+      try { const wy = await zlozStrony({ zPlotna: false }); powiadom(t('komiks.ujeciaZlozone', { stron: wy.stron, obrazow: wy.obrazow, kadrow: wy.kadrow })); } catch (e) { powiadom(e.message, true); }
+      return;
+    }
     // slajdy: format ekranu albo rzutnika (#451) – przed układem, bo kadry liczą się z wymiarów strony
     if (w === 'slajdy' && f.elements.format_slajdu.value && f.elements.format_slajdu.value !== formatSlajdu(biezacaSekcja())) {
       zapiszBiezacyCel();
@@ -1654,7 +1678,12 @@ export async function przelaczWersjeEdytora(naSlajdy) {
 // Tryb komiksu (#454). Slajdy – wersja na ekran (16:9, gdy był druk), książka – wersja druku; swobodny – strony zostają.
 export async function ustawTrybKomiksu(tryb) {
   const p = stan.projekt;
-  if (!TRYBY_KOMIKSU.includes(tryb) || tryb === trybKomiksu(p)) return null;
+  if (!TRYBY_KOMIKSU.includes(tryb)) return null;
+  if (tryb === trybKomiksu(p)) {
+    // tryb tylko domyślny (projekt sprzed wyboru trybu) – zapamiętany wprost (#472)
+    if (p.komiks_kadry?.tryb !== tryb) { p.komiks_kadry = { ...(p.komiks_kadry || {}), tryb }; zaplanujZapis(); import('./panel-strony.js').then((m) => m.odswiezPasekEdytora()).catch(() => {}); }
+    return null;
+  }
   zapiszBiezacyCel();
   // dwie wersje (#467): wejście – sekcja slajdów obok druku (druk wraca, gdy była jedna sekcja na slajdach); wyjście – bez niej
   if (dwieWersje(p)) { synchronizujWersje(p); await usunSekcjeSlajdow(p); }

@@ -351,6 +351,7 @@
 body.w-skladance .pasek-narzedzi .tylko-skladanka { display: inline-flex; }
 .pasek-narzedzi .tylko-komiks { display: none; }
 body.w-komiksie .pasek-narzedzi .tylko-komiks { display: inline-flex; }
+body.w-komiksie.komiks-bez-kadrow .pasek-narzedzi [data-akcja="komiks-kadry"] { display: none; }
 /* Okno „Kadry” (#364): podglądy układów do kliknięcia */
 .uklady-kadrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; margin: 8px 0 12px; }
 .uklad-kadrow { display: flex; justify-content: center; padding: 6px; border: 2px solid var(--linia); border-radius: var(--r-s); cursor: pointer; color: var(--tusz); position: relative; }

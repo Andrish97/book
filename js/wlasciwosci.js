@@ -262,6 +262,7 @@ export class PanelWlasciwosci {
       this.zbudujKolejnosc(obj);
       return;
     }
+    this.opcje.przedElementem?.(this, obj); // np. ujęcie komiksu (#472)
     if (obj.type === 'image') this.zbudujAkcjeObrazu(obj);
     if (toKalendarz(obj)) this.zbudujKalendarz(obj);
     if (toWykres(obj)) this.zbudujWykres(obj);

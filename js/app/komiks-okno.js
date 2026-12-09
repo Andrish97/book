@@ -57,7 +57,7 @@ let zamknijSekcje = null; // zapis bieżącej sekcji (scenariusz) przy zmianie s
 const domknijSekcje = async () => { const z = zamknijSekcje; zamknijSekcje = null; await z?.(); };
 
 // Otwiera studio na sekcji (domyślnie Przegląd – tam są wszystkie kroki).
-export async function oknoKomiksu(sekcja = null) {
+export async function oknoKomiksu(sekcja = null, opcje = {}) {
   if (!K.wKomiksie()) return;
   let dlg = $('#dlg-komiks');
   if (!dlg) {
@@ -204,7 +204,7 @@ export async function oknoKomiksu(sekcja = null) {
 
   dlg.returnValue = '';
   if (!dlg.open) dlg.showModal();
-  await pokaz(SEKCJE.includes(sekcja) ? sekcja : 'przeglad');
+  await pokaz(SEKCJE.includes(sekcja) ? sekcja : 'przeglad', opcje); // opcje.doKadru – karta ujęcia w scenariuszu (#472)
 }
 
 // „Narysuj kadry tej strony” ze scenariusza: przejście do strony komiksu i okno rysowania.

@@ -44,6 +44,7 @@ export const MODULY_EDYTORA = [
   'js/ai-obrazy.js',
   'js/ai-tekst.js',
   'js/app/formaty-opcje.js',
+  'js/app/komiks-panel-ujecia.js',
   'js/app/komiks-postacie.js',
   'js/app/komiks-scenariusz-okno.js',
   'js/app/komiks-tryb.js',
