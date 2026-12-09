@@ -1738,3 +1738,12 @@ body.tryb-komentarza #kontener-plotna .upper-canvas, body.tryb-komentarza .podgl
 .rodzaje-dymkow .wiersz { display: grid; grid-template-columns: minmax(90px, 1.4fr) 1fr 1fr 1fr; gap: 8px; align-items: center; }
 .rodzaje-dymkow .naglowek { font-size: 12px; color: var(--cichy); }
 .rodzaje-dymkow input[type="number"] { width: 80px; }
+/* Kadrowanie ujęcia w karcie (#474): ramki druku i slajdu na obrazie, przeciąganie przesuwa ognisko */
+.obraz-ujecia-kadru .kadrowanie { position: relative; display: inline-block; height: 100%; max-width: 100%; cursor: grab; touch-action: none; user-select: none; border-radius: var(--r-s); overflow: hidden; }
+.obraz-ujecia-kadru .kadrowanie:active { cursor: grabbing; }
+.obraz-ujecia-kadru .kadrowanie:focus-visible { outline: 2px solid var(--akcent); outline-offset: 2px; }
+.obraz-ujecia-kadru .kadrowanie img { display: block; width: auto; height: 100%; max-width: 100%; object-fit: contain; pointer-events: none; }
+.kadrowanie .ramka-wersji { position: absolute; box-sizing: border-box; border: 2px solid var(--akcent); box-shadow: 0 0 0 999px var(--zaslona); pointer-events: none; }
+.kadrowanie .ramka-wersji.slajdy { border-style: dashed; border-color: var(--uwaga); box-shadow: none; }
+.kadrowanie .etykieta-ramki { position: absolute; left: 2px; top: 2px; padding: 0 4px; font-size: 10px; line-height: 14px; border-radius: 3px; background: var(--akcent); color: var(--na-akcencie-tle); }
+.kadrowanie .ramka-wersji.slajdy .etykieta-ramki { left: auto; right: 2px; top: auto; bottom: 2px; background: var(--uwaga); color: var(--na-ostrzezeniu); }

@@ -1431,6 +1431,12 @@ W trybie **Slajdy** (i w slajdach trybu **Rozkładany + slajdy**) połówki idą
 
 **W edytorze** robisz ostatnie poprawki na gotowej stronie. Zaznaczony kadr ujęcia ma w panelu część **Ujęcie** (strona i kadr scenariusza) z przyciskami **Karta ujęcia w scenariuszu** (studio na tej karcie), **Jeszcze raz** / **Narysuj** (AI), **Wgraj…** i **Dymki ujęcia** – to samo co w karcie ujęcia, nie osobna kopia. W trybach rozkładanych **Kadry** na pasku ustawia tylko **wygląd kadrów** (ramki albo przerwy) i odstęp – **Zastosuj i złóż strony** składa strony od nowa; gotowe układy kadrów i podział kadru są w trybie **Ręcznym**, a na slajdach (tryb Slajdy i slajdy trybu Rozkładany + slajdy) przycisku **Kadry** nie ma – wygląd slajdów wynika z trybu.
 
+**Kadrowanie ujęcia.** Ten sam obraz trafia do kadrów o różnych proporcjach (druk, slajd, miejsca dobierane do strony), więc jest docinany. Dlatego:
+
+- AI rysuje **z zapasem**: postacie i najważniejsza akcja w środkowych trzech czwartych obrazu, przy brzegach samo tło. W trybie **Rozkładany + slajdy** obraz główny ma proporcję pośrednią między kadrem druku a slajdem – oba docinają niewiele.
+- Na obrazie w karcie ujęcia widać ramki **druk** i **slajd** – to, co zostanie w kadrze. **Przeciągnij** obraz (albo użyj strzałek), żeby przesunąć ramki: w lewo, w prawo, w górę, w dół. Wybór zapisuje się przy obrazie i działa w druku, na slajdach i po każdym składaniu stron; dymki idą za obrazem. **Dwuklik** – z powrotem środek.
+- Kadrowanie w edytorze (podwójne kliknięcie w kadr) zapisuje się w tym samym miejscu – inne miejsca z tym obrazem dostają to samo kadrowanie.
+
 **Obraz i dymki razem.** Na stronie kadr ujęcia z dymkami to jedna całość: przesuwasz albo skalujesz kadr – dymki idą za nim (to samo miejsce w kadrze). Dymek możesz też przesunąć sam.
 
 **Ręczne układanie.** **Ujęcia** na pasku (w trybie komiksu) otwiera obok strony panel z miniaturami ujęć (przy każdym – na której stronie już jest). Ujęcie przeciągnięte na kadr wypełnia go swoim obrazem; upuszczone na wolne miejsce strony – tworzy nowy kadr w kształcie ujęcia (w trybie ręcznym – w wymiarze ujęcia). Klik – ujęcie na środek strony. **Strona ułożona ręcznie**: gdy zmienisz kadr ujęcia na stronie (przesuniesz, zmienisz rozmiar) albo dodasz ujęcie z panelu, strona dostaje w sekcji Strony znaczek **ułożona ręcznie**. **Złóż strony** jej nie nadpisze – zapyta, czy złożyć ją mimo to; **Złóż tę stronę** przy niej składa ją od nowa.

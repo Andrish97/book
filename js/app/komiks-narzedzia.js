@@ -1208,7 +1208,14 @@ export function pozycjeUjec(wybrane, { slajd = null } = {}) {
     // obraz główny: w kształcie slajdu tylko w trybie slajdów (w książce + slajdach – w kształcie z książki)
     const tryb = trybKomiksu(p);
     const ksztaltSlajdu = slajd ?? (tryb === 'slajdy' || (tryb !== 'ksiazka-slajdy' && naSlajdach(p)));
-    return { ...plan, strona, kadr, slajd: Boolean(slajd), ksztalt: ksztaltUjecia(k, p, ksztaltSlajdu) };
+    // rysowanie z zapasem (#474): w trybie rozkładany + slajdy obraz główny w proporcji pośredniej między kadrem
+    // druku a slajdem – oba docinają mało, a ważne rzeczy są w środku (polecenie dla AI)
+    let ksztalt = ksztaltUjecia(k, p, ksztaltSlajdu);
+    if (tryb === 'ksiazka-slajdy' && !slajd && !KSZTALTY.includes(k.ksztalt)) {
+      const r = Math.sqrt(proporcjaLiczbowo(ksztaltUjecia(k, p, false)) * proporcjaLiczbowo(ksztaltUjecia(k, p, true)));
+      ksztalt = najblizszyKsztalt(r, 1);
+    }
+    return { ...plan, strona, kadr, slajd: Boolean(slajd), ksztalt };
   });
 }
 export const szacujUjecia = (pozycje, jakosc = JAKOSC_KOMIKSU) => pozycje.reduce((a, x) => a + szacujObraz({ ...JAKOSCI_OBRAZU[jakosc], znakiOpisu: x.opis.length + 300, wzorce: x.obrazy.length + zWzoremStylu() }), 0);
@@ -1287,7 +1294,7 @@ function odswiezObrazyUjec(p = stan.projekt) {
       for (const st of stronyKomiksu(p)) for (const o of st.obiekty || []) {
         if (!o.z_ujecia || o.kadr_nr == null) continue;
         const id = obrazUjecia(p, o.z_ujecia.strona, o.z_ujecia.kadr, slajd);
-        if (id && o.zasob !== id) { o.zasob = id; o.obraz_kadr = { x: 0, y: 0, skala: 1 }; zmiana = true; }
+        if (id && o.zasob !== id) { o.zasob = id; o.obraz_kadr = kadrObrazu(p, id); zmiana = true; }
       }
     };
     if (w) wWersjiTeraz(w, zmien); else zmien();
@@ -1447,7 +1454,7 @@ export async function wstawUjecieNaStrone(ref) {
   const nr = Math.max(0, ...(st.obiekty || []).filter((o) => o.kadr_nr != null).map((o) => Number(o.kadr_nr))) + 1;
   const id = obrazUjecia(p, u.s.nr, u.k.nr, naSlajdach(p));
   st.obiekty = [elementKadru([{ x, y }, { x: x + w, y }, { x: x + w, y: y + h }, { x, y: y + h }], nr, { id: uid('o'), ...stylKadru(wygladKadrow(p)) }),
-    ...(st.obiekty || [])].map((o, i) => (i === 0 ? { ...o, z_ujecia: { strona: u.s.nr, kadr: u.k.nr }, ...(id ? { zasob: id, obraz_kadr: { x: 0, y: 0, skala: 1 } } : {}) } : o));
+    ...(st.obiekty || [])].map((o, i) => (i === 0 ? { ...o, z_ujecia: { strona: u.s.nr, kadr: u.k.nr }, ...(id ? { zasob: id, obraz_kadr: kadrObrazu(p, id) } : {}) } : o));
   await zaladujCel();
   zaplanujZapis();
   return nr;
@@ -1515,7 +1522,7 @@ async function zlozWersje({ strony: wybrane = null, warianty = {}, zPlotna = tru
       const x = e.ujecia[j];
       const id = obrazUjecia(p, x.s.nr, x.k.nr, slajd);
       if (id) wynik.obrazow += 1;
-      const o = { ...elementKadru(q, j + 1, { id: uid('o'), ...stylKadru(wyglad) }), z_ujecia: { strona: x.s.nr, kadr: x.k.nr }, ...(id ? { zasob: id, obraz_kadr: { x: 0, y: 0, skala: 1 } } : {}) };
+      const o = { ...elementKadru(q, j + 1, { id: uid('o'), ...stylKadru(wyglad) }), z_ujecia: { strona: x.s.nr, kadr: x.k.nr }, ...(id ? { zasob: id, obraz_kadr: kadrObrazu(p, id) } : {}) };
       nowe.set(x.ref, { st, r: prostokat(o), obraz: prostokatObrazu(p, o) });
       return o;
     });
@@ -1750,9 +1757,92 @@ function prostokatObrazu(p, kadr) {
   const nw = Number(z?.szer); const nh = Number(z?.wys);
   if (!(nw > 0 && nh > 0) || !(r.w > 0 && r.h > 0)) return { ...r, ramka: r };
   const k = kadr.obraz_kadr || {};
-  const sk = Math.max(r.w / nw, r.h / nh) * (k.skala || 1);
+  const sk = Math.max(r.w / nw, r.h / nh) * Math.max(1, k.skala || 1);
   const w = nw * sk; const h = nh * sk;
-  return { x: r.x + r.w / 2 + (k.x || 0) * r.w - w / 2, y: r.y + r.h / 2 + (k.y || 0) * r.h - h / 2, w, h, ramka: r };
+  // punkt obrazu na środku kadru (#474, jak ukladObrazu) albo przesunięcie x / y w częściach kadru
+  const dx = k.punkt ? ogranicz((0.5 - k.punkt.x) * w, (w - r.w) / 2) : (k.x || 0) * r.w;
+  const dy = k.punkt ? ogranicz((0.5 - k.punkt.y) * h, (h - r.h) / 2) : (k.y || 0) * r.h;
+  return { x: r.x + r.w / 2 + dx - w / 2, y: r.y + r.h / 2 + dy - h / 2, w, h, ramka: r };
+}
+const ogranicz = (v, m) => Math.max(-Math.max(0, m), Math.min(Math.max(0, m), v));
+
+// Kadrowanie ujęcia (#474): który punkt obrazu (0–1) ma być na środku kadru – zapisany przy obrazie (zasob.ognisko
+// = { x, y, skala }), więc ten sam w druku, na slajdach i po każdym składaniu. Bez ogniska – środek obrazu.
+export function ogniskoObrazu(p, id) {
+  const o = id && p?.zasoby?.[id]?.ognisko;
+  return o && Number.isFinite(o.x) && Number.isFinite(o.y) ? o : null;
+}
+export function kadrObrazu(p, id) {
+  const o = ogniskoObrazu(p, id);
+  return o ? { x: 0, y: 0, skala: Number(o.skala) > 1 ? Number(o.skala) : 1, punkt: { x: o.x, y: o.y } } : { x: 0, y: 0, skala: 1 };
+}
+// Wszystkie kadry ujęć w obu wersjach (strony wszystkich sekcji komiksu).
+const kadryUjecWszedzie = (p) => {
+  const sekcje = new Set(sekcjeKomiksu(p).map((s) => s.id));
+  return p.strony.filter((st) => sekcje.has(st.sekcja)).flatMap((st) => (st.obiekty || []).filter((o) => o.z_ujecia && o.kadr_nr != null && o.zasob));
+};
+// Kadrowanie z edytora (podwójne kliknięcie w kadr – przesunięcie x / y, powiększenie) staje się ogniskiem obrazu –
+// jedno źródło dla wszystkich miejsc tego obrazu.
+export function zapamietajKadrowanie(p = stan.projekt) {
+  let zmiana = false;
+  for (const o of kadryUjecWszedzie(p)) {
+    const k = o.obraz_kadr || {};
+    if (k.punkt || (!k.x && !k.y && !(k.skala > 1))) continue;
+    const z = p.zasoby?.[o.zasob]; const nw = Number(z?.szer); const nh = Number(z?.wys);
+    const r = prostokat(o);
+    if (!(nw > 0 && nh > 0) || !(r.w > 0 && r.h > 0)) continue;
+    const sk = Math.max(r.w / nw, r.h / nh) * Math.max(1, k.skala || 1);
+    const w = nw * sk; const h = nh * sk;
+    const zaokr = (v) => Math.round(v * 1e4) / 1e4;
+    z.ognisko = { x: zaokr(0.5 - ogranicz((k.x || 0) * r.w, (w - r.w) / 2) / w), y: zaokr(0.5 - ogranicz((k.y || 0) * r.h, (h - r.h) / 2) / h), ...(k.skala > 1 ? { skala: zaokr(k.skala) } : {}) };
+    zmiana = true;
+  }
+  if (zmiana) for (const o of kadryUjecWszedzie(p)) if (ogniskoObrazu(p, o.zasob)) o.obraz_kadr = kadrObrazu(p, o.zasob);
+  return zmiana;
+}
+// Nowe ognisko obrazu (null – środek): wszystkie kadry z tym obrazem w obu wersjach od razu, dymki za obrazem.
+export async function ustawOgnisko(id, ognisko) {
+  const p = stan.projekt;
+  if (!p.zasoby?.[id]) return false;
+  zapiszBiezacyCel();
+  zapamietajUkladyDymkow(p);
+  if (dwieWersje(p)) wWersjiTeraz(wersjaRobocza(p) === 'slajdy' ? 'druk' : 'slajdy', () => zapamietajUkladyDymkow(p));
+  const zaokr = (v) => Math.round(Math.min(1, Math.max(0, v)) * 1e4) / 1e4;
+  if (ognisko) p.zasoby[id].ognisko = { x: zaokr(ognisko.x), y: zaokr(ognisko.y), ...(ognisko.skala > 1 ? { skala: ognisko.skala } : {}) };
+  else delete p.zasoby[id].ognisko;
+  const strony = new Set();
+  for (const st of p.strony) for (const o of st.obiekty || []) if (o.z_ujecia && o.kadr_nr != null && o.zasob === id) { o.obraz_kadr = kadrObrazu(p, id); strony.add(st.id); }
+  for (const w of dwieWersje(p) ? ['druk', 'slajdy'] : [null]) if (w) wWersjiTeraz(w, () => ulozDymkiWedlugUjec(p)); else ulozDymkiWedlugUjec(p);
+  for (const sid of strony) stan.miniatury?.delete?.(sid);
+  await zaladujCel();
+  zaplanujZapis();
+  return true;
+}
+// Co widać z obrazu ujęcia w każdej wersji (#474) – prostokąty w częściach obrazu (0–1) dla podglądu w karcie ujęcia:
+// druk i slajdy (kadr na złożonej stronie, a gdy go nie ma – kształt miejsca). Wersja z innym obrazem – bez ramki.
+export function widokUjecia(strona, kadr, ognisko = undefined, p = stan.projekt) {
+  const k = (scenariuszZTabeli(scenariuszProjektu()).find((s) => s.nr === strona)?.kadry || []).find((x) => x.nr === kadr) || { nr: kadr };
+  const id = obrazUjecia(p, strona, kadr);
+  const z = id && p.zasoby[id]; const nw = Number(z?.szer); const nh = Number(z?.wys);
+  if (!(nw > 0 && nh > 0)) return { id, ramki: [] };
+  const og = ognisko === undefined ? ogniskoObrazu(p, id) : ognisko;
+  const wersje = dwieWersje(p) ? ['druk', 'slajdy'] : [naSlajdach(p) ? 'slajdy' : 'druk'];
+  const ramki = [];
+  for (const w of wersje) {
+    const slajd = w === 'slajdy';
+    if (obrazUjecia(p, strona, kadr, slajd) !== id) continue;
+    // kadr tego ujęcia na złożonej stronie tej wersji, a bez niego – kształt miejsca
+    const sekcje = new Set((dwieWersje(p) ? [slajd ? sekcjaSlajdow(p) : sekcjaDruku(p)] : sekcjeKomiksu(p)).map((x) => x.id));
+    const o = p.strony.filter((st) => sekcje.has(st.sekcja)).flatMap((st) => st.obiekty || []).find((x) => x.kadr_nr != null && x.z_ujecia?.strona === strona && x.z_ujecia.kadr === kadr);
+    const r = o && prostokat(o);
+    const a = r?.w > 0 && r.h > 0 ? r.w / r.h : trybKomiksu(p) === 'swobodny' ? null : proporcjaLiczbowo(ksztaltUjecia(k, p, slajd));
+    if (!a) continue;
+    const ia = nw / nh; const sk = Math.max(1, og?.skala || 1);
+    const fw = (ia > a ? a / ia : 1) / sk; const fh = (ia > a ? 1 : ia / a) / sk;
+    const cx = Math.min(1 - fw / 2, Math.max(fw / 2, og ? og.x : 0.5)); const cy = Math.min(1 - fh / 2, Math.max(fh / 2, og ? og.y : 0.5));
+    ramki.push({ wersja: w, x: cx - fw / 2, y: cy - fh / 2, w: fw, h: fh });
+  }
+  return { id, ognisko: og, ramki };
 }
 // Dymek d na obrazie o (prostokąt obrazu z ramką kadru) według ułożenia u (części obrazu; stare – części kadru).
 // Pismo rośnie i maleje z obrazem (u.f – wielkość pisma / szerokość obrazu): na slajdzie i w druku dymek wygląda tak samo
@@ -1782,6 +1872,7 @@ function ukladZeStrony(d, r) {
 }
 // Ułożenia dymków ze stron do ujęć (przed składaniem i zmianą wersji): dymek obok swojego kadru na tej samej stronie.
 export function zapamietajUkladyDymkow(p = stan.projekt, slajd = naSlajdach(p)) {
+  zapamietajKadrowanie(p); // kadrowanie z edytora – ognisko obrazu (#474)
   const kk = { ...(p.komiks_kadry || {}) };
   for (const st of stronyKomiksu(p)) {
     for (const d of st.obiekty || []) {

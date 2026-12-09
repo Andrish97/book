@@ -60,7 +60,7 @@ test('komiks AI: styl, obraz wzorcowy z opisu, rysowanie kadrów strony z odnies
   assert.match(await r.locator('h2').textContent(), /strony 1/);
   assert.equal(await r.locator('.kadr-ai').count(), 3);
   const opis2 = await r.locator('textarea[name="o1"]').inputValue();
-  assert.match(opis2, /^Kadr 2\. Ujęcie: plan pełny \(full shot[^)]*\)\. Scena: Ala biegnie ulicą\. W kadrze: Ala – 8 lat, rude warkocze, zielona sukienka, zawsze: żółty plecak\. Miejsce \(tło\): Miasteczko.*Obrazy wzorcowe pokazują po kolei: Ala – zachowaj ich wygląd\. Scena wypełnia cały kadr aż do krawędzi – bez pustych pasów, jednolitych pól i miejsc zostawionych na tekst; dymki nałoży się później na gotowy obraz\. Obraz bez żadnego tekstu: bez liter, napisów, szyldów, dymków i ramek podpisów – tekst i dymki dodaje się później\.$/);
+  assert.match(opis2, /^Kadr 2\. Ujęcie: plan pełny \(full shot[^)]*\)\. Scena: Ala biegnie ulicą\. W kadrze: Ala – 8 lat, rude warkocze, zielona sukienka, zawsze: żółty plecak\. Miejsce \(tło\): Miasteczko.*Obrazy wzorcowe pokazują po kolei: Ala – zachowaj ich wygląd\. Scena wypełnia cały kadr aż do krawędzi – bez pustych pasów, jednolitych pól i miejsc zostawionych na tekst; dymki nałoży się później na gotowy obraz\. Postacie, ich twarze i najważniejsza akcja w środkowych trzech czwartych obrazu; przy brzegach samo tło, które może zostać ucięte \(ten sam obraz trafia do kadrów o różnych proporcjach\)\. Obraz bez żadnego tekstu: bez liter, napisów, szyldów, dymków i ramek podpisów – tekst i dymki dodaje się później\.$/);
   // #444: w komiksie domyślnie jakość dokładna (szkic rysuje płasko) – z podpowiedzią; dalej test na szkicu
   assert.equal(await r.locator('select[name="jakosc"]').inputValue(), 'dokladny');
   assert.match(await r.textContent(), /Szkic rysuje płasko/);
@@ -122,7 +122,7 @@ test('komiks AI: opisy kadrów ze scenariusza (moduł)', async () => {
   const sc2 = { id: 's2', kolumny: ['strona', 'kadr', 'ujęcie', 'w kadrze', 'emocje i działania', 'opis sceny', 'postać', 'tekst', 'rodzaj'], wiersze: [['1', '1', 'zbliżenie', 'Ola', 'Ola (zaskoczenie): upuszcza kubek', 'Ola się dziwi', '', '', '']] };
   const z = m.kadryStrony(projekt, sc2, 1, 1, 'en')[0];
   assert.deepEqual(z.postacie.map((p) => p.imie), ['Ola']);
-  assert.match(z.opis, /^Panel 1\. Shot: zbliżenie \(close-up on the face[^)]*\)\. Scene: Ola się dziwi\. In the panel: Ola – okulary, emotion: zaskoczenie, doing: upuszcza kubek\. The picture has no text at all: no letters, signs, speech bubbles or caption boxes – text and bubbles are added later\.$/);
+  assert.match(z.opis, /^Panel 1\. Shot: zbliżenie \(close-up on the face[^)]*\)\. Scene: Ola się dziwi\. In the panel: Ola – okulary, emotion: zaskoczenie, doing: upuszcza kubek\. Characters, their faces and the key action in the middle three quarters of the picture; only background near the edges, which may be cropped \(the same picture goes into panels of different proportions\)\. The picture has no text at all: no letters, signs, speech bubbles or caption boxes – text and bubbles are added later\.$/);
   assert.equal(m.stylProjektu({ komiks_ai: { styl: 'manga' } }), m.STYLE_RYSUNKOW.manga);
 });
 

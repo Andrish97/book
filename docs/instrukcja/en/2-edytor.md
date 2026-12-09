@@ -1634,6 +1634,11 @@ In **Slides** mode (and in the slides of **Auto layout + slides**) halves go in 
 
 **In the editor** you make the final touches on a finished page. A selected shot panel has a **Shot** part in the panel (script page and panel) with buttons [Shot card in the script] (the studio on that card), [Draw again] / [Draw] (AI), [Upload…] and [Shot bubbles] – the same as in the shot card, not a separate copy. In the auto layout modes [Panels] on the bar sets only the **panel look** (frames or gaps) and the gap – [Apply and compose pages] composes the pages again; ready panel layouts and splitting a panel are in **Manual** mode, and on slides (Slides mode and the slides of Auto layout + slides) there is no [Panels] button – the slide look comes from the mode.
 
+**Cropping a shot.** The same image goes into panels of different proportions (print, slide, places fitted to the page), so it gets cropped. That's why:
+- The AI draws **with a margin**: characters and the key action in the middle three quarters of the picture, only background near the edges. In **Auto layout + slides** mode the main image has a proportion between the print panel and the slide – both crop only a little.
+- The image in the shot card shows **print** and **slide** frames – what stays in the panel. **Drag** the image (or use the arrow keys) to move the frames: left, right, up, down. The choice is saved with the image and works in print, on slides and after every page composition; bubbles follow the image. **Double-click** – back to the centre.
+- Cropping in the editor (double-click a panel) is saved in the same place – other places with that image get the same cropping.
+
 **Image and bubbles together.** On the page a shot panel with its bubbles is one whole: move or scale the panel and
 the bubbles follow it (same place in the panel). You can still move a bubble on its own.
 

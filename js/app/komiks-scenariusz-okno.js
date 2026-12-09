@@ -167,12 +167,58 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {}, doKadr
   const akcje = el('div', { class: 'akcje-ujec akcje-scenariusza' }, rysujBrak, wyborJakosci, dymkiWszystkie);
   import('./sejf-ai.js').then(({ maKluczGemini }) => maKluczGemini()).then((ma) => { bezKlucza = !ma; odswiezAkcje(); }).catch(() => {});
   let ujeciaLista = [];
+  // Kadrowanie ujęcia (#474): na obrazie ramki – co widać w druku i na slajdzie; przeciągnięcie (albo strzałki) przesuwa
+  // je, puszczenie zapisuje ognisko obrazu – od razu na stronach obu wersji. Dwuklik – środek.
+  const kadrowanie = (s, k, id, adres) => {
+    const ramka = el('span', { class: 'kadrowanie', tabindex: '0', role: 'group', 'data-kadrowanie': `${s.nr}/${k.nr}`, title: t('komiks.kadrowanieOpis'), 'aria-label': t('komiks.kadrowanieOpis') },
+      el('img', { src: adres, alt: t('scenariusz.podgladKadru', { nr: k.nr }), draggable: 'false' }));
+    let og = null;
+    const pokaz = (o) => {
+      for (const x of ramka.querySelectorAll('.ramka-wersji')) x.remove();
+      const w = K.widokUjecia(s.nr, k.nr, o);
+      og = w.ognisko || null;
+      for (const r of w.ramki) {
+        ramka.append(el('span', { class: `ramka-wersji ${r.wersja}`, 'data-wersja': r.wersja, style: `left:${r.x * 100}%;top:${r.y * 100}%;width:${r.w * 100}%;height:${r.h * 100}%` },
+          el('span', { class: 'etykieta-ramki', tekst: t(r.wersja === 'slajdy' ? 'komiks.kadrowanieSlajd' : 'komiks.kadrowanieDruk') })));
+      }
+      ramka.classList.toggle('bez-ramek', !w.ramki.length);
+    };
+    const zapisz = async (o) => { await K.ustawOgnisko(id, o); pokaz(o === null ? null : undefined); poZmianie(); };
+    let start = null;
+    ramka.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      start = { x: e.clientX, y: e.clientY, og: og || { x: 0.5, y: 0.5 }, ruch: false };
+      ramka.setPointerCapture?.(e.pointerId);
+    });
+    ramka.addEventListener('pointermove', (e) => {
+      if (!start) return;
+      const r = ramka.getBoundingClientRect();
+      const dx = (e.clientX - start.x) / r.width; const dy = (e.clientY - start.y) / r.height;
+      if (Math.abs(dx) + Math.abs(dy) > 0.005) start.ruch = true;
+      pokaz({ ...start.og, x: Math.min(1, Math.max(0, start.og.x + dx)), y: Math.min(1, Math.max(0, start.og.y + dy)) });
+    });
+    const koniec = () => { if (start?.ruch && og) zapisz(og); start = null; };
+    ramka.addEventListener('pointerup', koniec);
+    ramka.addEventListener('pointercancel', () => { start = null; pokaz(undefined); });
+    ramka.addEventListener('dblclick', () => zapisz(null));
+    let czas = 0;
+    ramka.addEventListener('keydown', (e) => {
+      const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      const o = og || { x: 0.5, y: 0.5 };
+      pokaz({ ...o, x: Math.min(1, Math.max(0, o.x + d[0] * 0.03)), y: Math.min(1, Math.max(0, o.y + d[1] * 0.03)) });
+      clearTimeout(czas); czas = setTimeout(() => { if (og) zapisz(og); }, 500);
+    });
+    requestAnimationFrame(() => pokaz(undefined));
+    return ramka;
+  };
   const ujecieKadru = (s, k, info) => {
     const id = K.obrazUjecia(stan.projekt, s.nr, k.nr, wyglad === 'slajdy');
     const adres = id ? adresZasobu(stan.projekt.zasoby[id]) : null;
     const ksz = K.ksztaltUjecia(k);
     const [a, b] = ksz.split(':');
-    const obraz = el('div', { class: 'obraz-ujecia-kadru' }, adres ? el('img', { src: adres, alt: t('scenariusz.podgladKadru', { nr: k.nr }) })
+    const obraz = el('div', { class: 'obraz-ujecia-kadru' }, adres ? kadrowanie(s, k, id, adres)
       : el('span', { class: 'ciche ksztalt-ujecia', style: `aspect-ratio: ${a} / ${b}`, tekst: t('scenariusz.kadrNieNarysowany') }));
     const pola = el('div', { class: 'pola-ujecia' });
     if (tryb === 'swobodny') {
