@@ -333,3 +333,4 @@ I asystent jest w 3 miejscach, podejrzewam że niektóre rzeczy też. Trzeba to 
 - krok 3 planu trybów – ✅ edytor do poprawek: część „Ujęcie” w panelu (karta, rysowanie, wgranie, dymki), Kadry w trybach rozkładanych tylko z wyglądem, slajdy bez Kadry (#472).
 - „style dymków zmieniamy w sekcji dymków, tak?” – ✅ blok Wygląd dymków (styl tekstu, rodzaje, kolor postaci, wyjątki z edytora) – krok 4 planu trybów (#473).
 - „może generować lekko szerszą perspektywę, a potem ją uciąć do potrzeby albo prawo-lewo, albo góra-dół?” – ✅ zapas przy rysowaniu, proporcja pośrednia druk/slajd, kadrowanie w karcie ujęcia z ramkami (#474).
+- „usuń limit, użytkownik sam odpowiada za swoje API” – ✅ zadania łącznika (rysowanie obrazów i kadrów) bez limitu godzinowego (#475).

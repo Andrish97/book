@@ -31,6 +31,9 @@ function atrapaEksportu(stan) {
       if (!ust || typeof ust !== 'object' || Array.isArray(ust)) return { blad: 'Ustawienia eksportu to obiekt JSON.' };
       const moje = stan.eksporty.filter((z) => z.wlasciciel === d.owner_id);
       if (moje.filter((z) => ['czeka', 'w_toku'].includes(z.stan) && zyje(z)).length >= 5) return { blad: 'W kolejce czeka już 5 eksportów – poczekaj, aż aplikacja je zrobi (narzędzie stan_eksportu).' };
+      // #475 (migracja 20261209120000_bez_limitu_zadan_ai.sql): zadania AI bez limitu godzinowego; eksporty – 30 na
+      // godzinę, liczone tylko pliki (pdf, png)
+      if (!zadanie && moje.filter((z) => ['pdf', 'png'].includes(z.rodzaj) && Date.now() - new Date(z.utworzono).getTime() < 3600000).length >= 30) return { blad: 'Za dużo eksportów w ciągu godziny – spróbuj później.' };
       const z = {
         id: crypto.randomUUID(), wlasciciel: d.owner_id, projekt_id: d.projekt_id, rodzaj: tresc.p_rodzaj, ustawienia: ust, stan: 'czeka',
         podpis: (d.opis || '').trim() || 'AI', karta: null, przyjeto: null, plik: null, nazwa: null, typ: null, rozmiar: null, strony: null,

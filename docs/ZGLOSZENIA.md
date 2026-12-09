@@ -436,3 +436,4 @@ Runda 3 (uwagi z 18.11) – pełny plan z kolejnością: [PLAN-RUNDA-3.md](PLAN-
 - 09.12.2026 (#472; edytor: część Ujęcie przy zaznaczonym kadrze, Kadry w trybach rozkładanych tylko z wyglądem, slajdy bez Kadry): ✅.
 - 09.12.2026 (#473; wygląd dymków w jednym miejscu – sekcja Dymki w studiu, wyjątki z edytora): ✅.
 - 09.12.2026 (#474; obrazy ucinane na slajdach i w innych proporcjach – zapas przy rysowaniu, kadrowanie ujęcia z ramkami druku i slajdu): ✅.
+- 09.12.2026 (#475; limit godzinowy zadań łącznika – usunięty, kolejka 5 zostaje; eksporty 30/godz. liczą tylko pliki): ✅.

@@ -397,7 +397,8 @@ Niektóre rzeczy AI połączone łącznikiem zleca Makietce otwartej w Twojej pr
 Na górze ekranu widać pasek z tym, co AI zleciło, a po chwili zmiana jest w projekcie. Obrazy, kadry, dymki i elementy Biblioteki robi
 karta z otwartym tym projektem; karta z listą projektów sama go otworzy. Gdy Makietka nie jest otwarta, AI poda Ci
 link – po jego otwarciu zadanie wykona się samo. Klucz z wyłączonymi obrazami nie zleci obrazów ani kadrów,
-a klucz bez plików PDF i PNG – linku (→ 25.2).
+a klucz bez plików PDF i PNG – linku (→ 25.2). Zadań AI (obrazy, kadry, dymki, link) nie ogranicza żaden limit na godzinę – kosztami
+pilnuje tylko miesięczny limit wydatków; naraz w kolejce czeka najwyżej 5 zadań. Eksporty PDF i PNG: do 30 na godzinę.
 
 > Uwaga: Obrazy kosztują jak w Makietce (szkic ok. 0,14 zł) i liczą się do miesięcznego limitu (→ 25.2). Link do
 > podglądu to publikacja – AI musi Cię najpierw zapytać. Link unieważnisz w podglądzie: [Udostępnij] → [Unieważnij link].

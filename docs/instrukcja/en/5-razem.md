@@ -399,7 +399,7 @@ Some things the AI connected through the connector asks Makietka, open in your b
 A bar at the top of the screen shows what the AI asked for, and a moment later the change is in the project. Pictures,
 panels, bubbles and Library elements are done by the tab with this project open; a tab showing the project list opens it by itself. When
 Makietka isn't open, the AI gives you a link – once you open it, the task runs by itself. A key with pictures switched off can't request pictures or panels,
-and a key without PDF and PNG files can't request a link (→ 25.2).
+and a key without PDF and PNG files can't request a link (→ 25.2). No hourly limit applies to AI tasks (pictures, panels, bubbles, link) – only the monthly spending limit watches the costs; at most 5 tasks wait in the queue at once. PDF and PNG exports: up to 30 per hour.
 
 > Note: Pictures cost the same as in Makietka (a draft about 0.14 zł) and count towards the monthly limit (→ 25.2). A preview
 > link is a publication – the AI must ask you first. You revoke the link in the preview: [Share] → [Revoke link].
