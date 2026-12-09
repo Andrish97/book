@@ -127,9 +127,11 @@ test('tryby: podpowiedź w scenariuszu, gotowy układ, książka + slajdy z obra
   await strona.waitForFunction(() => document.querySelector('.tryb-studia').textContent.startsWith('Tryb: Rozkładany + slajdy') && document.querySelector('.tryb-studia').textContent.endsWith('16:9'));
   await dlg.locator('.pozycja-studia[data-sekcja="obrazy"]').click();
   const n0 = zapytania.length;
-  await dlg.locator('.ujecie[data-ujecie="1"] [data-ujecia-akcja="rysuj-slajd"]').click();
+  // obraz dla slajdów – w karcie ujęcia w scenariuszu (#471)
+  await dlg.locator('.pozycja-studia[data-sekcja="historia"]').click();
+  await dlg.locator('[data-ujecie-kadru="1/1"] [data-ujecie-akcja="rysuj-slajd"]').click();
   await strona.click('#potwierdz-tak');
-  await strona.waitForFunction((n) => document.querySelector('.ujecie[data-ujecie="1"] [data-ujecia-akcja="rysuj-slajd"] span')?.textContent === 'Slajd – jeszcze raz', n0);
+  await strona.waitForFunction((n) => document.querySelector('[data-ujecie-kadru="1/1"] [data-ujecie-akcja="rysuj-slajd"] span')?.textContent === 'Slajd – jeszcze raz', n0);
   assert.equal(zapytania[n0].generationConfig.imageConfig.aspectRatio, '16:9', 'obraz dla slajdu – kształt slajdu');
   const u1 = (await strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).listaUjec()))[0];
   assert.ok(u1.obrazSlajdu && u1.obrazSlajdu !== u1.obrazGlowny);

@@ -92,14 +92,21 @@ test('ujęcia: rysowanie bez stron, złożenie stron, inny układ, wersja slajdy
   assert.match(await kadr1.locator('.ksztalt-z-miejsca').textContent(), /9:16/);
   await strona.waitForFunction(() => document.querySelector('.stan-zapisu-scenariusza').textContent === 'Zapisano.');
 
-  // Kadry i obrazy: galeria, rysowanie brakujących (z potwierdzeniem kosztu).
+  // Strony: galeria tylko do układania (#471) – bez rysowania, wgrywania i dymków; klik w obraz – karta ujęcia w scenariuszu.
   await dlg.locator('.pozycja-studia[data-sekcja="obrazy"]').click();
   await dlg.locator('.galeria-ujec .ujecie').first().waitFor();
   assert.equal(await dlg.locator('.galeria-ujec .ujecie').count(), lista.length);
   assert.equal(await dlg.locator('.ujecie[data-strona="1"][data-kadr="1"] .ksztalt-ujecia').getAttribute('style'), 'aspect-ratio: 9 / 16');
-  await dlg.locator('[data-ujecia-akcja="rysuj-brakujace"]').click();
+  assert.equal(await dlg.locator('.galeria-ujec [data-ai], .galeria-ujec [data-ujecia-akcja="wgraj"], .galeria-ujec [data-ujecia-akcja="dymki"]').count(), 0);
+  assert.equal(await dlg.locator('.inna-droga').count(), 0, 'inna droga (kadry, potem obrazy) – tylko w trybie ręcznym');
+  await dlg.locator('.ujecie[data-strona="1"][data-kadr="2"] [data-ujecia-akcja="otworz"]').click();
+  await dlg.locator('.kadr-scenariusza.wskazany [data-ujecie-kadru="1/2"]').waitFor();
+  // rysowanie brakujących – u góry scenariusza (z potwierdzeniem kosztu)
+  await dlg.locator('[data-scenariusz-akcja="rysuj-brakujace"]').click();
   await strona.click('#potwierdz-tak');
-  await strona.waitForFunction((n) => document.querySelectorAll('.galeria-ujec .obraz-ujecia img').length === n, lista.length, { timeout: 30000 });
+  await strona.waitForFunction((n) => document.querySelectorAll('.obraz-ujecia-kadru img').length === n, lista.length, { timeout: 30000 });
+  await dlg.locator('.pozycja-studia[data-sekcja="obrazy"]').click();
+  await strona.waitForFunction((n) => document.querySelectorAll('.galeria-ujec .obraz-ujecia img').length === n, lista.length);
   assert.equal(zapytania.length, lista.length);
   assert.equal(zapytania[0].generationConfig.imageConfig.aspectRatio, '9:16', 'kształt z miejsca wybranego w scenariuszu');
   const po = await ujecia();

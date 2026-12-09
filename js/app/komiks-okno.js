@@ -127,9 +127,12 @@ export async function oknoKomiksu(sekcja = null) {
   };
   // Kroki 3–5: w przeglądzie i każdy w swojej sekcji.
   const obrazyDymkiGotowe = (s, wszystkie, tylko = null) => {
+    // Ręczny – układ kadrów, rysowanie w kadrach i wgranie stron; tryby rozkładane – ujęcia w scenariuszu, potem Strony (#471)
+    const reczny = K.trybKomiksu() === 'swobodny';
     const kroki = [
-      ['obrazy', 3, t('komiksOkno.obrazy'), t('komiksOkno.obrazyOpis'), t('komiksOkno.obrazyStan', { zObrazem: s.zObrazem, kadrow: s.kadrow, stron: s.stron }),
-        [[t('komiksOkno.uklad'), 'kadry', wykonaj(() => K.oknoKadrow()), false, 'kadry'], [t('komiksOkno.rysuj'), 'iskry', wykonaj(() => K.oknoRysujKadry()), false, 'rysuj'], [t('komiksOkno.wgraj'), 'obraz', wykonaj(() => K.wybierzStrony()), false, 'wgraj']]],
+      ['obrazy', 3, t('komiksOkno.obrazy'), t(reczny ? 'komiksOkno.obrazyOpis' : 'komiksOkno.obrazyOpisAuto'), t('komiksOkno.obrazyStan', { zObrazem: s.zObrazem, kadrow: s.kadrow, stron: s.stron }),
+        reczny ? [[t('komiksOkno.uklad'), 'kadry', wykonaj(() => K.oknoKadrow()), false, 'kadry'], [t('komiksOkno.rysuj'), 'iskry', wykonaj(() => K.oknoRysujKadry()), false, 'rysuj'], [t('komiksOkno.wgraj'), 'obraz', wykonaj(() => K.wybierzStrony()), false, 'wgraj']]
+          : [[t('komiksOkno.ujeciaWScenariuszu'), 'tabela', () => pokaz('historia'), false, 'ujecia-scenariusz'], [t('komiksOkno.sekcja_obrazy'), 'kadry', () => pokaz('obrazy'), false, 'strony']]],
       ['dymki', 4, t('komiksOkno.dymki'), t('komiksOkno.dymkiOpis'), s.dymki ? t('komiksOkno.dymkiStan', { dymki: s.dymki }) : t('komiksOkno.dymkiBrak'),
         [[t('komiks.ustawDymki'), 'dymek', wykonaj(() => K.ustawDymkiZWyborem()), Boolean(s.kwestii) && !s.dymki, 'dymki']]],
       ['gotowe', 5, t('komiksOkno.gotowe'), t('komiksOkno.gotoweOpis'), '',
@@ -155,7 +158,7 @@ export async function oknoKomiksu(sekcja = null) {
     return strony.length ? siatka : null;
   };
 
-  async function pokaz(id) {
+  async function pokaz(id, { doKadru = null } = {}) {
     await domknijSekcje();
     biezaca = id;
     rysujMenu();
@@ -170,7 +173,7 @@ export async function oknoKomiksu(sekcja = null) {
           przyciskAkcji([t('scenariusz.tabela'), 'tabela', wykonaj(() => K.otworzScenariusz()), false, 'scenariusz-tabela']))));
       const kontener = el('div', { class: 'scenariusz-studio' });
       tresc.append(kontener);
-      const ed = await edytorScenariusza(kontener, { poZmianie: rysujMenu, rysujStrone: (nr) => wykonaj(() => rysujStroneKomiksu(nr))() });
+      const ed = await edytorScenariusza(kontener, { poZmianie: rysujMenu, doKadru, rysujStrone: (nr) => wykonaj(() => rysujStroneKomiksu(nr))() });
       zamknijSekcje = ed.zapisz;
     } else if (id === 'postacie') {
       const kontener = el('div', { class: 'postacie-studio' });
@@ -179,12 +182,15 @@ export async function oknoKomiksu(sekcja = null) {
     } else {
       tresc.append(el('h3', { class: 'tytul-sekcji', tekst: t(`komiksOkno.sekcja_${id}`) }));
       // Kadry i obrazy (#451): najpierw ujęcia (galeria), niżej druga droga – najpierw układ kadrów, potem obrazy w ramkach.
+      // Strony (#471): tylko układanie ujęć; „inna droga” (kadry, potem obrazy w ramkach) – w trybie ręcznym
+      const reczny = K.trybKomiksu() === 'swobodny';
       if (id === 'obrazy') {
         const galeria = el('div', { class: 'ujecia-studio' });
-        tresc.append(galeria, el('h4', { class: 'inna-droga', tekst: t('komiksOkno.innaDroga') }));
-        galeriaUjec(galeria, { poZmianie: rysujMenu, zamknijStudio: () => dlg.close() });
+        tresc.append(galeria);
+        if (reczny) tresc.append(el('h4', { class: 'inna-droga', tekst: t('komiksOkno.innaDroga') }));
+        galeriaUjec(galeria, { poZmianie: rysujMenu, zamknijStudio: () => dlg.close(), otworzKarte: (st, kadr) => pokaz('historia', { doKadru: `${st}/${kadr}` }) });
       }
-      tresc.append(el('ol', { class: 'kroki-komiksu' }, ...obrazyDymkiGotowe(s, false, id)));
+      if (id !== 'obrazy' || reczny) tresc.append(el('ol', { class: 'kroki-komiksu' }, ...obrazyDymkiGotowe(s, false, id)));
       if (id === 'obrazy') { const st = stronyKomiksu(); if (st) tresc.append(st); }
     }
     braKluczaAi();

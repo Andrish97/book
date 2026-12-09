@@ -289,6 +289,7 @@ test('komiks: wgraj strony – 01.png na spad (kadry strony znikają, dymki zost
     p.strony.push(nowaStrona('Strona 2', p.sekcje[0].id));
     for (const s of p.strony) s.obiekty = siatkaKadrow({ x: 10, y: 10, w: 128, h: 190 }, [[1], [1, 1]], 4).map((k, i) => elementKadru(k, i + 1, { id: `k${s.id}${i}` }));
     p.strony[0].obiekty.push({ type: 'textbox', id: 'dym', text: 'Hej', left: 20, top: 20, width: 30, dymek: { rodzaj: 'mowa', ogonek: null } });
+    p.komiks_kadry = { ...(p.komiks_kadry || {}), tryb: 'swobodny' }; // własne kadry i wgrane strony – tryb ręczny (#471)
     await window.seriodruk.przeladuj();
   });
   // ZIP z jedną stroną (03.png) zrobiony w przeglądarce.

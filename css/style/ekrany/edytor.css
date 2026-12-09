@@ -562,6 +562,10 @@ body.w-komiksie .pasek-narzedzi .tylko-komiks { display: inline-flex; }
 .siatka-ujec { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; align-items: start; }
 .ujecie { margin: 0; display: grid; gap: 6px; min-width: 0; }
 .obraz-ujecia { height: 170px; display: flex; align-items: center; justify-content: center; min-width: 0; }
+/* #471: obraz ujęcia w Stronach to przycisk – otwiera kartę ujęcia w scenariuszu */
+button.obraz-ujecia { width: 100%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--r-s); color: inherit; font: inherit; }
+button.obraz-ujecia:hover img, button.obraz-ujecia:focus-visible img { box-shadow: 0 0 0 3px var(--akcent-tlo); }
+button.obraz-ujecia:focus-visible { outline: 2px solid var(--akcent); outline-offset: 2px; }
 .obraz-ujecia img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: var(--r-s); }
 .obraz-ujecia .ksztalt-ujecia { width: 100%; max-height: 100%; display: grid; place-items: center; padding: 8px; text-align: center; border: 1px dashed var(--linia-mocna); border-radius: var(--r-s); background: var(--powierzchnia-2); font-size: 12px; }
 .ujecie figcaption { display: flex; flex-direction: column; gap: 1px; font-size: 13px; }
@@ -1718,3 +1722,5 @@ body.tryb-komentarza #kontener-plotna .upper-canvas, body.tryb-komentarza .podgl
 #przycisk-rozkladowka.bez-pary { opacity: .45; }
 .blok-trybu .slajd-tytulowy { margin-top: 10px; }
 .blok-trybu .slajd-tytulowy p { margin: 2px 0 0; }
+.akcje-scenariusza { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 8px; }
+.kadr-scenariusza.wskazany { box-shadow: 0 0 0 3px var(--akcent-tlo), var(--cien-1); border-color: var(--akcent); }

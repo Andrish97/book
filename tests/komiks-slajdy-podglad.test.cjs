@@ -63,10 +63,10 @@ test('slajdy: połówki parami, liczba slajdów, bez pustych slajdów z szablonu
   assert.equal(await dlg.locator('[data-strona="2"] .zajetosc-strony').textContent(), '2 slajdy');
 
   // Rysowanie i składanie: tyle slajdów, ile trzeba – puste strony z szablonu znikają.
-  await dlg.locator('.pozycja-studia[data-sekcja="obrazy"]').click();
-  await dlg.locator('[data-ujecia-akcja="rysuj-brakujace"]').click();
+  await dlg.locator('[data-scenariusz-akcja="rysuj-brakujace"]').click();
   await strona.click('#potwierdz-tak');
-  await strona.waitForFunction(() => !document.querySelector('.postep') && document.querySelectorAll('.galeria-ujec .obraz-ujecia img').length === 5, null, { timeout: 30000 });
+  await strona.waitForFunction(() => !document.querySelector('.postep') && document.querySelectorAll('.obraz-ujecia-kadru img').length === 5, null, { timeout: 30000 });
+  await dlg.locator('.pozycja-studia[data-sekcja="obrazy"]').click();
   const przed = await strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).stronyKomiksu(window.seriodruk.stan.projekt).length);
   assert.ok(przed > 4, 'szablon ma więcej stron niż potrzeba');
   await dlg.locator('[data-ujecia-akcja="zloz"]').click();

@@ -17,6 +17,7 @@ import * as K from './komiks-narzedzia.js';
 import { KSZTALTY, MIEJSCA_KSIAZKI, MIEJSCA_SLAJDU, MIEJSCA_KSIAZKA_SLAJDY, wymiarUjecia } from '../komiks-ujecia.js';
 import { nazwaKsztaltu, nazwaMiejsca, rysujZPotwierdzeniem } from './komiks-ujecia-okno.js';
 import { powiadom } from '../ui.js';
+import { JAKOSC_KOMIKSU } from '../komiks-ai.js';
 
 const RODZAJE = ['mowa', 'mysl', 'krzyk', 'szept', 'narracja'];
 const ZAPIS_PO_MS = 600;
@@ -54,7 +55,7 @@ function buzia(karta, imie) {
 }
 
 // Edytor scenariusza w kontenerze (studio komiksu). Zwraca { zapisz } – zapis od razu (zamknięcie, zmiana sekcji).
-export async function edytorScenariusza(kontener, { poZmianie = () => {} } = {}) {
+export async function edytorScenariusza(kontener, { poZmianie = () => {}, doKadru = null } = {}) {
   zapiszBiezacyCel();
   const tb = K.scenariuszProjektu() || await K.otworzScenariusz({ bezOkna: true });
   let strony = scenariuszZTabeli(tb);
@@ -127,14 +128,45 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {} } = {})
   // Ujęcie kadru obok scenariusza (#454): obraz (albo ramka w kształcie ujęcia), miejsce na stronie z podpowiedzią
   // (tryb swobodny – kształt i wymiar), [Narysuj] / [Jeszcze raz] i [Wgraj…].
   let trwa = false;
-  const rysujUjecia = async (wybrane) => {
+  let jakosc = JAKOSC_KOMIKSU;
+  const stanUjec = el('p', { class: 'stan-ujec', 'aria-live': 'polite' });
+  const rysujUjecia = async (wybrane, slajd = null) => {
     if (trwa) return;
     zapiszOdRazu();
     trwa = true;
+    odswiezAkcje();
     // po każdym ujęciu obraz od razu przy kadrze (#459) – chyba że ktoś właśnie pisze w scenariuszu
     const piszeTu = () => lista.contains(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-    try { await rysujZPotwierdzeniem(wybrane, { poKazdym: () => { if (!piszeTu()) rysuj(); } }); } catch (e) { powiadom(e.message, true); } finally { trwa = false; rysuj(); poZmianie(); }
+    try {
+      await rysujZPotwierdzeniem(wybrane, { jakosc, slajd, postep: (tekst) => { stanUjec.textContent = tekst; }, poKazdym: () => { if (!piszeTu()) rysuj(); } });
+    } catch (e) { powiadom(e.message, true); } finally { trwa = false; stanUjec.textContent = ''; rysuj(); poZmianie(); }
   };
+  // Akcje dla wszystkich ujęć (#471) – u góry scenariusza: brakujące obrazy (AI) i dymki z kwestii we wszystkich ujęciach.
+  const brakujace = () => strony.flatMap((s) => s.kadry.filter((k) => !K.obrazUjecia(stan.projekt, s.nr, k.nr)).map((k) => ({ strona: s.nr, kadr: k.nr })));
+  const rysujBrak = przycisk('', 'iskry', () => rysujUjecia(brakujace()), 'przycisk');
+  rysujBrak.dataset.scenariuszAkcja = 'rysuj-brakujace';
+  rysujBrak.dataset.ai = '';
+  const wyborJakosci = el('select', { name: 'jakosc-ujec', 'aria-label': t('aiObraz.jakosc') },
+    el('option', { value: 'szkic', tekst: t('aiObraz.jakoscSzkic') }), el('option', { value: 'dokladny', tekst: t('aiObraz.jakoscDokladny') }));
+  wyborJakosci.value = jakosc;
+  wyborJakosci.addEventListener('change', () => { jakosc = wyborJakosci.value; });
+  const dymkiWszystkie = przycisk(t('komiks.dymkiWszystkie'), 'dymek', async () => {
+    zapiszOdRazu();
+    try { await K.ustawDymkiZWyborem(); } catch (e) { powiadom(e.message, true); }
+    poZmianie();
+  }, 'przycisk');
+  dymkiWszystkie.dataset.scenariuszAkcja = 'dymki-wszystkie';
+  let bezKlucza = false;
+  const odswiezAkcje = () => {
+    const ile = brakujace().length;
+    rysujBrak.querySelector('span').textContent = ile ? t('komiks.ujeciaRysujBrakujace', { ile }) : t('komiks.ujeciaWszystkie');
+    rysujBrak.disabled = trwa || !ile || bezKlucza;
+    if (bezKlucza) rysujBrak.title = t('aiMenu.brakKluczaOpis');
+    dymkiWszystkie.disabled = trwa || !strony.some((s) => s.kadry.some((k) => k.kwestie.some((q) => q.tekst)));
+  };
+  const akcje = el('div', { class: 'akcje-ujec akcje-scenariusza' }, rysujBrak, wyborJakosci, dymkiWszystkie);
+  import('./sejf-ai.js').then(({ maKluczGemini }) => maKluczGemini()).then((ma) => { bezKlucza = !ma; odswiezAkcje(); }).catch(() => {});
+  let ujeciaLista = [];
   const ujecieKadru = (s, k, info) => {
     const id = K.obrazUjecia(stan.projekt, s.nr, k.nr, wyglad === 'slajdy');
     const adres = id ? adresZasobu(stan.projekt.zasoby[id]) : null;
@@ -184,11 +216,16 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {} } = {})
       await oknoDymkowUjecia(s.nr, k.nr);
     }) : null;
     if (dymki) dymki.dataset.ujecieAkcja = 'dymki';
+    // Rozkładany + slajdy: osobny obraz w kształcie slajdu (gdy obraz z druku byłby na slajdzie mocno przycięty)
+    const u = ujeciaLista.find((x) => x.strona === s.nr && x.kadr === k.nr);
+    const dlaSlajdow = tryb === 'ksiazka-slajdy' && id ? przycisk(u?.obrazSlajdu ? t('komiks.ujecieSlajdJeszczeRaz') : t('komiks.ujecieDlaSlajdow'), 'iskry', () => rysujUjecia([{ strona: s.nr, kadr: k.nr }], true)) : null;
+    if (dlaSlajdow) { dlaSlajdow.dataset.ujecieAkcja = 'rysuj-slajd'; dlaSlajdow.dataset.ai = ''; }
+    const przyciete = u?.przyciete ? el('span', { class: 'znacznik-uwagi', tekst: t('komiks.ujeciePrzycieteSlajd') }) : null;
     const pas = id && stan.projekt.zasoby[id]?.ai?.pustyPas ? el('span', { class: 'znacznik-uwagi', 'data-pusty-pas': '', tekst: t('komiks.ujeciePustyPas') }) : null; // #456
     const bladUj = K.bledyUjec.get(`${s.nr}/${k.nr}`); // #459 – ostatnie rysowanie tego ujęcia się nie udało
     const znakBledu = bladUj ? el('span', { class: 'znacznik-uwagi', 'data-blad-ujecia': '', title: bladUj, tekst: t('komiks.ujecieBlad') }) : null;
-    return el('figure', { class: `ujecie-kadru${adres ? '' : ' pusty'}`, 'data-ujecie-kadru': `${s.nr}/${k.nr}` }, obraz, pas, znakBledu, pola,
-      el('div', { class: 'przyciski-ujecia' }, narysuj, przycisk(t('komiks.ujecieWgraj'), 'obraz', () => plik.click()), plik, dymki));
+    return el('figure', { class: `ujecie-kadru${adres ? '' : ' pusty'}`, 'data-ujecie-kadru': `${s.nr}/${k.nr}` }, obraz, pas, znakBledu, przyciete, pola,
+      el('div', { class: 'przyciski-ujecia' }, narysuj, przycisk(t('komiks.ujecieWgraj'), 'obraz', () => plik.click()), plik, dymki, dlaSlajdow));
   };
   // Ułamek strony do napisu: 0,8333 → „5/6”.
   const ulamek = (x) => {
@@ -295,6 +332,7 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {} } = {})
 
   const rysuj = () => {
     const przewiniecie = lista.scrollTop;
+    try { ujeciaLista = K.listaUjec(); } catch { ujeciaLista = []; }
     lista.replaceChildren();
     const miejscaStron = K.miejscaScenariusza(strony);
     for (const s of strony) {
@@ -339,12 +377,20 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {} } = {})
     lista.append(przycisk(t('scenariusz.dodajStrone'), 'strony', dodajStrone, 'przycisk'));
     lista.scrollTop = przewiniecie;
     rysujSpis();
+    odswiezAkcje();
+    for (const b of lista.querySelectorAll('[data-ai]')) if (trwa || bezKlucza) b.disabled = true;
   };
 
   kontener.replaceChildren(
     el('p', { class: 'ciche opis-scenariusza' }, postacie.length ? t('scenariusz.opis') : t('scenariusz.opisBezPostaci'), ' ', stanZapisu),
+    akcje, stanUjec,
     el('div', { class: 'uklad-scenariusza' }, spis, lista));
   rysuj();
+  // z miniatury w Stronach (#471): karta tego ujęcia – przewinięta i wyróżniona
+  if (doKadru) {
+    const f = lista.querySelector(`[data-ujecie-kadru="${doKadru}"]`);
+    if (f) { f.closest('.kadr-scenariusza')?.classList.add('wskazany'); f.scrollIntoView({ block: 'center' }); f.querySelector('button')?.focus({ preventScroll: true }); }
+  }
   return { zapisz };
 }
 

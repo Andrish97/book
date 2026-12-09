@@ -43,26 +43,26 @@ test('postęp ujęć: krok i czas na pasku, błąd jednego ujęcia ze znaczkiem,
   const ile = await strona.evaluate(async () => (await import('./js/app/komiks-narzedzia.js')).listaUjec().length);
   assert.equal(ile, 5);
 
-  // Galeria: [Narysuj brakujące] – pasek mówi, które ujęcie, co się dzieje i ile trwa.
+  // Scenariusz (#471): [Narysuj brakujące] u góry – pasek mówi, które ujęcie, co się dzieje i ile trwa.
   await strona.evaluate(async () => (await import('./js/app/komiks-okno.js')).oknoKomiksu('historia'));
   const dlg = strona.locator('#dlg-komiks');
-  await dlg.locator('.pozycja-studia[data-sekcja="obrazy"]').click();
-  await dlg.locator('[data-ujecia-akcja="rysuj-brakujace"]').click();
+  await dlg.locator('[data-scenariusz-akcja="rysuj-brakujace"]').click();
   await strona.click('#potwierdz-tak');
   const opis = strona.locator('.postep .postep-opis');
   await strona.waitForFunction(() => /^Ujęcie 1\/1 \(1 z 5\): AI rysuje obraz.* · 0:0[1-9]$/.test(document.querySelector('.postep .postep-opis')?.textContent || ''), null, { timeout: 10000 });
   assert.match(await dlg.locator('.stan-ujec').textContent(), /^Ujęcie 1\/1 \(1 z 5\)/, 'ten sam tekst w oknie');
   // obraz pierwszego ujęcia widać od razu, zanim skończą się następne
-  await strona.waitForFunction(() => document.querySelectorAll('.galeria-ujec .obraz-ujecia img').length === 1 && document.querySelector('.postep'), null, { timeout: 10000 });
-  await strona.waitForFunction(() => !document.querySelector('.postep') && document.querySelectorAll('.galeria-ujec .obraz-ujecia img').length === 4, null, { timeout: 30000 });
+  await strona.waitForFunction(() => document.querySelectorAll('.obraz-ujecia-kadru img').length === 1 && document.querySelector('.postep'), null, { timeout: 10000 });
+  await strona.waitForFunction(() => !document.querySelector('.postep') && document.querySelectorAll('.obraz-ujecia-kadru img').length === 4, null, { timeout: 30000 });
   assert.equal(await opis.count(), 0);
-  const blad = dlg.locator('.ujecie[data-ref="1/2"] [data-blad-ujecia]');
+  const blad = dlg.locator('[data-ujecie-kadru="1/2"] [data-blad-ujecia]');
   assert.equal(await blad.textContent(), 'Błąd – narysuj jeszcze raz');
   assert.match(await blad.getAttribute('title'), /Zły opis 2/);
   assert.match(await strona.locator('#powiadomienie').textContent(), /^Narysowano 4 z 5 \(ok\. .*\)\. Nie udało się: 1\/2 \(.*Zły opis 2.*\)\./);
-  // znaczek także przy kadrze w scenariuszu
+  // znaczek także w Stronach
+  await dlg.locator('.pozycja-studia[data-sekcja="obrazy"]').click();
+  assert.equal(await dlg.locator('.ujecie[data-ref="1/2"] [data-blad-ujecia]').count(), 1);
   await dlg.locator('.pozycja-studia[data-sekcja="historia"]').click();
-  assert.equal(await dlg.locator('[data-ujecie-kadru="1/2"] [data-blad-ujecia]').count(), 1);
   assert.equal(await dlg.locator('[data-ujecie-kadru="1/1"] [data-blad-ujecia]').count(), 0);
   await dlg.locator('button[value="zamknij"]').click();
 

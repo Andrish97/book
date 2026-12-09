@@ -1603,7 +1603,9 @@ Automatic places (not chosen in the script) are picked together for the whole pa
 
 In **Slides** mode (and in the slides of **Auto layout + slides**) halves go in pairs: a shot that would be alone on half a slide automatically gets a full slide, and a hand-picked “half a slide” takes the next shot as its other half. The script shows next to each page how many slides it will take. After [Compose pages], spare empty pages from the template are removed and page thumbnails are redrawn. In **Auto layout + slides** mode the **Preview** has a **Print / Slides** switch – the same shots straight away as print pages or slides (slides come back in their last format, 16:9 or 4:3).
 
-1. [Draw missing shots] – the AI draws the shots without an image (after asking about the cost). Each shot also has
+**Where things are.** The script is “what happens”, the **shot card** next to each script panel is “what it looks like” (image and bubbles), and the **Pages** section is “where it goes” (places, order, page layout). Drawing, uploading, the image for slides and **Shot bubbles** are only in the shot card; at the top of the script there are buttons for all shots at once: [Draw missing shots] (with a quality choice) and [Place bubbles in all shots]. In **Pages**, clicking a shot image opens its card in the script (scrolled to and highlighted). The “panels first, then images in frames” way ([Panel layout…], [Draw in panels…], [Upload ready images…]) is in **Manual** mode; in the auto layout modes step 3 leads to the shots in the script and to Pages.
+
+1. [Draw missing shots] (at the top of the script) – the AI draws the shots without an image (after asking about the cost). Each shot card also has
    [Draw] or [Again] (AI) and [Upload…] (your own image from the device). In **book + slides** mode – also [Draw for
    slides]: a separate image in the slide's shape (without it the book image goes onto the slide cropped; such a shot
    has a **Cropped in slides** badge). If the model leaves an empty solid band in the image (as if space for text),
@@ -1628,7 +1630,7 @@ In **Slides** mode (and in the slides of **Auto layout + slides**) halves go in 
    The shot order is shared by print and slides.
 3. **Manual** mode: [Place on page] next to a shot puts a panel with the shot's image in the middle of the current page
    (in the shot's size or 100 mm wide); then move and resize it.
-4. Finally, **speech bubbles from the lines** (step 4). [Bubbles…] next to a shot – as in the script.
+4. Finally, **speech bubbles from the lines**: [Shot bubbles] in the shot card or [Place bubbles in all shots] at the top of the script (also step 4).
 
 **Image and bubbles together.** On the page a shot panel with its bubbles is one whole: move or scale the panel and
 the bubbles follow it (same place in the panel). You can still move a bubble on its own.

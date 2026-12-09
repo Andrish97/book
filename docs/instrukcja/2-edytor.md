@@ -1593,7 +1593,9 @@ Miejsca automatyczne (bez wyboru w scenariuszu) dobierane są razem dla całej s
 
 W trybie **Slajdy** (i w slajdach trybu **Rozkładany + slajdy**) połówki idą parami: ujęcie, które samo zostałoby na pół slajdu, automatycznie dostaje cały slajd, a ręcznie wybrane „pół slajdu” dobiera sąsiednie ujęcie jako drugą połowę. Scenariusz pokazuje przy stronie, ile zajmie slajdów. Po [Złóż strony] zbędne puste strony z szablonu znikają, a miniatury stron rysują się od nowa. W trybie **Rozkładany + slajdy** w **Podglądzie** jest przełącznik **Druk / Slajdy** – te same ujęcia od razu jako strony do druku albo slajdy (slajdy wracają w ostatnim formacie, 16:9 albo 4:3).
 
-1. [Narysuj brakujące ujęcia] – AI rysuje ujęcia bez obrazu (po pytaniu o koszt). Przy każdym ujęciu jest też
+**Gdzie co jest.** Scenariusz to „co się dzieje”, **karta ujęcia** przy każdym kadrze scenariusza to „jak to wygląda” (obraz i dymki), a sekcja **Strony** to „gdzie to stoi” (miejsca, kolejność, układ stron). Rysowanie, wgrywanie, obraz dla slajdów i **Dymki ujęcia** są tylko w karcie ujęcia; u góry scenariusza są przyciski dla wszystkich ujęć naraz: [Narysuj brakujące ujęcia] (z wyborem jakości) i [Ustaw dymki we wszystkich ujęciach]. W **Stronach** klik w obraz ujęcia otwiera jego kartę w scenariuszu (przewiniętą i wyróżnioną). Droga „najpierw kadry, potem obrazy w ramkach” ([Układ kadrów…], [Rysuj w kadrach…], [Wgraj gotowe obrazy…]) jest w trybie **Ręcznym**; w trybach rozkładanych krok 3 prowadzi do ujęć w scenariuszu i do Stron.
+
+1. [Narysuj brakujące ujęcia] (u góry scenariusza) – AI rysuje ujęcia bez obrazu (po pytaniu o koszt). W karcie każdego ujęcia jest też
    [Narysuj] albo [Jeszcze raz] (AI) oraz [Wgraj…] (własny obraz z urządzenia). W trybie **Rozkładany + slajdy** –
    także [Narysuj dla slajdów]: osobny obraz w kształcie slajdu (bez niego obraz z książki trafia na slajd przycięty;
    takie ujęcie ma znaczek **W slajdach przycięte**). Gdy model zostawi na obrazie pusty, jednolity pas (jakby
@@ -1618,7 +1620,7 @@ W trybie **Slajdy** (i w slajdach trybu **Rozkładany + slajdy**) połówki idą
    później, na granicy strony – na sąsiednią stronę. Kolejność ujęć jest wspólna dla druku i slajdów.
 3. Tryb **ręczny**: przy ujęciu [Wstaw na stronę] – kadr z obrazem ujęcia trafia na środek bieżącej strony (w
    wymiarze ujęcia albo 100 mm szerokości); potem przesuwasz go i zmieniasz rozmiar.
-4. Na końcu **dymki z kwestii** (krok 4). [Dymki…] przy ujęciu – jak w scenariuszu.
+4. Na końcu **dymki z kwestii**: [Dymki ujęcia] w karcie ujęcia albo [Ustaw dymki we wszystkich ujęciach] u góry scenariusza (też krok 4).
 
 **Obraz i dymki razem.** Na stronie kadr ujęcia z dymkami to jedna całość: przesuwasz albo skalujesz kadr – dymki
 idą za nim (to samo miejsce w kadrze). Dymek możesz też przesunąć sam.
@@ -1639,7 +1641,7 @@ Jeden komiks możesz przełączać między wersjami: strony składają się od n
 scenariusza idą za swoimi kadrami (w to samo miejsce kadru). W slajdach ujęcie zajmuje cały slajd albo pół slajdu. Format druku wraca przy powrocie do **Druk**. Zmianę cofniesz przez
 Ctrl+Z.
 
-Druga droga – najpierw układ kadrów, potem obrazy w ramkach – jest niżej w tej samej sekcji. Zmiana układu kadrów na
+Druga droga – najpierw układ kadrów, potem obrazy w ramkach – jest w trybie **Ręcznym** niżej w tej samej sekcji. Zmiana układu kadrów na
 stronie zostawia obrazy w kadrach o tych samych numerach.
 
 **Układ kadrów.** [Kadry] na pasku (albo [Układ kadrów…] w kroku 3) pokazuje 9 gotowych układów (1–9 kadrów). Kliknij

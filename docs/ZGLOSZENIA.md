@@ -432,3 +432,4 @@ Runda 3 (uwagi z 18.11) – pełny plan z kolejnością: [PLAN-RUNDA-3.md](PLAN-
 - 09.12.2026 (#468; tryby komiksu klarowne, tryb i format w jednym miejscu, skrót „Wersja komiksu” w eksporcie PDF): ✅ krok 1.
 - 09.12.2026 (#469; czubek ogonka dymka ucieka od postaci przy przesuwaniu i powiększaniu dymka w edytorze): ✅.
 - 09.12.2026 (#470; okładka przy slajdach: zmieniała format i układ; slajd tytułowy zamiast okładki; tryb w panelu sekcji komiksu): ✅.
+- 09.12.2026 (#471; rysowanie i dymki w karcie ujęcia w scenariuszu, Strony tylko do układania, slajdy bez składki): ✅.

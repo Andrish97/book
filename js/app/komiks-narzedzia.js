@@ -169,6 +169,8 @@ export function ustawFormatSlajdu(id) {
   for (const sekcja of dwieWersje(p) ? [sekcjaSlajdow(p)] : p.sekcje.filter((x) => typSekcji(x) === 'komiks')) {
     sekcja.wydruk = { ...sekcja.wydruk, format: 'wlasny', szerokosc_mm: f[0], wysokosc_mm: f[1], spad_mm: 0, marginesy: { gora: 0, dol: 0, wewnetrzny: 0, zewnetrzny: 0 }, znaki_ciecia: false };
     sekcja.uklad = 'pojedyncze';
+    // slajdy nie mają składek (#471) – bez „brakuje N do pełnej składki”; składka druku wraca z drukiem
+    if (Number(sekcja.skladka)) { sekcja.skladka_druku = sekcja.skladka; sekcja.skladka = 0; }
   }
   return true;
 }
@@ -1561,6 +1563,7 @@ export async function przelaczWersje(celWersji, { zloz = true } = {}) {
   if (obecna !== 'druk' && cel === 'druk') kk.slajd = obecna; // ostatni format slajdów – powrót z podglądu (#460)
   if (cel === 'druk') {
     if (kk.druk) for (const s of sekcje) { s.wydruk = JSON.parse(JSON.stringify(kk.druk.wydruk)); s.uklad = kk.druk.uklad || s.uklad; }
+    for (const s of sekcje) if (s.skladka_druku) { s.skladka = s.skladka_druku; delete s.skladka_druku; }
     kk.wyglad = kk.druk?.wyglad && kk.druk.wyglad !== 'slajdy' ? kk.druk.wyglad : 'ramki';
   } else {
     ustawFormatSlajdu(cel);

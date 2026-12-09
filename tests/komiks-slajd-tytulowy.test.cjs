@@ -66,12 +66,13 @@ test('slajd tytułowy: w trybie Slajdy i w slajdach dwóch wersji, z okładki, w
     const napis = (tyt.obiekty || []).find((o) => o.type === 'textbox');
     const tlo = (tyt.obiekty || []).find((o) => o.kadr_nr != null);
     return { pierwszy: Boolean(tyt.slajd_tytulowy), tytulowych: p.strony.filter((x) => x.slajd_tytulowy).length, napis: napis?.text, pismo: napis?.fontFamily, obraz: tlo?.zasob === u2,
-      wStronach: M.stronyKomiksu(p).some((x) => x.slajd_tytulowy), pierwszeUjecie: (M.stronyKomiksu(p)[0].obiekty || []).some((o) => o.z_ujecia), okladkaBezZmian: oklPrzed === JSON.stringify([okl.wydruk.szerokosc_mm, okl.wydruk.wysokosc_mm, st.obiekty.map((o) => [o.left, o.top])]) };
+      wStronach: M.stronyKomiksu(p).some((x) => x.slajd_tytulowy), skladka: [Number(sek.skladka) || 0, sek.skladka_druku], pierwszeUjecie: (M.stronyKomiksu(p)[0].obiekty || []).some((o) => o.z_ujecia), okladkaBezZmian: oklPrzed === JSON.stringify([okl.wydruk.szerokosc_mm, okl.wydruk.wysokosc_mm, st.obiekty.map((o) => [o.left, o.top])]) };
   });
   assert.deepEqual([w1.pierwszy, w1.tytulowych, w1.wStronach, w1.pierwszeUjecie], [true, 1, false, true], 'slajd tytułowy pierwszy, poza stronami ujęć');
   assert.equal(w1.napis, 'Wielka przygoda', 'tytuł z przodu okładki (nie większy napis z tyłu)');
   assert.equal(w1.pismo, 'Lobster');
   assert.ok(w1.obraz, 'obraz z przodu okładki');
+  assert.deepEqual(w1.skladka, [0, 4], 'slajdy bez składki (#471), składka druku zapamiętana');
   assert.ok(w1.okladkaBezZmian, 'okładka zostaje w formacie druku, elementy na miejscach');
 
   // PDF w trybie Slajdy: skrót bez „Druk”, na start same slajdy (bez okładki), „Cały projekt (slajdy z okładką)”
@@ -93,6 +94,7 @@ test('slajd tytułowy: w trybie Slajdy i w slajdach dwóch wersji, z okładki, w
   await strona.locator('#dlg-komiks select[name="tryb-komiksu"]').selectOption('ksiazka');
   await strona.waitForFunction(() => window.seriodruk.stan.projekt.komiks_kadry.tryb === 'ksiazka' && !document.querySelector('#dlg-komiks select[name="tryb-komiksu"]').disabled);
   assert.equal(await K(() => window.seriodruk.stan.projekt.strony.filter((x) => x.slajd_tytulowy).length), 0);
+  assert.equal(await K(() => Number(window.seriodruk.stan.projekt.sekcje.find((s) => s.typ === 'komiks').skladka)), 4, 'składka druku wraca');
   assert.equal(await pole.isVisible(), false, 'w druku bez pola slajdu tytułowego');
   await strona.locator('#dlg-komiks select[name="tryb-komiksu"]').selectOption('ksiazka-slajdy');
   await strona.waitForFunction(() => window.seriodruk.stan.projekt.komiks_kadry.tryb === 'ksiazka-slajdy' && !document.querySelector('#dlg-komiks select[name="tryb-komiksu"]').disabled);
