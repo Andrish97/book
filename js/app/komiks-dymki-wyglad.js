@@ -119,7 +119,7 @@ export function blokWygladuDymkow({ poZmianie = () => {} } = {}) {
     if (typeof fabric === 'undefined') return;
     const nr = (numer += 1);
     const w = wygladDymkow(p);
-    const mmW = 230; const mmH = 42; const px = Math.max(320, Math.min(760, blok.clientWidth || 640));
+    const mmW = 230; const mmH = 42; const px = Math.max(320, Math.min(1400, plotno.parentElement?.clientWidth || 640)); // na całą szerokość ramki
     const szer = (mmW - 12 * 5) / 5;
     const jsony = RODZAJE_DYMKA.map((r, i) => ({
       type: 'textbox', text: t(`komiks.wygladPrzyklad_${r}`), styles: [], ...wartosciStylu(dialog), fontSize: Math.min(dialog.fontSize, 4.2),
