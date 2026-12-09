@@ -331,3 +331,4 @@ I asystent jest w 3 miejscach, podejrzewam że niektóre rzeczy też. Trzeba to 
 - „a co z okładkami itd?”, „może zrobić komiks jako sekcję? … pozostałe zostają bez zmian” – ✅ okładka bez zmian przy slajdach, slajd tytułowy, tryb w panelu sekcji komiksu, PDF Slajdy bez okładki (#470).
 - krok 2 planu trybów („tak, rób dalej”) – ✅ karta ujęcia przy kadrze w scenariuszu (obraz, dymki, obraz dla slajdów), Strony tylko do układania, „inna droga” w trybie ręcznym, slajdy bez składki (#471).
 - krok 3 planu trybów – ✅ edytor do poprawek: część „Ujęcie” w panelu (karta, rysowanie, wgranie, dymki), Kadry w trybach rozkładanych tylko z wyglądem, slajdy bez Kadry (#472).
+- „style dymków zmieniamy w sekcji dymków, tak?” – ✅ blok Wygląd dymków (styl tekstu, rodzaje, kolor postaci, wyjątki z edytora) – krok 4 planu trybów (#473).

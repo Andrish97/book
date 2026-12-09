@@ -16,6 +16,7 @@ import { postacieW } from './komiks-postacie.js';
 import { edytorScenariusza } from './komiks-scenariusz-okno.js';
 import { galeriaUjec } from './komiks-ujecia-okno.js';
 import { blokTrybu, opisTrybu } from './komiks-tryb.js';
+import { blokWygladuDymkow } from './komiks-dymki-wyglad.js';
 
 const el = (tag, wl = {}, ...dzieci) => {
   const e = document.createElement(tag);
@@ -191,6 +192,7 @@ export async function oknoKomiksu(sekcja = null, opcje = {}) {
         galeriaUjec(galeria, { poZmianie: rysujMenu, zamknijStudio: () => dlg.close(), otworzKarte: (st, kadr) => pokaz('historia', { doKadru: `${st}/${kadr}` }) });
       }
       if (id !== 'obrazy' || reczny) tresc.append(el('ol', { class: 'kroki-komiksu' }, ...obrazyDymkiGotowe(s, false, id)));
+      if (id === 'dymki') tresc.append(blokWygladuDymkow({ poZmianie: rysujMenu })); // wygląd wszystkich dymków (#473)
       if (id === 'obrazy') { const st = stronyKomiksu(); if (st) tresc.append(st); }
     }
     braKluczaAi();

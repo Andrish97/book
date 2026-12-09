@@ -18,6 +18,7 @@ import { planImportu, wstawStrone, wstawDoKadru, pusteKadry } from '../import-st
 import { przyjmijPlik, wymiaryPliku, poNazwie } from '../obrazy-projektu.js';
 import { nowaStrona, nowaSekcja, uid, uporzadkujStrony, wymiaryFormatu } from '../projekt.js';
 import { zmienFormat } from '../format-projektu.js';
+import { wygladDymka, maWygladDymkow, zastosujWygladDymkow } from '../dymki-wyglad.js';
 import { przeliczOkladki, jestOkladka, geometriaOkladki, przypiecie } from '../okladka.js';
 import { biblioteka } from '../biblioteki.js';
 import { kadryStrony, stylProjektu, STYL_DOMYSLNY, STYL_WLASNY, wzorStyluProjektu, JAKOSC_KOMIKSU } from '../komiks-ai.js';
@@ -457,7 +458,7 @@ function slajdTytulowyW(p) {
   const tlo = { ...elementKadru([{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: h }, { x: 0, y: h }], 1, { id: uid('o'), obrys: null, grubosc: 0, tlo: '#1a1a1a' }),
     nazwa: t('komiks.slajdTytulowyObraz'), z_tytulu: true, ...(obraz ? { zasob: obraz, obraz_kadr: { x: 0, y: 0, skala: 1 } } : {}) };
   const pas = { type: 'rect', id: uid('o'), left: 0, top: r(h * 0.7), width: r(w), height: r(h * 0.3), fill: '#000000', opacity: 0.55, strokeWidth: 0, nazwa: t('komiks.slajdTytulowyPas'), z_tytulu: true };
-  const napis = { type: 'textbox', id: uid('o'), left: r(w * 0.06), top: r(h * 0.76), width: r(w * 0.88), text: tytul, tytul_auto: tytul, styles: [], fontFamily: przod.pismo || 'Bangers', fontSize: r(h * 0.1), fill: '#ffffff',
+  const napis = { type: 'textbox', id: uid('o'), left: r(w * 0.06), top: r(h * 0.76), width: r(w * 0.88), text: tytul, tytul_auto: tytul, styles: [], fontFamily: przod.pismo || (biezacyJezyk() === 'uk' ? 'Pangolin' : 'Bangers'), fontSize: r(h * 0.1), fill: '#ffffff',
     textAlign: 'center', lineHeight: 1.05, nazwa: t('komiks.slajdTytulowyNapis'), z_tytulu: true };
   // napis zostaje z wyglądem i miejscem z edytora; tekst – nowy tytuł, chyba że wpisano własny
   const stary = (st.obiekty || []).find((o) => o.z_tytulu && o.type === 'textbox');
@@ -493,8 +494,11 @@ function dymkiZKwestii(p, { kolumnaTekstu = null } = {}) {
   };
   let n = 0;
   const dialog = stylKomiksu(p, 'dialog');
-  const wynik = dymkiZTabeli({ strony: stronyKomiksu(p) }, tb, { kolorPostaci: (imie) => kolorPostaci(p, imie), styl: { id: dialog.id, wartosci: wartosciStylu(dialog) }, kolumnaTekstu, wymiaryStrony, noweId: () => `dym_${Date.now().toString(36)}_${(n += 1)}`, uklad: (klucz) => zapisanyUklad(p, klucz) });
+  // wspólny wygląd dymków (#473): kolory nadaje zastosujWygladDymkow (z wyjątkami), nie kolor postaci w dialogach
+  const wspolny = maWygladDymkow(p);
+  const wynik = dymkiZTabeli({ strony: stronyKomiksu(p) }, tb, { kolorPostaci: (imie) => (wspolny ? null : kolorPostaci(p, imie)), styl: { id: dialog.id, wartosci: wartosciStylu(dialog) }, kolumnaTekstu, wymiaryStrony, noweId: () => `dym_${Date.now().toString(36)}_${(n += 1)}`, uklad: (klucz) => zapisanyUklad(p, klucz) });
   ulozDymkiWedlugUjec(p); // każdy dymek z ułożeniem – według obrazu ujęcia w swoim kadrze (#464), także nowy
+  if (wspolny) zastosujWygladDymkow(p, stronyKomiksu(p).map((s) => s.obiekty || []));
   return wynik;
 }
 function ulozDymkiWedlugUjec(p) {
@@ -537,6 +541,8 @@ export function wStyluKomiksu(obj, rodzaj) {
   if (!obj) return obj;
   const styl = stylKomiksu(stan.projekt, rodzaj);
   zastosujStyl(obj, styl);
+  const w = obj.dymek && wygladDymka(stan.projekt, obj.dymek.rodzaj); // nowy dymek – we wspólnym wyglądzie (#473)
+  if (w) { obj.dymek = { ...obj.dymek, ...w }; obj.dirty = true; }
   edytor.canvas.requestRenderAll();
   edytor.zatwierdz?.();
   zaplanujZapis();
@@ -1811,7 +1817,7 @@ export function dymkiUjeciaWzor(nrStrony, nrKadru, kwestie, p = stan.projekt) {
     const obiekt = naStronie ? JSON.parse(JSON.stringify(naStronie)) : {
       type: 'textbox', text: q.tekst, styles: [], fontFamily: 'Comic Neue', fontSize: Math.round((10 * 25.4 / 72) * 1000) / 1000, fill: '#1a1a1a', lineHeight: 1.1,
       wielkosc_liter: 'wielkie', ...wartosci, ...(rodzaj === 'krzyk' ? { fontWeight: 'bold' } : {}), textAlign: rodzaj === 'narracja' ? 'left' : 'center',
-      dymek: domyslnyDymek({ rodzaj, wypelnienie: (q.postac && kolorPostaci(p, q.postac)) || undefined }),
+      dymek: domyslnyDymek({ rodzaj, ...(wygladDymka(p, rodzaj, q.postac) || { wypelnienie: (q.postac && kolorPostaci(p, q.postac)) || undefined }) }),
     };
     obiekt.text = q.tekst;
     obiekt.styles = [];

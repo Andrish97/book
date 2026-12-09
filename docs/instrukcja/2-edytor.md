@@ -1726,6 +1726,13 @@ to: [Rysuj] jest wyszarzony, a kopiowanie opisów działa.
 
 ### Krok 4. Dymki
 
+
+**Wygląd dymków – jedno miejsce.** Sekcja **Dymki** w studiu ma blok **Wygląd dymków** z podglądem prawdziwych dymków. Ustawiasz tu:
+- **Tekst w dymkach** – styl „Dialog” (krój, wielkość w pt, kolor, wersaliki) i **Efekty dźwiękowe** – styl „Efekt dźwiękowy” (krój, wielkość, kolor, obrys). To te same style co w ustawieniach stylów (→ 5.4), nie kopie – zmiana tu i tam to jedno.
+- **Dymki według rodzaju** (mowa, myśl, krzyk, szept, narracja) – wypełnienie, obrys i grubość obrysu, oraz **Tło dymka w kolorze postaci** (kolor z karty postaci).
+
+Zmiana od razu zmienia wszystkie dymki projektu – w druku i na slajdach. Dymek, któremu w edytorze zmienisz wypełnienie, obrys albo grubość, staje się **wyjątkiem**: wspólny wygląd go nie zmienia, a w jego panelu jest przycisk [Przywróć wygląd z Dymków]. Blok pokazuje, ile jest wyjątków, i ma [Przywróć wspólny wygląd także w wyjątkach]. Położenie dymków to nie wygląd – ustawiasz je w **Dymkach ujęcia** albo w edytorze.
+
 [Ustaw dymki] stawia dymki z tekstami ze scenariusza w odpowiednich kadrach – na zmianę z lewej i prawej, z ogonkiem w dół. Gdzie dokładnie mają stać, decydujesz Ty (AI myliło się przy szukaniu mówiącego na obrazie). Potem:
 
 1. Przesuń dymki i końce ogonków tam, gdzie pasują do rysunku.

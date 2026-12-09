@@ -18,6 +18,7 @@ export const domyslnyDymek = (d = {}) => ({
   grubosc: Number(d.grubosc) >= 0 ? Number(d.grubosc) : 0.35,
   ...(Number(d.margines) >= 0 ? { margines: Number(d.margines) } : {}),
   ...(d.mostek ? { mostek: String(d.mostek) } : {}), // id drugiego dymka tej samej postaci (#371)
+  ...(d.wlasny ? { wlasny: true } : {}), // wygląd zmieniony w edytorze – wyjątek od wyglądu z Dymków (#473)
 });
 
 // Margines dymka wokół tekstu (mm): narracja – ciasno, mowa i krzyk – więcej (zaokrąglenia, kolce), myśl – najwięcej.

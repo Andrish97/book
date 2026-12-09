@@ -26,6 +26,7 @@ import { edytujWzorzec } from './wzorce.js';
 import { wybierzZrodloObrazu } from './zrodlo-obrazu.js';
 import { t as tt } from '../jezyk.js';
 import { panelUjecia } from './komiks-panel-ujecia.js';
+import { wygladDymka, postacDymka } from '../dymki-wyglad.js';
 
 export { instrukcja } from './instrukcja-leniwa.js';
 // Obraz, który dostanie plik wybrany przyciskiem „Podmień zdjęcie”.
@@ -43,6 +44,7 @@ export const panel = new PanelWlasciwosci($('#wlasciwosci'), $('#tytul-wlasciwos
   poZmianieKsiazki: () => { zaplanujZapis(); setTimeout(() => odswiezKsiazke().catch((e) => console.error(e)), 50); },
   budujPusty: (p) => (stan.tryb === 'wzorzec' ? panelWzorca(p) : panelStrony(p)),
   czesc: (p, obj) => panelCzesci(p, obj), // część składanki (#233)
+  wygladDymka: (obj) => wygladDymka(stan.projekt, obj?.dymek?.rodzaj, postacDymka(obj)), // wspólny wygląd dymków (#473)
   przedElementem: (p, obj) => { if (obj?.z_ujecia && obj.kadr_nr != null && !obj.slajd_tytulowy) panelUjecia(p, obj); }, // ujęcie komiksu (#472)
   // Dodatkowe ustawienia elementu zależne od tego, co edytujemy.
   dodatkiElementu: (p, obj, sekcja) => {
@@ -111,7 +113,7 @@ async function rozlozRysunekNaStronie(obj) {
 
 // zmiana: null (styl tylko przypisany), styl (zaktualizowany – przepisz do
 // wszystkich tekstów projektu) albo { usuniety: id }.
-async function poZmianieStyli(zmiana) {
+export async function poZmianieStyli(zmiana) {
   const { projekt } = stan;
   if (!zmiana) { edytor.zatwierdz(); panel.odswiez(); return; }
   const zaznaczony = edytor.aktywny?.id;

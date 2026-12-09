@@ -1725,3 +1725,16 @@ body.tryb-komentarza #kontener-plotna .upper-canvas, body.tryb-komentarza .podgl
 .blok-trybu .slajd-tytulowy p { margin: 2px 0 0; }
 .akcje-scenariusza { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 8px; }
 .kadr-scenariusza.wskazany { box-shadow: 0 0 0 3px var(--akcent-tlo), var(--cien-1); border-color: var(--akcent); }
+/* Wygląd dymków w studiu (#473) */
+.blok-wygladu-dymkow { margin: 16px 0 0; padding: 12px 14px; border: 1px solid var(--linia); border-radius: 10px; background: var(--powierzchnia); max-width: 860px; }
+.blok-wygladu-dymkow h4 { margin: 0 0 4px; }
+.blok-wygladu-dymkow fieldset { margin: 12px 0 0; padding: 8px 10px; border: 1px solid var(--linia); border-radius: var(--r-s); }
+.blok-wygladu-dymkow .rzad-pol { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.blok-wygladu-dymkow .rzad-pol .pole { flex: 1 1 140px; margin: 0; }
+.blok-wygladu-dymkow input[type="color"] { width: 48px; height: 32px; padding: 2px; }
+.podglad-dymkow-ramka { margin: 10px 0 0; border-radius: var(--r-s); overflow: hidden; border: 1px solid var(--linia); }
+.podglad-dymkow { display: block; max-width: 100%; }
+.rodzaje-dymkow { display: grid; gap: 6px; margin-top: 8px; }
+.rodzaje-dymkow .wiersz { display: grid; grid-template-columns: minmax(90px, 1.4fr) 1fr 1fr 1fr; gap: 8px; align-items: center; }
+.rodzaje-dymkow .naglowek { font-size: 12px; color: var(--cichy); }
+.rodzaje-dymkow input[type="number"] { width: 80px; }

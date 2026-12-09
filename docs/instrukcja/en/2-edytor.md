@@ -1739,6 +1739,13 @@ this: [Draw] is greyed out, but copying the descriptions works.
 
 ### Step 4. Speech bubbles
 
+
+**Bubble look – one place.** The **Bubbles** section in the studio has a **Bubble look** block with a preview of real bubbles. Here you set:
+- **Text in bubbles** – the “Dialogue” style (typeface, size in pt, colour, capitals) and **Sound effects** – the “Sound effect” style (typeface, size, colour, outline). These are the same styles as in the style settings (→ 5.4), not copies – a change here and there is one and the same.
+- **Bubbles by kind** (speech, thought, shout, whisper, narration) – fill, outline and outline width, plus **Bubble background in the character's colour** (the colour from the character card).
+
+A change updates all bubbles in the project straight away – in print and on slides. A bubble whose fill, outline or width you change in the editor becomes an **exception**: the common look does not change it, and its panel has a [Restore the look from Bubbles] button. The block shows how many exceptions there are and has [Restore the common look in exceptions too]. Bubble position is not the look – you set it in **Shot bubbles** or in the editor.
+
 [Place bubbles] puts bubbles with the script texts into the right panels – alternately left and right, with the tail pointing down. Where exactly they go is up to you (the AI got the speaker’s position in the picture wrong). Then:
 
 1. Move the bubbles and tail ends to where they fit the drawing.

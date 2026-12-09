@@ -895,9 +895,21 @@ export class PanelWlasciwosci {
       sek.append(this.przelacznik(tt('wlasciwosci.ogonek'), () => Boolean(d().ogonek), (v) => { zmien({ ogonek: v ? { x: obj.width * 0.25, y: obj.height + 14 } : null }); this.edytor.canvas.requestRenderAll(); }));
       if (d().ogonek) sek.append(this.wskazowka(tt('wlasciwosci.ogonekUchwyt')));
     }
-    sek.append(this.kolor(tt('wlasciwosci.wypelnienieDymka'), () => d().wypelnienie, (v) => zmien({ wypelnienie: v || '#ffffff' })));
-    sek.append(this.kolor(tt('wlasciwosci.obrysDymka'), () => d().obrys, (v) => zmien({ obrys: v || 'transparent' }), { brak: true }));
-    sek.append(this.liczba(tt('wlasciwosci.gruboscObrysu'), () => zaokr(d().grubosc, 2), (v) => zmien({ grubosc: Math.max(0, v) }), { jednostka: 'mm', krok: 0.05, min: 0 }));
+    // wygląd zmieniony tutaj – wyjątek od wspólnego wyglądu z sekcji Dymki w studiu (#473)
+    const wspolny = this.opcje.wygladDymka?.(obj) || null;
+    const wlasny = (zm) => zmien(wspolny ? { ...zm, wlasny: true } : zm);
+    sek.append(this.kolor(tt('wlasciwosci.wypelnienieDymka'), () => d().wypelnienie, (v) => wlasny({ wypelnienie: v || '#ffffff' })));
+    sek.append(this.kolor(tt('wlasciwosci.obrysDymka'), () => d().obrys, (v) => wlasny({ obrys: v || 'transparent' }), { brak: true }));
+    sek.append(this.liczba(tt('wlasciwosci.gruboscObrysu'), () => zaokr(d().grubosc, 2), (v) => wlasny({ grubosc: Math.max(0, v) }), { jednostka: 'mm', krok: 0.05, min: 0 }));
+    if (wspolny && d().wlasny) {
+      const w = this.wskazowka(tt('wlasciwosci.dymekWyjatek'));
+      w.dataset.dymekWyjatek = '';
+      sek.append(w, this.akcje([['cofnij', tt('wlasciwosci.dymekPrzywrocWyglad'), () => {
+        const { wlasny: _pominiety, ...reszta } = obj.dymek;
+        obj.dymek = { ...reszta, ...wspolny };
+        obj.dirty = true; this.edytor.canvas.requestRenderAll(); this.edytor.oznaczZmiane(); this.zbuduj();
+      }]]));
+    }
   }
 
   zbudujTekst(obj, { komorka = false } = {}) {
