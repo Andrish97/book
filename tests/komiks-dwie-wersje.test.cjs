@@ -52,7 +52,7 @@ test('dwie wersje: sekcja slajdów, obie złożone, przełącznik przechodzi do 
     await M.rysujUjecia(M.pozycjeUjec(M.listaUjec().map((u) => ({ strona: u.strona, kadr: u.kadr }))));
     await M.zlozStrony({ zPlotna: false, sila: true });
     const sek = p.sekcje.filter((s) => s.typ === 'komiks');
-    const naSekcji = (s) => p.strony.filter((st) => st.sekcja === s.id);
+    const naSekcji = (s) => p.strony.filter((st) => st.sekcja === s.id && !st.slajd_tytulowy); // bez slajdu tytułowego (#470)
     const ujecia = (s) => naSekcji(s).map((st) => (st.obiekty || []).filter((o) => o.z_ujecia).map((o) => `${o.z_ujecia.strona}/${o.z_ujecia.kadr}`).join('+'));
     const dymki = (s) => naSekcji(s).reduce((a, st) => a + (st.obiekty || []).filter((o) => o.z_dialogu).length, 0);
     return { miejsca, sekcje: sek.map((s) => [s.nazwa, s.komiks_wersja || 'druk', Math.round(s.wydruk.szerokosc_mm)]), druk: ujecia(sek[0]).filter(Boolean), slajdy: ujecia(sek[1]), dymki: [dymki(sek[0]), dymki(sek[1])], dwie: M.dwieWersje() };

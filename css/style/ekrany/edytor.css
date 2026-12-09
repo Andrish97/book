@@ -1716,3 +1716,5 @@ body.tryb-komentarza #kontener-plotna .upper-canvas, body.tryb-komentarza .podgl
 
 /* Przycisk „rozkładówka / jedna strona” na stronie bez pary w rozkładówce – przygaszony, ale klikalny (podpowiedź mówi dlaczego). */
 #przycisk-rozkladowka.bez-pary { opacity: .45; }
+.blok-trybu .slajd-tytulowy { margin-top: 10px; }
+.blok-trybu .slajd-tytulowy p { margin: 2px 0 0; }

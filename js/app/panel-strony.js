@@ -16,6 +16,7 @@ import { panel, dane } from './skladniki.js';
 import { renderujListe, przeniesStroneDoSekcji } from './lista-stron.js';
 import { otworzUstawieniaSekcji } from './sekcje.js';
 import { OPRAWY } from '../okladka.js';
+import { opisTrybu } from './komiks-tryb.js';
 import { t as tt } from '../jezyk.js';
 
 function opisMarginesow(wydruk, rozkladowki) {
@@ -241,6 +242,12 @@ export function panelStrony(p) {
       p.zbuduj();
       zaplanujZapis();
     }));
+  }
+  // Komiks (#470): tryb należy do sekcji komiksu – tu widać, jaki jest; zmienia się w studiu (Przegląd)
+  if (typSekcji(sekcja) === 'komiks') {
+    const w = p.wskazowka(tt('panelStrony.komiksTryb', { tryb: opisTrybu(projekt) }));
+    w.dataset.trybSekcji = '';
+    f.append(w, p.akcje([['komiks', tt('panelStrony.komiksTrybZmien'), async () => (await import('./komiks-okno.js')).oknoKomiksu('przeglad')]]));
   }
   f.append(p.akcje([['format', okl ? 'Ustawienia okładki' : 'Ustawienia sekcji', () => otworzUstawieniaSekcji(sekcja.id)]]));
 

@@ -328,3 +328,4 @@ I asystent jest w 3 miejscach, podejrzewam że niektóre rzeczy też. Trzeba to 
 - „musimy móc eksportować i tak, i tak… ograniczyć ten tryb do 1/3 i 1/6” – ✅ dwie sekcje (druk i slajdy), 1/3 i 1/6, strona = 3 slajdy (#467).
 - „wyklarujmy tryb komiksu… podzielmy na klarowne tryby ręczny, rozkładany (druk), rozkładany + slajdy, slajdy” – ✅ krok 1: nazwy trybów, tryb i format w Przeglądzie studia, „Wersja komiksu” w PDF (#468). Dalej: karta ujęcia przy kadrze w scenariuszu, Strony tylko do układania, edytor do poprawek, wygląd dymków w sekcji Dymki.
 - „dymki źle się zachowują w zwykłym edytorze, szczególnie wypustka do postaci” – ✅ czubek ogonka zostaje przy postaci (#469).
+- „a co z okładkami itd?”, „może zrobić komiks jako sekcję? … pozostałe zostają bez zmian” – ✅ okładka bez zmian przy slajdach, slajd tytułowy, tryb w panelu sekcji komiksu, PDF Slajdy bez okładki (#470).

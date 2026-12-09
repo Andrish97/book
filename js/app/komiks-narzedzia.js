@@ -18,7 +18,7 @@ import { planImportu, wstawStrone, wstawDoKadru, pusteKadry } from '../import-st
 import { przyjmijPlik, wymiaryPliku, poNazwie } from '../obrazy-projektu.js';
 import { nowaStrona, nowaSekcja, uid, uporzadkujStrony, wymiaryFormatu } from '../projekt.js';
 import { zmienFormat } from '../format-projektu.js';
-import { przeliczOkladki } from '../okladka.js';
+import { przeliczOkladki, jestOkladka, geometriaOkladki, przypiecie } from '../okladka.js';
 import { biblioteka } from '../biblioteki.js';
 import { kadryStrony, stylProjektu, STYL_DOMYSLNY, STYL_WLASNY, wzorStyluProjektu, JAKOSC_KOMIKSU } from '../komiks-ai.js';
 import { zapytanieScenariusza, scenariuszZOdpowiedzi, zapiszScenariusz } from '../komiks-scenariusz-ai.js';
@@ -362,11 +362,86 @@ function wygladKadrow(p) {
   if (w === 'druk' && g === 'slajdy') return p.komiks_kadry?.druk?.wyglad && p.komiks_kadry.druk.wyglad !== 'slajdy' ? p.komiks_kadry.druk.wyglad : 'ramki';
   return g;
 }
+// Strony komiksu bez slajdu tytułowego (#470) – tylko strony z ujęciami scenariusza.
 export const stronyKomiksu = (p) => {
   const w = wersjaRobocza(p);
   const sekcje = new Set((w ? [w === 'slajdy' ? sekcjaSlajdow(p) : sekcjaDruku(p)] : sekcjeKomiksu(p)).map((s) => s.id));
-  return sekcje.size ? p.strony.filter((s) => sekcje.has(s.sekcja)) : p.strony;
+  return (sekcje.size ? p.strony.filter((s) => sekcje.has(s.sekcja)) : p.strony).filter((s) => !s.slajd_tytulowy);
 };
+
+// Slajd tytułowy (#470): okładka zostaje w formacie druku i nie idzie do slajdów – zamiast niej pierwszy slajd z tytułem
+// i obrazem z przodu okładki (bez okładki albo obrazu na przodzie – obraz pierwszego ujęcia). Tryb Slajdy – w sekcji
+// komiksu, Rozkładany + slajdy – w sekcji slajdów; w druku go nie ma. Wyłączany w Przeglądzie studia
+// (komiks_kadry.slajd_tytulowy = false). Elementy z_tytulu odnawiają się przy składaniu, dodane ręcznie zostają.
+export const maSlajdTytulowy = (p = stan.projekt) => p?.komiks_kadry?.slajd_tytulowy !== false;
+export function przodOkladki(p = stan.projekt) {
+  const sek = p.sekcje.find((x) => jestOkladka(x));
+  const st = sek && p.strony.find((x) => x.sekcja === sek.id);
+  if (!st) return { obraz: null, tytul: '', pismo: null };
+  let g = null;
+  try { g = geometriaOkladki(p, sek); } catch { g = null; }
+  const naPrzodzie = (o) => !g || przypiecie(o, g, sek.wydruk?.spad_mm || 0) === 'przod';
+  const pole = (o) => (o.width || 0) * Math.abs(o.scaleX ?? 1) * (o.height || 0) * Math.abs(o.scaleY ?? 1);
+  const pismo = (o) => (o.fontSize || 0) * Math.abs(o.scaleY ?? 1);
+  const obraz = (st.obiekty || []).filter((o) => o.zasob && p.zasoby?.[o.zasob] && naPrzodzie(o)).sort((a, b) => pole(b) - pole(a))[0];
+  const tytul = (st.obiekty || []).filter((o) => o.type === 'textbox' && String(o.text || '').trim() && naPrzodzie(o)).sort((a, b) => pismo(b) - pismo(a))[0];
+  return { obraz: obraz?.zasob || null, tytul: String(tytul?.text || '').trim(), pismo: tytul?.fontFamily || null };
+}
+// Sekcja, w której powinien być slajd tytułowy (null – nie ma slajdów albo tryb ręczny).
+function sekcjaTytulowa(p) {
+  if (dwieWersje(p)) return sekcjaSlajdow(p);
+  const tryb = trybKomiksu(p);
+  if (tryb === 'swobodny' || tryb === 'ksiazka-slajdy') return null;
+  const sek = sekcjeKomiksu(p)[0];
+  return sek && formatSlajdu(sek) && wygladKadrowProjektu(p) === 'slajdy' ? sek : null;
+}
+// Wersje do eksportu PDF (#468, #470): sekcja slajdów i czy jest wersja druku (Rozkładany + slajdy); w trybie Slajdy
+// slajdy to sekcja komiksu, a reszta projektu (okładka…) – dodatki z druku. null – komiks bez slajdów.
+export function wersjeEksportu(p = stan.projekt) {
+  if (dwieWersje(p)) return { slajdy: sekcjaSlajdow(p).id, druk: true };
+  const sek = sekcjaTytulowa(p) || (trybKomiksu(p) === 'slajdy' ? sekcjeKomiksu(p)[0] : null);
+  return sek ? { slajdy: sek.id, druk: false } : null;
+}
+export function ustawSlajdTytulowy(p = stan.projekt) {
+  const biezaca = p === stan.projekt ? p.strony[stan.indeks]?.id : null;
+  const st = slajdTytulowyW(p);
+  // dodany albo usunięty slajd – edytor zostaje na tej samej stronie (usunięta – pierwsza strona komiksu)
+  if (biezaca) { const i = p.strony.findIndex((x) => x.id === biezaca); stan.indeks = i >= 0 ? i : Math.max(0, p.strony.indexOf(stronyKomiksu(p)[0])); }
+  return st;
+}
+function slajdTytulowyW(p) {
+  const sek = maSlajdTytulowy(p) ? sekcjaTytulowa(p) : null;
+  // w innych sekcjach (druk, po wyjściu ze slajdów) – bez slajdu tytułowego
+  const zbedne = p.strony.filter((st) => st.slajd_tytulowy && st.sekcja !== sek?.id);
+  if (zbedne.length) p.strony = p.strony.filter((st) => !zbedne.includes(st));
+  if (!sek) return null;
+  let st = p.strony.find((x) => x.slajd_tytulowy && x.sekcja === sek.id);
+  if (!st) {
+    st = { ...nowaStrona(t('komiks.slajdTytulowy'), sek.id), slajd_tytulowy: true };
+    const i = p.strony.findIndex((x) => x.sekcja === sek.id);
+    p.strony.splice(i >= 0 ? i : p.strony.length, 0, st);
+    uporzadkujStrony(p);
+  }
+  const w = sek.wydruk.szerokosc_mm; const h = sek.wydruk.wysokosc_mm;
+  const przod = przodOkladki(p);
+  const pierwsze = planStron(p)[0]?.ujecia?.[0];
+  const obraz = przod.obraz || (pierwsze ? obrazUjecia(p, pierwsze.s.nr, pierwsze.k.nr, true) : null);
+  const tytul = przod.tytul || p.nazwa || '';
+  const r = (v) => Math.round(v * 100) / 100;
+  const tlo = { ...elementKadru([{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: h }, { x: 0, y: h }], 1, { id: uid('o'), obrys: null, grubosc: 0, tlo: '#1a1a1a' }),
+    nazwa: t('komiks.slajdTytulowyObraz'), z_tytulu: true, ...(obraz ? { zasob: obraz, obraz_kadr: { x: 0, y: 0, skala: 1 } } : {}) };
+  const pas = { type: 'rect', id: uid('o'), left: 0, top: r(h * 0.7), width: r(w), height: r(h * 0.3), fill: '#000000', opacity: 0.55, strokeWidth: 0, nazwa: t('komiks.slajdTytulowyPas'), z_tytulu: true };
+  const napis = { type: 'textbox', id: uid('o'), left: r(w * 0.06), top: r(h * 0.76), width: r(w * 0.88), text: tytul, tytul_auto: tytul, styles: [], fontFamily: przod.pismo || 'Bangers', fontSize: r(h * 0.1), fill: '#ffffff',
+    textAlign: 'center', lineHeight: 1.05, nazwa: t('komiks.slajdTytulowyNapis'), z_tytulu: true };
+  // napis zostaje z wyglądem i miejscem z edytora; tekst – nowy tytuł, chyba że wpisano własny
+  const stary = (st.obiekty || []).find((o) => o.z_tytulu && o.type === 'textbox');
+  if (stary && stary.text === stary.tytul_auto) Object.assign(stary, { text: tytul, tytul_auto: tytul });
+  // obraz – zawsze aktualny z okładki (albo pierwszego ujęcia); pas zostaje, jak go ustawiono
+  const staryPas = (st.obiekty || []).find((o) => o.z_tytulu && o.type === 'rect');
+  st.obiekty = [tlo, staryPas || pas, stary || napis, ...(st.obiekty || []).filter((o) => !o.z_tytulu)];
+  stan.miniatury?.delete?.(st.id);
+  return st;
+}
 export async function ustawDymki({ kolumnaTekstu = null } = {}) {
   const tb = scenariuszProjektu();
   if (!tb) { powiadom(t('komiks.brakScenariusza'), true); return null; }
@@ -1445,6 +1520,8 @@ async function zlozWersje({ strony: wybrane = null, warianty = {}, zPlotna = tru
     const nadmiar = stronyKomiksu(p).slice(plan.length).filter((st) => ((st.obiekty || []).some((o) => o.z_ujecia) && st.obiekty.every((o) => o.z_ujecia || o.z_dialogu || o.dzielnik_slajdu)) || pustaZSzablonu(st));
     if (nadmiar.length) { p.strony = p.strony.filter((st) => !nadmiar.includes(st)); uporzadkujStrony(p); }
   }
+  // slajd tytułowy na początku slajdów (#470)
+  if (!wybrane?.length) ustawSlajdTytulowy(p);
   // strony doszły albo zniknęły (#466) – edytor zostaje na tej samej stronie, a gdy jej nie ma, na pierwszej stronie komiksu
   { const i = p.strony.findIndex((st) => st.id === biezacaStrona); stan.indeks = i >= 0 ? i : Math.max(0, p.strony.indexOf(stronyKomiksu(p)[0])); }
   // dymki z kwestii zawsze razem z ujęciem (#462): brakujące dochodzą w miejscu z ułożenia ujęcia
@@ -1490,6 +1567,7 @@ export async function przelaczWersje(celWersji, { zloz = true } = {}) {
     kk.wyglad = 'slajdy';
   }
   p.komiks_kadry = kk;
+  ustawSlajdTytulowy(p); // slajd tytułowy tylko w slajdach (#470)
   // format druku (#453): wybrany albo – po slajdach bez zapamiętanego druku – A4; elementy stron przeskalowane
   const fmt = cel === 'druk' ? (format || (!kk.druk && obecna !== 'druk' ? 'A4' : null)) : null;
   if (fmt) {
@@ -1582,6 +1660,7 @@ export async function ustawTrybKomiksu(tryb) {
     utworzSekcjeSlajdow(p);
   }
   p.komiks_kadry = { ...(p.komiks_kadry || {}), tryb };
+  ustawSlajdTytulowy(p); // #470: slajdy – z tytułowym, ręczny i druk – bez
   zaplanujZapis();
   import('./panel-strony.js').then((m) => m.odswiezPasekEdytora()).catch(() => {}); // przełącznik Druk / Slajdy (#462)
   if (tryb === 'slajdy' && !naSlajdach(p)) return przelaczWersje('16:9');

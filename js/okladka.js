@@ -138,7 +138,12 @@ export function sekcjeSrodka(projekt, sekcja) {
   const wybrane = sekcja.okladka?.srodek;
   // Środek to blok – według typu sekcji (#177): zwykła, blok, kalendarz roczny. Bez okładki, wyklejek, obwoluty,
   // druków osobnych, wkładek i podkładek – wkładki i wyklejki liczą się do grzbietu osobno, swoim papierem.
-  return projekt.sekcje.filter((s) => s !== sekcja && wBloku(s) && (!wybrane || wybrane.includes(s.id)));
+  // Komiks na slajdach (#470) nie zmienia okładki: sekcja slajdów (dwie wersje) nie należy do bloku, a komiks
+  // w trybie Slajdy liczy się w zapamiętanym formacie druku – okładka zostaje taka, jak do druku.
+  const kk = projekt.komiks_kadry;
+  const druk = kk?.wyglad === 'slajdy' && kk?.druk?.wydruk;
+  return projekt.sekcje.filter((s) => s !== sekcja && wBloku(s) && s.komiks_wersja !== 'slajdy' && (!wybrane || wybrane.includes(s.id)))
+    .map((s) => (druk && typSekcji(s) === 'komiks' ? { ...s, wydruk: druk } : s));
 }
 
 // Grubość, którą wyklejki i wkładki dokładają do grzbietu bloku (mm, #177): luźna kartka każdej wyklejki

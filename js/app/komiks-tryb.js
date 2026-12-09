@@ -3,11 +3,12 @@
 // trybu: druk – format strony (A4, B5, zeszyt…), slajdy – 16:9 albo 4:3; w trybie rozkładany + slajdy oba.
 // Przełącznik Druk / Slajdy (oglądanie wersji) jest tylko w edytorze, podglądzie i eksporcie PDF.
 
-import { trybKomiksu, ustawTrybKomiksu, przelaczWersje, wersjaKomiksu, wersjaSlajdow, dwieWersje, FORMATY_DRUKU_KOMIKSU, formatDrukuKomiksu } from './komiks-narzedzia.js';
+import { trybKomiksu, ustawTrybKomiksu, maSlajdTytulowy, ustawSlajdTytulowy, przelaczWersje, wersjaKomiksu, wersjaSlajdow, dwieWersje, FORMATY_DRUKU_KOMIKSU, formatDrukuKomiksu } from './komiks-narzedzia.js';
 import { TRYBY_KOMIKSU } from '../komiks-ujecia.js';
 import { wymiaryFormatu } from '../projekt.js';
 import { etykietaFormatu } from './formaty-opcje.js';
 import { potwierdz, powiadom } from '../ui.js';
+import { zaladujCel, zaplanujZapis } from './zapis.js';
 import { stan } from './kontekst.js';
 import { t } from '../jezyk.js';
 
@@ -47,6 +48,17 @@ export function blokTrybu({ poZmianie = () => {} } = {}) {
     el('option', { value: '16:9', tekst: t('komiks.formatSlajdu169') }), el('option', { value: '4:3', tekst: t('komiks.formatSlajdu43') }));
   const poleDruku = el('label', { class: 'pole format-komiksu' }, el('span', { tekst: t('komiks.formatDruku') }), druk);
   const poleSlajdow = el('label', { class: 'pole format-komiksu' }, el('span', { tekst: t('komiks.formatSlajdow') }), slajdy);
+  // slajd tytułowy (#470): zamiast okładki na początku slajdów – tytuł i obraz z przodu okładki
+  const tytulowy = el('input', { type: 'checkbox', name: 'slajd-tytulowy' });
+  const poleTytulowego = el('div', { class: 'slajd-tytulowy' }, el('label', { class: 'przelacznik' }, tytulowy, el('span', { tekst: t('komiks.slajdTytulowyPole') })),
+    el('p', { class: 'ciche', tekst: t('komiks.slajdTytulowyOpis') }));
+  tytulowy.addEventListener('change', () => wykonaj(async () => {
+    stan.projekt.komiks_kadry = { ...(stan.projekt.komiks_kadry || {}), slajd_tytulowy: tytulowy.checked };
+    ustawSlajdTytulowy(stan.projekt);
+    await zaladujCel();
+    (await import('./lista-stron.js')).renderujListe();
+    zaplanujZapis();
+  }));
 
   const wartoscDruku = () => { const f = formatDrukuKomiksu(); return FORMATY_DRUKU_KOMIKSU.includes(f) ? `druk:${f}` : 'druk'; };
   function odswiez() {
@@ -60,15 +72,17 @@ export function blokTrybu({ poZmianie = () => {} } = {}) {
     slajdy.value = formatSlajdowTeraz();
     poleDruku.hidden = !maDruk(tryb);
     poleSlajdow.hidden = !maSlajdy(tryb);
+    tytulowy.checked = maSlajdTytulowy();
+    poleTytulowego.hidden = !maSlajdy(tryb);
   }
   async function wykonaj(fn) {
     blad.hidden = true;
-    for (const x of [wyborTrybu, druk, slajdy]) x.disabled = true;
+    for (const x of [wyborTrybu, druk, slajdy, tytulowy]) x.disabled = true;
     try {
       const w = await fn();
       if (w?.stron) powiadom(t('komiks.ujeciaZlozone', { stron: w.stron, obrazow: w.obrazow, kadrow: w.kadrow }));
     } catch (e) { pokazBlad(e); }
-    for (const x of [wyborTrybu, druk, slajdy]) x.disabled = false;
+    for (const x of [wyborTrybu, druk, slajdy, tytulowy]) x.disabled = false;
     odswiez(); poZmianie();
   }
   wyborTrybu.addEventListener('change', () => wykonaj(() => ustawTrybKomiksu(wyborTrybu.value)));
@@ -83,5 +97,5 @@ export function blokTrybu({ poZmianie = () => {} } = {}) {
   return el('section', { class: 'blok-trybu', 'data-blok': 'tryb' },
     el('h4', { tekst: t('komiks.tryb') }),
     el('div', { class: 'pole tryb-komiksu' }, wyborTrybu),
-    opis, el('div', { class: 'formaty-komiksu' }, poleDruku, poleSlajdow), blad);
+    opis, el('div', { class: 'formaty-komiksu' }, poleDruku, poleSlajdow), poleTytulowego, blad);
 }

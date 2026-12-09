@@ -17,8 +17,9 @@ import { t as tt } from './jezyk.js';
 export class OknoPdf {
   // projekt() → bieżący projekt, sekcja() → bieżąca sekcja, przedEksportem() –
   // zapisuje to, co jest na płótnie, do projektu.
-  constructor({ projekt, sekcja, przedEksportem }) {
-    this.zrodlo = { projekt, sekcja, przedEksportem };
+  // wersjeKomiksu() → { slajdy: id sekcji slajdów, druk: czy jest wersja druku } albo null (#468, #470).
+  constructor({ projekt, sekcja, przedEksportem, wersjeKomiksu = () => null }) {
+    this.zrodlo = { projekt, sekcja, przedEksportem, wersjeKomiksu };
     this.okno = $('#dlg-pdf');
     this.f = $('#form-pdf');
     this.trwa = false;
@@ -59,7 +60,7 @@ export class OknoPdf {
     // Komiks w dwóch wersjach (#468): skrót „Wersja komiksu” – na start wersja bieżącej sekcji.
     const slajdy = this.sekcjaSlajdow();
     $('#pdf-pole-wersja').hidden = !slajdy;
-    if (slajdy) this.ustawWersjeKomiksu(this.zrodlo.sekcja()?.id === slajdy.id ? 'slajdy' : 'druk');
+    if (slajdy) this.ustawWersjeKomiksu(this.zrodlo.sekcja()?.id === slajdy.id || !this.zrodlo.wersjeKomiksu()?.druk ? 'slajdy' : 'druk');
     if (!this.f.elements.strony.value.trim()) this.f.elements.strony.value = ile > 1 ? `1-${ile}` : '1';
     $('#pdf-komunikat').textContent = '';
     // Rzeczy do sprawdzenia przed drukiem – nie blokują eksportu.
@@ -90,12 +91,17 @@ export class OknoPdf {
     });
   }
 
-  // Sekcja slajdów komiksu, gdy projekt ma obie wersje (druk i slajdy), inaczej null.
+  // Sekcja slajdów komiksu, gdy skrót ma sens: slajdy już złożone i obok nich inne sekcje (druk, okładka…); inaczej null.
   sekcjaSlajdow() {
-    const sekcje = this.zrodlo.projekt().sekcje;
-    const sl = sekcje.find((s) => s.komiks_wersja === 'slajdy');
-    const naLiscie = sl && $('#pdf-lista-sekcji').querySelector(`input[name="sekcje_eksportu"][value="${sl.id}"]`); // slajdy już złożone
-    return naLiscie && sekcje.some((s) => s.typ === 'komiks' && s.komiks_wersja !== 'slajdy') ? sl : null;
+    const w = this.zrodlo.wersjeKomiksu();
+    const lista = [...$('#pdf-lista-sekcji').querySelectorAll('input[name="sekcje_eksportu"]')].map((i) => i.value);
+    const sl = w && lista.includes(w.slajdy) && lista.length > 1 ? this.zrodlo.projekt().sekcje.find((s) => s.id === w.slajdy) : null;
+    if (!sl) return null;
+    // tryb Slajdy: bez „Druk”, a „cały projekt” to slajdy z okładką
+    const e = this.f.elements.wersjaKomiksu;
+    e.querySelector('option[value="druk"]').hidden = !w.druk;
+    e.querySelector('option[value="obie"]').textContent = tt(w.druk ? 'formPdf.wersjaObie' : 'formPdf.wersjaZOkladka');
+    return sl;
   }
   // druk – wszystkie sekcje bez slajdów; slajdy – sama sekcja slajdów, do oglądania; obie – cały projekt.
   ustawWersjeKomiksu(wersja) {
@@ -119,7 +125,7 @@ export class OknoPdf {
     e.wersjaKomiksu.value = e.zakres.value === 'wszystko' ? 'obie'
       : e.zakres.value !== 'sekcje' ? 'wlasne'
         : wybrane.size === 1 && wybrane.has(sl.id) ? 'slajdy'
-          : !wybrane.has(sl.id) && druk.every((id) => wybrane.has(id)) ? 'druk' : 'wlasne';
+          : !wybrane.has(sl.id) && druk.every((id) => wybrane.has(id)) && !e.wersjaKomiksu.querySelector('option[value="druk"]').hidden ? 'druk' : 'wlasne';
   }
 
   zamknij() {
