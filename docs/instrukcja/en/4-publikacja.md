@@ -470,6 +470,8 @@ and without changing the type. The mockup updates in the link by itself, also in
    doesn't open, the pages are prepared in the background).
 2. [Create link] — the link is ready right away; page images are prepared in the background (you can close the window). Anyone
    who opens the link in the meantime will see "The preview is being prepared", and the pages will appear for them by themselves.
+   When the link updates several times in quick succession (e.g. while composing a comic), the newest version wins; a page
+   whose image went missing is redrawn at the next link update.
 3. Copy the link and send it.
 
 **Several links.** A project can have several independent links — like AI keys: each with its own name (only you see it), password and expiry date, watermark and 3D mockup, e.g. “Client” without a watermark and “Print shop” with a password and the watermark “FOR PRINT”. At the top of the window there is the list of links — clicking one selects it, and the fields below show and change its settings; the icon next to it copies its address. **+ New link** clears the fields: type a name, set a password, watermark and mockup, and click [Create link]. Each link has its own short address and updates itself after changes in the project.

@@ -470,6 +470,8 @@ i bez zmiany rodzaju. Makieta aktualizuje się w linku sama, także w linkach ut
    nie otwiera, strony przygotują się w tle).
 2. [Utwórz link] — link jest gotowy od razu; obrazy stron przygotowują się w tle (okno możesz zamknąć). Kto
    otworzy link w tym czasie, zobaczy „Podgląd jest w przygotowaniu”, a strony pojawią się u niego same.
+   Gdy link aktualizuje się kilka razy szybko po sobie (np. przy składaniu komiksu), wygrywa najnowsza wersja; strona,
+   której obraz zaginął, dorysuje się przy najbliższej aktualizacji linku.
 3. Skopiuj link i wyślij go.
 
 **Kilka linków.** Projekt może mieć kilka niezależnych linków — jak klucze AI: każdy z własną nazwą (widzisz ją tylko Ty), hasłem i datą ważności, znakiem wodnym i makietą 3D, np. „Klient” bez znaku wodnego i „Drukarnia” z hasłem i znakiem „DO DRUKU”. Na górze okna jest lista linków — kliknięcie wybiera link, a pola niżej pokazują i zmieniają jego ustawienia; ikona obok kopiuje jego adres. **+ Nowy link** czyści pola: wpisz nazwę, ustaw hasło, znak wodny i makietę, kliknij [Utwórz link]. Każdy link ma własny krótki adres i aktualizuje się sam po zmianach w projekcie.

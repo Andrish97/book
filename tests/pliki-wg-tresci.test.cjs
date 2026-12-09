@@ -81,3 +81,42 @@ test('pliki według odcisku: przesunięcie serii, dawne linki, sprzątanie, bez 
   assert.equal([...mag.pliki.keys()].filter((k) => k.startsWith(`${H}/`) && k.endsWith('.webp')).length, 2);
 });
 
+
+// #476: dwie publikacje tego samego linku naraz (np. szybkie zmiany komiksu – zapis po zapisie, druga karta albo
+// rysowanie na serwerze). Starsza kończyła później: nadpisywała opis nowszej i kasowała jej pliki jako „zbędne” –
+// u oglądającego zostawały strony z ikoną pustego obrazka. Teraz wygrywa nowsza: starsza nie nadpisuje opisu
+// i niczego nie kasuje, a każdy plik z opisu jest w folderze.
+test('dwie publikacje naraz: nowsza wygrywa, opis nie wskazuje skasowanych plików', async () => {
+  const { publikujDoMagazynu } = await modul();
+  const mag = magazynWPamieci();
+  const F = 'k/pr/wyscig';
+  const opcje = { rozszerzenie: 'webp' };
+  const czekaj = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
+  await publikujDoMagazynu(mag, F, {}, strony(3), rysuj({ p1: 'A', p2: 'B', p3: 'C' }, { n: 0 }), () => {}, { p1: 'A', p2: 'B', p3: 'C' }, opcje);
+  // starsza (wolna) i nowsza (szybka) – starsza zaczyna pierwsza, kończy ostatnia
+  const stara = { p1: 'A1', p2: 'B1', p3: 'C1' };
+  const nowa = { p1: 'A2', p2: 'B2', p3: 'C2' };
+  const wolno = async (s) => { await czekaj(40); return new Blob([`obraz:${stara[s.id]}`], { type: 'image/webp' }); };
+  const A = publikujDoMagazynu(mag, F, { wersja: 'stara' }, strony(3), wolno, () => {}, stara, opcje);
+  await czekaj(10);
+  const B = publikujDoMagazynu(mag, F, { wersja: 'nowa' }, strony(3), rysuj(nowa, { n: 0 }), () => {}, nowa, opcje);
+  await Promise.all([A, B]);
+  const m = await mag.czytajOpis(F);
+  assert.equal(m.uklad.wersja, 'nowa', 'opis z nowszej publikacji');
+  for (const [id, plik] of Object.entries(m.pliki)) assert.ok(mag.pliki.has(`${F}/${plik}.webp`), `plik strony ${id} (${plik}) jest w folderze`);
+});
+
+// #476: link już zepsuty (opis wskazuje pliki, których nie ma) naprawia się przy następnej aktualizacji – brakujące
+// strony rysują się od nowa, choć ich odcisk się nie zmienił.
+test('opis wskazuje brakujący plik: następna publikacja go dorysowuje', async () => {
+  const { publikujDoMagazynu } = await modul();
+  const mag = magazynWPamieci();
+  const F = 'k/pr/naprawa';
+  const odc = { p1: 'A', p2: 'B' };
+  await publikujDoMagazynu(mag, F, {}, strony(2), rysuj(odc, { n: 0 }), () => {}, odc, { rozszerzenie: 'webp' });
+  mag.pliki.delete(`${F}/o-B.webp`); // skasowany przez dawny wyścig publikacji
+  const l = { n: 0 };
+  await publikujDoMagazynu(mag, F, {}, strony(2), rysuj(odc, l), () => {}, odc, { rozszerzenie: 'webp' });
+  assert.equal(l.n, 1, 'narysowana tylko brakująca strona');
+  assert.ok(mag.pliki.has(`${F}/o-B.webp`));
+});

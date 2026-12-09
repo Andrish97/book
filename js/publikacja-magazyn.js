@@ -36,7 +36,18 @@ export async function skrotPliku(plik) {
 // następna praca rysuje tylko brakujące strony) i nie usuwa plików. ogladane – id stron rysowanych najpierw;
 // potem zmienione, brakujące i reszta (js/prace-w-tle.js kolejnoscStron).
 // Zwraca { zaktualizowano, wyslane, wszystkie, narysowane, przerwane }.
+// Dwie publikacje naraz (#476; szybkie zmiany, druga karta, rysowanie na serwerze): wygrywa ta, która zaczęła później
+// (start w opisie). Starsza, gdy zobaczy w folderze opis nowszej, przerywa – nie nadpisuje opisu i niczego nie kasuje;
+// pliki kasuje tylko ta, której opis jest w folderze. Dotąd starsza kończyła później, nadpisywała opis nowszej i usuwała
+// jej pliki – oglądający widział strony z ikoną pustego obrazka.
+let ostatniStart = 0;
+const nowyStart = () => { ostatniStart = Math.max(Date.now(), ostatniStart + 1); return ostatniStart; };
 export async function publikujDoMagazynu(magazyn, folder, uklad, strony, obraz, postep, odciski, { rozszerzenie = 'jpg', pelna = false, chroniony = false, naLink = null, przedStrona = null, ogladane = [] } = {}) {
+  const start = nowyStart();
+  let wyprzedzona = false;
+  const nowszaWFolderze = async () => {
+    try { const cur = await magazyn.czytajOpis(folder); return Number(cur?.start) > start; } catch { return false; }
+  };
   let poprzednie = {};
   let poprzednieTresci = {};
   let poprzedniePliki = {};
@@ -52,6 +63,14 @@ export async function publikujDoMagazynu(magazyn, folder, uklad, strony, obraz, 
       }
     } catch { /* pierwsza publikacja albo brak sieci – wyślemy wszystko */ }
   }
+  // Pliki naprawdę leżące w folderze (#476): opis mógł wskazywać plik skasowany przez inną publikację – taka strona
+  // rysuje się od nowa (link, który pokazywał puste obrazki, naprawia się przy następnej aktualizacji).
+  let wFolderze = null;
+  if (Object.keys(poprzedniePliki).length) {
+    try { wFolderze = new Set((await magazyn.lista(folder)).map((k) => k.slice(folder.length + 1))); } catch { wFolderze = null; }
+  }
+  const jestPlik = (plik) => !wFolderze || wFolderze.has(`${plik}.${rozszerzenie}`);
+  for (const id of Object.keys(poprzedniePliki)) if (!jestPlik(poprzedniePliki[id])) { delete poprzedniePliki[id]; delete poprzednie[id]; delete poprzednieTresci[id]; }
   // Pliki już w folderze według odcisku: odcisk → { plik, skrot }.
   const wgOdcisku = new Map();
   for (const [id, o] of Object.entries(poprzednieTresci)) {
@@ -77,17 +96,20 @@ export async function publikujDoMagazynu(magazyn, folder, uklad, strony, obraz, 
       if (tr) tTresci[x.id] = tr;
     }
     const brak = strony.some((x) => !tSkroty[x.id]);
-    const m = { format: 'seriodruk-podglad', wersja: 2, zaktualizowano: new Date().toISOString(), v: Date.now(), uklad, skroty: tSkroty, pliki: tPliki, rozszerzenie, ...(odciski ? { tresci: tTresci } : {}), ...(!koniec && brak ? { przygotowanie: true, gotowe, wszystkie: strony.length } : {}) };
+    if (wyprzedzona || await nowszaWFolderze()) { wyprzedzona = true; return null; }
+    const m = { format: 'seriodruk-podglad', wersja: 2, start, zaktualizowano: new Date().toISOString(), v: Date.now(), uklad, skroty: tSkroty, pliki: tPliki, rozszerzenie, ...(odciski ? { tresci: tTresci } : {}), ...(!koniec && brak ? { przygotowanie: true, gotowe, wszystkie: strony.length } : {}) };
     await magazyn.wyslij(`${folder}/manifest.json`, new Blob([JSON.stringify(m)], { type: 'application/json' }), { cache: 'no-cache' });
     return m;
   };
   // Opis od razu (#331): nowy układ i makieta 3D są w linku zaraz po kliknięciu.
   // (pełna publikacja bez linku – np. nowe hasło – nie pokazuje „w przygotowaniu”, dopóki stary opis jest dobry)
   if (naLink || !pelna) await zapiszOpis(false);
+  else if (await nowszaWFolderze()) wyprzedzona = true;
   if (naLink) await naLink();
   let ostatniOpis = Date.now();
   let przerwane = false;
   for (const s of kolejnoscStron(strony, { ogladane, poprzednie: poprzednieTresci, odciski: odciski || {} })) {
+    if (wyprzedzona) { przerwane = true; break; }
     const o = odciski?.[s.id];
     if (przedStrona && !(o && wgOdcisku.has(o)) && await przedStrona()) { przerwane = true; break; }
     const jest = o && wgOdcisku.get(o);
@@ -113,11 +135,15 @@ export async function publikujDoMagazynu(magazyn, folder, uklad, strony, obraz, 
     if ((naLink || !pelna) && Date.now() - ostatniOpis > 3000 && gotowe < strony.length) { ostatniOpis = Date.now(); await zapiszOpis(false); }
   }
   if (przerwane) {
-    const { zaktualizowano } = await zapiszOpis(false);
-    return { zaktualizowano, wyslane, wszystkie: strony.length, narysowane, przerwane: true };
+    const m = await zapiszOpis(false);
+    return { zaktualizowano: m?.zaktualizowano ?? null, wyslane, wszystkie: strony.length, narysowane, przerwane: true, ...(wyprzedzona ? { wyprzedzona: true } : {}) };
   }
-  const { zaktualizowano } = await zapiszOpis(true);
+  const koncowy = await zapiszOpis(true);
+  if (!koncowy) return { zaktualizowano: null, wyslane, wszystkie: strony.length, narysowane, przerwane: true, wyprzedzona: true };
+  const { zaktualizowano } = koncowy;
   // Pliki, których żadna strona już nie pokazuje (po zapisaniu opisu – oglądający nie trafi na brakujący plik).
+  // Tylko gdy w folderze jest nasz opis – nowsza publikacja mogła już wysłać swoje pliki (#476).
+  try { const cur = await magazyn.czytajOpis(folder); if (Number(cur?.start) !== start) return { zaktualizowano, wyslane, wszystkie: strony.length, narysowane, przerwane: false }; } catch { return { zaktualizowano, wyslane, wszystkie: strony.length, narysowane, przerwane: false }; }
   const potrzebne = new Set([...strony.map((s) => `${pliki[s.id]}.${rozszerzenie}`), 'manifest.json']);
   const zbedne = (await magazyn.lista(folder)).filter((k) => !potrzebne.has(k.slice(folder.length + 1)));
   if (zbedne.length) await magazyn.usun(zbedne);
