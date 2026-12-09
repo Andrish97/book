@@ -28,7 +28,9 @@ export function opisTrybu(p = stan.projekt) {
   const tryb = trybKomiksu(p);
   const czesci = [nazwaTrybu(tryb)];
   const f = formatDrukuKomiksu(p);
-  if (maDruk(tryb) && f) czesci.push(FORMATY_DRUKU_KOMIKSU.includes(f) ? etykietaFormatu(f) : f);
+  // format spoza listy (np. własny) – wymiary strony druku
+  const wd = p.sekcje.find((x) => x.typ === 'komiks' && x.komiks_wersja !== 'slajdy')?.wydruk;
+  if (maDruk(tryb)) czesci.push(FORMATY_DRUKU_KOMIKSU.includes(f) ? etykietaFormatu(f) : wd ? `${Math.round(wd.szerokosc_mm)} × ${Math.round(wd.wysokosc_mm)} mm` : t('komiks.wersjaDrukObecny'));
   if (maSlajdy(tryb)) czesci.push(formatSlajdowTeraz(p));
   return czesci.join(' · ');
 }

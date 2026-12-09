@@ -94,7 +94,8 @@ export class OknoPdf {
   sekcjaSlajdow() {
     const sekcje = this.zrodlo.projekt().sekcje;
     const sl = sekcje.find((s) => s.komiks_wersja === 'slajdy');
-    return sl && sekcje.some((s) => s.typ === 'komiks' && s.komiks_wersja !== 'slajdy') ? sl : null;
+    const naLiscie = sl && $('#pdf-lista-sekcji').querySelector(`input[name="sekcje_eksportu"][value="${sl.id}"]`); // slajdy już złożone
+    return naLiscie && sekcje.some((s) => s.typ === 'komiks' && s.komiks_wersja !== 'slajdy') ? sl : null;
   }
   // druk – wszystkie sekcje bez slajdów; slajdy – sama sekcja slajdów, do oglądania; obie – cały projekt.
   ustawWersjeKomiksu(wersja) {
