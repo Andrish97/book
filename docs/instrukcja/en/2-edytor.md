@@ -1516,7 +1516,7 @@ In each panel:
 | **What the panel shows** | Briefly, e.g. “Ala runs down the lane, houses behind her”. It does not go on the page – it is a description for the artist or the AI. |
 | **Lines** | [+ Line]: **Who speaks** (a character from the cards or **Caption**), **Bubble kind** (speech, thought, shout, whisper) and **Bubble text**. The bin icon deletes the line. |
 
-**Costumes on this page** (at the top of the page when characters have costumes) – each character's default costume on the whole page, so you don't choose it in every panel. Nothing chosen – the first costume from the card.
+**Costume** is chosen next to the character in the panel (when the character has costumes). A character always has a costume: nothing chosen – the default, i.e. the first one from the card. The former “Costumes on this page” move into the panels of that page when the script opens, so pictures don't change.
 
 [+ Panel] adds a panel on the page, [+ Page] – a new script page; the bin icon next to a panel deletes the panel.
 The script **saves itself** a moment after every change (at the top: “Saved.”) – there is no Save button. Undo changes
@@ -1564,7 +1564,7 @@ it looks the same in every panel (for you, an artist or the AI).
   the panel (**Props in the panel**); a prop mentioned in the scene description is used by the AI even without ticking.
   The **Comic** template has a sample **Parcel**.
 - **Face and full figure:** the character card has two pictures. **Face** (close-up) keeps who the character is; **Full figure** – the default costume. Both go to the AI. [Draw character sheet] draws the same character from the front, from the side and in full on one picture – the best reference image.
-- **Costumes:** in the character card (after saving) [+ Add costume] – **Costume** (name, e.g. "pyjamas"), **Costume description** and its own reference image ([Draw character sheet] in this costume or [Draw from description]). One character and their face, several outfits; the first costume is the default. In the script you choose the costume for a page or a panel.
+- **Costumes:** in the character card (after saving) [+ Add costume] – **Costume** (name, e.g. "pyjamas"), **Costume description** and its own reference image ([Draw character sheet] in this costume or [Draw from description]). One character and their face, several outfits; the first costume is the default. In the script you choose the costume next to the character in the panel (nothing chosen – the default).
 - **Reference image (one-off):** under the drawing buttons of every card (character, costume, place, prop) open **Reference image (one-off)**, [Choose image…] (a photo or drawing from your device) and type **What to take from this image**, e.g. "hairstyle and hair colour", "cut and pattern of the dress", "shape of the backpack". At the next [Draw…] the AI gets this image with the instruction to take only that from it and draw the rest from the card description and in the project style. It's one-off: after a successful drawing the field clears, and the reference image is not saved in the card or in the project images.
 - **Drawing style** (at the top of the window; each tile shows the same sample scene in that style): **Colourful storybook**,
   **Watercolour**, **Simple cartoon**, **Manga (black and white)**, **Retro comic**, **Pencil sketch**, **European comic

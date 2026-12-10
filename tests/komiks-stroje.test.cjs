@@ -98,21 +98,32 @@ test('stroje: karta z twarzą, arkusz postaci, strój z arkuszem, strój na stro
   assert.ok(karty.ala.twarz && karty.ala.obraz, "twarz i cała postać zapisane na karcie");
   assert.deepEqual(karty.stroje.map((x) => [x.nazwa, x.postac, Boolean(x.obraz)]), [['piżama', 'Ala', true]]);
 
-  // Scenariusz: strój na całej stronie (lista przy stronie), kadr pokazuje „jak na stronie”.
+  // Scenariusz (#479): stroju strony już nie ma – dawny strój strony (zapisany w tabeli) przechodzi do kadrów tej strony,
+  // gdzie postać jest w kadrze; strój wybiera się przy postaci w kadrze, bez wyboru – domyślny (pierwszy z karty).
+  await strona.evaluate(async () => {
+    const S = await import('./js/komiks-scenariusz.js');
+    const K = await import('./js/app/komiks-narzedzia.js');
+    const tb = K.scenariuszProjektu();
+    const sc = S.scenariuszZTabeli(tb);
+    sc[0].stroje = [{ imie: 'Ala', stroj: 'piżama' }];
+    S.scenariuszDoTabeli(tb, sc);
+  });
   await krokKomiksu(strona, 'scenariusz');
   const sc = strona.locator('#dlg-komiks');
   await sc.waitFor();
-  const naStronie = sc.locator('[data-strona="1"] select[name="stroj-strony"][data-postac="Ala"]');
-  await naStronie.selectOption('piżama');
-  assert.match(await sc.locator('[data-strona="1"] select[name="stroj"]').first().textContent(), /jak na stronie \(piżama\)/);
+  assert.equal(await sc.locator('select[name="stroj-strony"]').count(), 0, 'bez strojów strony');
+  const strojKadru = sc.locator('[data-strona="1"] [data-kadr="2"] select[name="stroj"]');
+  assert.equal(await strojKadru.inputValue(), 'piżama', 'strój strony przeniesiony do kadru');
+  assert.match(await strojKadru.locator('option').first().textContent(), /^domyślny \(piżama\)$/);
   await sc.locator('button[value=\"zamknij\"]').click(); // zapis na bieżąco – zamknięcie studia zapisuje resztę (#450)
   await strona.waitForFunction(() => !document.querySelector('#dlg-komiks').open);
   const wiersz = await strona.evaluate(async () => {
     const { scenariuszZTabeli } = await import('./js/komiks-scenariusz.js');
-    const p = window.seriodruk.stan.projekt; const tb = p.tabele.find((x) => x.kolumny.includes('stroje strony'));
-    return scenariuszZTabeli(tb)[0].stroje;
+    const K = await import('./js/app/komiks-narzedzia.js');
+    const sc = scenariuszZTabeli(K.scenariuszProjektu());
+    return { stroje: sc[0].stroje, kadr2: sc[0].kadry[1].gra.find((g) => g.imie === 'Ala')?.stroj };
   });
-  assert.deepEqual(wiersz, [{ imie: 'Ala', stroj: 'piżama' }]);
+  assert.deepEqual(wiersz, { stroje: [], kadr2: 'piżama' });
 
   // Rysuj kadry: kadr z Alą dostaje twarz i piżamę jako dwa obrazy wzorcowe.
   await zMenu(strona, 'ai-menu', 'rysuj');

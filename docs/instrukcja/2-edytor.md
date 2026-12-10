@@ -1511,7 +1511,7 @@ W każdym kadrze:
 | **Co widać w kadrze** | Krótko, np. „Ala biegnie uliczką, w tle kamienice”. Nie trafia na stronę – to opis dla rysownika albo AI. |
 | **Kwestie** | [+ Kwestia]: **Kto mówi** (postać z kart albo **Narracja**), **Rodzaj dymka** (mowa, myśl, krzyk, szept) i **Tekst dymka**. Ikona kosza usuwa kwestię. |
 
-**Stroje na tej stronie** (u góry strony, gdy postacie mają stroje) – strój domyślny każdej postaci na całej stronie, żeby nie wybierać go w każdym kadrze. Bez wyboru – pierwszy strój z karty.
+**Strój** wybierasz przy postaci w kadrze (gdy postać ma stroje). Postać zawsze ma strój: bez wyboru – domyślny, czyli pierwszy z karty. Dawne „Stroje na tej stronie” przy otwarciu scenariusza przechodzą do kadrów tej strony, więc obrazy się nie zmieniają.
 
 [+ Kadr] dodaje kadr na stronie, [+ Strona] – nową stronę scenariusza; ikona kosza przy kadrze usuwa kadr.
 Scenariusz **zapisuje się sam** chwilę po każdej zmianie (u góry: „Zapisano.”) – nie ma przycisku Zapisz. Zmiany cofniesz
@@ -1555,7 +1555,7 @@ w każdym kadrze (dla Ciebie, rysownika albo AI).
   **Czyj (postać)** i **Obraz wzorcowy** (sam przedmiot na białym tle). W scenariuszu zaznaczasz go w kadrze (**Rekwizyty
   w kadrze**); rekwizyt wymieniony w opisie sceny AI weźmie i bez zaznaczania. Szablon **Komiks** ma przykładową **Paczkę**.
 - **Twarz i cała postać:** karta postaci ma dwa obrazy. **Twarz** (zbliżenie) pilnuje, kim jest postać; **Cała postać** – strój domyślny. Do AI idą oba. [Narysuj arkusz postaci] rysuje na jednym obrazie tę samą postać z przodu, z boku i w całości – to najlepszy obraz wzorcowy.
-- **Stroje:** w karcie postaci (po zapisaniu) [+ Dodaj strój] – **Strój** (nazwa, np. „piżama”), **Opis stroju** i własny obraz wzorcowy ([Narysuj arkusz postaci] w tym stroju albo [Narysuj z opisu]). Jedna postać i jej twarz, kilka ubrań; pierwszy strój jest domyślny. W scenariuszu wybierasz strój dla strony albo kadru.
+- **Stroje:** w karcie postaci (po zapisaniu) [+ Dodaj strój] – **Strój** (nazwa, np. „piżama”), **Opis stroju** i własny obraz wzorcowy ([Narysuj arkusz postaci] w tym stroju albo [Narysuj z opisu]). Jedna postać i jej twarz, kilka ubrań; pierwszy strój jest domyślny. W scenariuszu wybierasz strój przy postaci w kadrze (bez wyboru – domyślny).
 - **Obraz referencyjny (jednorazowo):** pod przyciskami rysowania każdej karty (postać, strój, miejsce, rekwizyt) rozwiń **Obraz referencyjny (jednorazowo)**, [Wybierz obraz…] (zdjęcie albo rysunek z urządzenia) i wpisz **Co wziąć z tego obrazu**, np. „fryzura i kolor włosów”, „krój i wzór sukienki”, „kształt plecaka”. Przy najbliższym [Narysuj…] AI dostaje ten obraz i polecenie, żeby wziąć z niego tylko to, a resztę narysować według opisu karty i w stylu projektu. To jednorazowe: po udanym rysunku pole się czyści, a obraz referencyjny nie zapisuje się w karcie ani w obrazach projektu.
 - **Styl rysunków** (u góry okna; każdy kafelek pokazuje tę samą przykładową scenę w danym stylu): **Kolorowa bajka**,
   **Akwarela**, **Prosty cartoon**, **Manga (czarno-biała)**, **Komiks retro**, **Szkic ołówkiem**, **Komiks europejski

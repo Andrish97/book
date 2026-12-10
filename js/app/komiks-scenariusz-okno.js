@@ -73,6 +73,23 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {}, doKadr
   const emocje = nazwyEmocji(biezacyJezyk());
   // Stroje postaci (#443): tylko postacie, które mają karty strojów.
   const stroje = new Map(postacie.map((imie) => [imie, strojePostaci(stan.projekt, imie).map((x) => x.nazwa)]).filter(([, l]) => l.length));
+  // Stroje strony (#479) już nie ma – strój wybiera się przy postaci w kadrze (bez wyboru – domyślny). Strój dawniej
+  // ustawiony dla strony przechodzi do kadrów tej strony (postacie w kadrze bez własnego wyboru) – obrazy bez zmian.
+  let przeniesioneStroje = false;
+  for (const s of strony) {
+    if (!(s.stroje || []).length) continue;
+    for (const k of s.kadry) {
+      const widoczni = k.wKadrze.length ? k.wKadrze : k.kwestie.map((q) => q.postac).filter(Boolean);
+      for (const { imie, stroj } of s.stroje) {
+        if (!stroj || !widoczni.some((x) => male(x) === male(imie))) continue;
+        let g = k.gra.find((x) => male(x.imie) === male(imie));
+        if (!g) { g = { imie, emocja: '', stroj: '', robi: '' }; k.gra.push(g); }
+        if (!g.stroj) g.stroj = stroj;
+      }
+    }
+    s.stroje = [];
+    przeniesioneStroje = true;
+  }
   // tryb komiksu (#454): miejsca na stronie (książka, slajdy, książka + slajdy) albo kształt i wymiar (swobodny)
   const wyglad = wygladKadrow(stan.projekt);
   const tryb = K.trybKomiksu();
@@ -320,10 +337,9 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {}, doKadr
         robi.value = g.robi;
         robi.addEventListener('input', () => { g.robi = robi.value; zmiana(); });
         const pola = el('div', { class: 'gra-postaci' }, em);
-        // strój w tym kadrze (#443): domyślnie ten ze strony (albo pierwszy z karty)
+        // strój w tym kadrze (#443, #479): zawsze jest – wybrany albo domyślny (pierwszy z karty); bez strojów strony
         if (stroje.has(imie)) {
-          const naStronie = (s.stroje || []).find((x) => male(x.imie) === male(imie))?.stroj || stroje.get(imie)[0];
-          const st = wybor('stroj', [['', t('scenariusz.strojJakNaStronie', { stroj: naStronie })], ...stroje.get(imie).map((x) => [x, x])], g.stroj || '', t('scenariusz.stroj', { imie }));
+          const st = wybor('stroj', [['', t('scenariusz.strojPierwszy', { stroj: stroje.get(imie)[0] })], ...stroje.get(imie).map((x) => [x, x])], g.stroj || '', t('scenariusz.stroj', { imie }));
           st.addEventListener('change', () => { g.stroj = st.value; zmiana(); });
           pola.append(st);
         }
@@ -403,19 +419,6 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {}, doKadr
         naglowek.append(b);
       }
       const sekcja = el('section', { class: 'strona-scenariusza', 'data-strona': String(s.nr) }, naglowek);
-      // Stroje na całej stronie (#443) – żeby nie wybierać stroju w każdym kadrze; kadr może go zmienić.
-      if (stroje.size) {
-        s.stroje ||= [];
-        const wiersz = el('div', { class: 'w-kadrze stroje-strony', role: 'group', 'aria-label': t('scenariusz.strojeStrony') }, el('span', { class: 'etykieta-kadru', tekst: t('scenariusz.strojeStrony') }));
-        for (const [imie, l] of stroje) {
-          const obecny = s.stroje.find((x) => male(x.imie) === male(imie))?.stroj || '';
-          const w = wybor('stroj-strony', [['', t('scenariusz.strojPierwszy', { stroj: l[0] })], ...l.map((x) => [x, x])], obecny, t('scenariusz.strojStrony', { imie }));
-          w.dataset.postac = imie;
-          w.addEventListener('change', () => { s.stroje = [...s.stroje.filter((x) => male(x.imie) !== male(imie)), ...(w.value ? [{ imie, stroj: w.value }] : [])]; zmiana(); rysuj(); });
-          wiersz.append(el('label', { class: 'postac-w-kadrze' }, buzia(kartaPostaci(imie), imie), el('span', { tekst: imie }), w));
-        }
-        sekcja.append(wiersz);
-      }
       for (const k of s.kadry) sekcja.append(kadrKarta(s, k, info));
       // slajdy (#445, #451): najwyżej 2 ujęcia na slajd – strona scenariusza z większą liczbą kadrów to kilka slajdów
       if (wyglad === 'slajdy' && s.kadry.length > NAJWIECEJ_NA_SLAJDZIE) sekcja.append(el('p', { class: 'ciche', tekst: t('scenariusz.kilkaSlajdow', { ile: Math.ceil(s.kadry.length / NAJWIECEJ_NA_SLAJDZIE) }) }));
@@ -435,6 +438,7 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {}, doKadr
     akcje, stanUjec,
     el('div', { class: 'uklad-scenariusza' }, spis, lista));
   rysuj();
+  if (przeniesioneStroje) zapiszOdRazu(); // stroje strony przeniesione do kadrów (#479) – od razu w tabeli
   // z miniatury w Stronach (#471): karta tego ujęcia – przewinięta i wyróżniona
   if (doKadru) {
     const f = lista.querySelector(`[data-ujecie-kadru="${doKadru}"]`);

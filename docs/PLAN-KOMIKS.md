@@ -336,3 +336,4 @@ I asystent jest w 3 miejscach, podejrzewam że niektóre rzeczy też. Trzeba to 
 - „usuń limit, użytkownik sam odpowiada za swoje API” – ✅ zadania łącznika (rysowanie obrazów i kadrów) bez limitu godzinowego (#475).
 - „scenariusz wygląda źle i się nie przewija na telefonie” – ✅ cała sekcja się przewija, spis stron u góry, nagłówek studia z trybem (#477).
 - „wgrać obraz referencyjny oraz prompt jednorazowy, co z tego obrazu wziąć” (karty postaci, stroje, rekwizyty) – ✅ (#478).
+- „po co stroje na tej stronie… strój zawsze wymagany przy postaci, jeśli nie wybrano – domyślny” – ✅ (#479).
