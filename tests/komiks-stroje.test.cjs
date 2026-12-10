@@ -30,7 +30,7 @@ test('stroje: strój z kadru, ze strony albo pierwszy; twarz i strój jako obraz
   assert.deepEqual(k[0].obrazy, ['ala-twarz.png', 'ala-pizama.png'], 'twarz i cała postać w stroju strony');
   assert.deepEqual(k[1].obrazy, ['ala-twarz.png', 'ala-szkolny.png'], 'strój z kadru wygrywa ze stroną');
   assert.deepEqual(k[2].obrazy, ['ala-twarz.png', 'ala.png', 'ola.png'], 'strój bez obrazu – cała postać z karty');
-  assert.match(k[0].opis, /W kadrze: Ala – rude warkocze, strój: piżama – w gwiazdki\..*Obrazy wzorcowe pokazują po kolei: Ala – twarz, Ala w stroju „piżama” – zachowaj ich wygląd\. Twarz pokazuje, kim jest postać/);
+  assert.match(k[0].opis, /W kadrze: Ala – strój: piżama\..*Obrazy wzorcowe pokazują po kolei: Ala – twarz, Ala w stroju „piżama” – zachowaj ich wygląd\. Twarz pokazuje, kim jest postać/);
   assert.deepEqual(m.kadryStrony(projekt, scen, 2, 1)[0].stroje, ['szkolny'], 'bez wyboru – pierwszy strój postaci');
   // za dużo wzorców: twarze zostają, rekwizyty odpadają pierwsze
   const lista = [{ rodzaj: 'rekwizyt' }, { rodzaj: 'twarz' }, { rodzaj: 'postac' }, { rodzaj: 'miejsce' }, { rodzaj: 'twarz' }];
@@ -130,7 +130,7 @@ test('stroje: karta z twarzą, arkusz postaci, strój z arkuszem, strój na stro
   const r = strona.locator('#dlg-rysuj-kadry');
   await r.waitFor();
   const opis2 = await r.locator('textarea[name="o1"]').inputValue();
-  assert.match(opis2, /W kadrze: Ala – .*strój: piżama – niebieska w gwiazdki.*Obrazy wzorcowe pokazują po kolei: Ala – twarz, Ala w stroju „piżama”/);
+  assert.match(opis2, /W kadrze: Ala – strój: piżama\..*Obrazy wzorcowe pokazują po kolei: Ala – twarz, Ala w stroju „piżama”/);
   for (const i of [0, 2]) await r.locator(`input[name="k${i}"]`).uncheck({ force: true });
   await r.locator('button[value="tak"]').click();
   await strona.waitForFunction(() => !document.querySelector('#dlg-rysuj-kadry').open, null, { timeout: 15000 });
