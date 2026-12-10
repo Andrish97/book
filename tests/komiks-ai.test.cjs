@@ -132,6 +132,12 @@ test('komiks AI: opisy kadrów ze scenariusza (moduł)', async () => {
   assert.match(r.opis, /Miejsce \(tło\): Rynek\. Obraz miejsca to prawdziwe tło tej sceny: zachowaj jego zabudowę, układ, kolory i szczegóły i wstaw w nie postacie; kamerę ustaw według ujęcia/);
   assert.doesNotMatch(r.opis, /fontanna|pora dnia|złote/);
   assert.deepEqual(r.obrazy, ['ala.png', 'rynek.png']);
+  // #481: rekwizyt z obrazem – sama nazwa; bez obrazu – opis i czyj
+  const zRzeczami = { tabele: [...projekt.tabele, { id: 'r', nazwa: 'Rekwizyty', kolumny: ['rekwizyt', 'opis', 'czyj', 'obraz'], wiersze: [['Plecak', 'żółty, z naszywką', 'Ala', 'plecak.png'], ['Kubek', 'czerwony', 'Ola', '']] }] };
+  const sc3 = { id: 's3', kolumny: ['strona', 'kadr', 'rekwizyty', 'opis sceny', 'postać', 'tekst', 'rodzaj'], wiersze: [['1', '1', 'Plecak, Kubek', 'Stół w kuchni', '', '', '']] };
+  const rz = m.kadryStrony(zRzeczami, sc3, 1, 1)[0];
+  assert.match(rz.opis, /Rekwizyty: Plecak; Kubek, czerwony, należy do: Ola\./);
+  assert.doesNotMatch(rz.opis, /naszywką/);
 });
 
 test('komiks AI: scenariusz z pomysłu i z dokumentu – podgląd, zapis do tabeli i kart, kadry na stronach (#375)', async (t) => {

@@ -442,3 +442,4 @@ Runda 3 (uwagi z 18.11) – pełny plan z kolejnością: [PLAN-RUNDA-3.md](PLAN-
 - 10.12.2026 (#478; obraz referencyjny i „co z niego wziąć” przy rysowaniu kart – jednorazowo): ✅.
 - 10.12.2026 (#479; stroje strony usunięte – strój przy postaci w kadrze, bez wyboru domyślny): ✅.
 - 10.12.2026 (#480; prompt kadru: tło z obrazu miejsca bez opisu otoczenia, kamera według ujęcia; postacie z obrazem bez opisu wyglądu): ✅.
+- 10.12.2026 (#481; rekwizyt z obrazem w opisie kadru – sama nazwa): ✅.

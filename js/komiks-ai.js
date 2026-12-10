@@ -126,7 +126,7 @@ export function kadryStrony(projekt, tabela, strona, ileKadrow, j = 'pl') {
       if (cala) lista.push({ obraz: cala, rodzaj: 'postac', kto: p, stroj: Boolean(st?.obraz), etykieta: st?.obraz ? `${p.imie} ${L.wStroju} „${st.nazwa}”` : (p.twarz ? `${p.imie} – ${L.calaPostac}` : p.imie) });
     }
     if (miejsce?.obraz) lista.push({ obraz: miejsce.obraz, rodzaj: 'miejsce', etykieta: `${L.miejsceWzorzec} ${miejsce.nazwa}` });
-    for (const r of rzeczy) if (r.obraz) lista.push({ obraz: r.obraz, rodzaj: 'rekwizyt', etykieta: r.nazwa });
+    for (const r of rzeczy) if (r.obraz) lista.push({ obraz: r.obraz, rodzaj: 'rekwizyt', rzecz: r, etykieta: r.nazwa });
     const obrazy = wybierzWzorce(lista);
     const wzorce = obrazy.map((x) => x.etykieta);
     const czesci = [
@@ -147,7 +147,8 @@ export function kadryStrony(projekt, tabela, strona, ileKadrow, j = 'pl') {
         const cechy = [...wyglad, stroj, g?.emocja && `${L.emocja}: ${g.emocja}`, g?.robi && `${L.robi}: ${g.robi}`].filter(Boolean);
         return `${L.postacie}: ${p.imie}${cechy.length ? ` – ${cechy.join(', ')}` : ''}.`;
       }),
-      rzeczy.length && `${L.rekwizyty}: ${rzeczy.map((r) => [r.nazwa, r.opis, r.czyj && `${L.nalezy}: ${r.czyj}`].filter(Boolean).join(', ')).join('; ')}.`,
+      // #481: rekwizyt z obrazem (dołączonym) – sama nazwa, wygląd z obrazu; bez obrazu – opis i czyj
+      rzeczy.length && `${L.rekwizyty}: ${rzeczy.map((r) => (obrazy.some((x) => x.rzecz === r) ? r.nazwa : [r.nazwa, r.opis, r.czyj && `${L.nalezy}: ${r.czyj}`].filter(Boolean).join(', '))).join('; ')}.`,
       // #480: miejsce z obrazem (dołączonym) – bez opisu otoczenia; obraz to prawdziwe tło, kamera według ujęcia
       miejsce && (obrazy.some((x) => x.rodzaj === 'miejsce')
         ? `${L.miejsce}: ${miejsce.nazwa}. ${L.tloZObrazu}`
