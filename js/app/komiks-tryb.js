@@ -52,6 +52,12 @@ export function blokTrybu({ poZmianie = () => {} } = {}) {
   const tytulowy = el('input', { type: 'checkbox', name: 'slajd-tytulowy' });
   const poleTytulowego = el('div', { class: 'slajd-tytulowy' }, el('label', { class: 'przelacznik' }, tytulowy, el('span', { tekst: t('komiks.slajdTytulowyPole') })),
     el('p', { class: 'ciche', tekst: t('komiks.slajdTytulowyOpis') }));
+  // Ujęcie bazowe sceny (#482): najpierw szeroki obraz sceny, z niego kadry – spójne tło i ustawienie postaci (drożej)
+  const bazowe = el('input', { type: 'checkbox', name: 'ujecie-bazowe' });
+  bazowe.checked = Boolean(stan.projekt.komiks_ai?.ujecie_bazowe);
+  bazowe.addEventListener('change', () => { stan.projekt.komiks_ai = { ...(stan.projekt.komiks_ai || {}), ujecie_bazowe: bazowe.checked }; zaplanujZapis(); });
+  const poleBazowego = el('div', { class: 'slajd-tytulowy ujecie-bazowe' }, el('label', { class: 'przelacznik' }, bazowe, el('span', { tekst: t('komiks.ujecieBazowePole') })),
+    el('p', { class: 'ciche', tekst: t('komiks.ujecieBazoweOpis') }));
   tytulowy.addEventListener('change', () => wykonaj(async () => {
     stan.projekt.komiks_kadry = { ...(stan.projekt.komiks_kadry || {}), slajd_tytulowy: tytulowy.checked };
     ustawSlajdTytulowy(stan.projekt);
@@ -97,5 +103,5 @@ export function blokTrybu({ poZmianie = () => {} } = {}) {
   return el('section', { class: 'blok-trybu', 'data-blok': 'tryb' },
     el('h4', { tekst: t('komiks.tryb') }),
     el('div', { class: 'pole tryb-komiksu' }, wyborTrybu),
-    opis, el('div', { class: 'formaty-komiksu' }, poleDruku, poleSlajdow), poleTytulowego, blad);
+    opis, el('div', { class: 'formaty-komiksu' }, poleDruku, poleSlajdow), poleTytulowego, poleBazowego, blad);
 }

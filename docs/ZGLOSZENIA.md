@@ -443,3 +443,4 @@ Runda 3 (uwagi z 18.11) – pełny plan z kolejnością: [PLAN-RUNDA-3.md](PLAN-
 - 10.12.2026 (#479; stroje strony usunięte – strój przy postaci w kadrze, bez wyboru domyślny): ✅.
 - 10.12.2026 (#480; prompt kadru: tło z obrazu miejsca bez opisu otoczenia, kamera według ujęcia; postacie z obrazem bez opisu wyglądu): ✅.
 - 10.12.2026 (#481; rekwizyt z obrazem w opisie kadru – sama nazwa): ✅.
+- 10.12.2026 (#482; przybliżenie na oryginalnym tle – mocniejsze polecenie i opcja ujęcia bazowego sceny): ✅.

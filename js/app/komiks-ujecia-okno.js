@@ -47,7 +47,7 @@ export async function rysujZPotwierdzeniem(wybrane, { jakosc = JAKOSC_KOMIKSU, s
   try {
     const w = await rysujUjecia(poz, {
       jakosc,
-      postep: (info) => { if (info.ref !== teraz?.ref) start = Date.now(); teraz = info; pasek.krok(info.nr - 1, info.ile); pokaz(); },
+      postep: (info) => { if (info.ref !== teraz?.ref) start = Date.now(); teraz = info; pasek.krok(Math.max(0, info.nr - 1), info.ile); pokaz(); },
       poKazdym: (x) => { pasek.krok(x.gotowe + x.bledy.length + x.puste.length, poz.length); poKazdym(x); },
     });
     const bledy = w.bledy.length || w.pominiete.length;

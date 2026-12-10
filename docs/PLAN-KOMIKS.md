@@ -339,3 +339,4 @@ I asystent jest w 3 miejscach, podejrzewam że niektóre rzeczy też. Trzeba to 
 - „po co stroje na tej stronie… strój zawsze wymagany przy postaci, jeśli nie wybrano – domyślny” – ✅ (#479).
 - „Gemini ma brać oryginalny obrazek tła i dorysowywać postacie, i robić przybliżenia sam” – ✅ (#480).
 - „rekwizyty też tylko nazwa” – ✅ (#481).
+- „ma rysować postacie na oryginalnym tle, a potem robić przybliżenie” – ✅ polecenie dwuetapowe w jednym rysunku i opcja ujęcia bazowego sceny (#482).

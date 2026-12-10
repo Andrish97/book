@@ -129,7 +129,7 @@ test('komiks AI: opisy kadrów ze scenariusza (moduł)', async () => {
   const zObrazem = { tabele: projekt.tabele.map((tb) => (tb.id === 'm' ? { ...tb, wiersze: [['Rynek', 'fontanna', 'ranek', 'złote', 'rynek.png']] } : tb)) };
   const r = m.kadryStrony(zObrazem, scen, 1, 2)[1];
   assert.match(r.opis, /W kadrze: Ala\. W kadrze: Ola – okulary\./);
-  assert.match(r.opis, /Miejsce \(tło\): Rynek\. Obraz miejsca to prawdziwe tło tej sceny: zachowaj jego zabudowę, układ, kolory i szczegóły i wstaw w nie postacie; kamerę ustaw według ujęcia/);
+  assert.match(r.opis, /Miejsce \(tło\): Rynek\. Obraz miejsca to prawdziwe tło tej sceny\. Najpierw wyobraź sobie postacie wstawione w obraz miejsca dokładnie takim, jaki jest.*przy zbliżeniu tło to powiększony fragment tego samego obrazu miejsca/);
   assert.doesNotMatch(r.opis, /fontanna|pora dnia|złote/);
   assert.deepEqual(r.obrazy, ['ala.png', 'rynek.png']);
   // #481: rekwizyt z obrazem – sama nazwa; bez obrazu – opis i czyj

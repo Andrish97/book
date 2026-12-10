@@ -21,7 +21,7 @@ import { zmienFormat } from '../format-projektu.js';
 import { wygladDymka, maWygladDymkow, zastosujWygladDymkow } from '../dymki-wyglad.js';
 import { przeliczOkladki, jestOkladka, geometriaOkladki, przypiecie } from '../okladka.js';
 import { biblioteka } from '../biblioteki.js';
-import { kadryStrony, stylProjektu, STYL_DOMYSLNY, STYL_WLASNY, wzorStyluProjektu, JAKOSC_KOMIKSU } from '../komiks-ai.js';
+import { kadryStrony, stylProjektu, STYL_DOMYSLNY, STYL_WLASNY, wzorStyluProjektu, JAKOSC_KOMIKSU, opisUjeciaBazowego, tekstZBazowego } from '../komiks-ai.js';
 import { zapytanieScenariusza, scenariuszZOdpowiedzi, zapiszScenariusz } from '../komiks-scenariusz-ai.js';
 import { tekstZOdpowiedzi } from '../ai-tekst.js';
 import { zadanie } from '../ai-dostawcy.js';
@@ -1218,7 +1218,21 @@ export function pozycjeUjec(wybrane, { slajd = null } = {}) {
     return { ...plan, strona, kadr, slajd: Boolean(slajd), ksztalt };
   });
 }
-export const szacujUjecia = (pozycje, jakosc = JAKOSC_KOMIKSU) => pozycje.reduce((a, x) => a + szacujObraz({ ...JAKOSCI_OBRAZU[jakosc], znakiOpisu: x.opis.length + 300, wzorce: x.obrazy.length + zWzoremStylu() }), 0);
+// Ujęcie bazowe sceny (#482, opcja w Przeglądzie): scena = kadry jednej strony scenariusza w jednym miejscu. Najpierw
+// szeroki obraz wszystkich postaci sceny na tle z obrazu miejsca (zapisany w obrazach projektu: zasob.bazowe), potem
+// każdy kadr z tym obrazem jako pierwszym wzorcem – to samo tło, ustawienie i światło, kamera według ujęcia.
+// Nowe ujęcie bazowe powstaje, gdy rysuje się naraz co najmniej 2 kadry sceny; pojedynczy kadr korzysta z istniejącego.
+export const maUjecieBazowe = (p = stan.projekt) => Boolean(p?.komiks_ai?.ujecie_bazowe);
+const kluczSceny = (x) => `${x.strona}|${bezOgonkowDialogu(x.miejsce?.nazwa || '')}`;
+export const obrazBazowy = (p, x) => Object.keys(p.zasoby || {}).filter((id) => p.zasoby[id]?.bazowe?.klucz === kluczSceny(x)).at(-1) || null;
+export function planBazowych(pozycje, p = stan.projekt) {
+  if (!maUjecieBazowe(p)) return [];
+  const grupy = new Map();
+  for (const x of pozycje) { const k = kluczSceny(x); if (!grupy.has(k)) grupy.set(k, []); grupy.get(k).push(x); }
+  return [...grupy.entries()].filter(([, g]) => g.length >= 2 && !obrazBazowy(p, g[0])).map(([klucz, grupa]) => ({ klucz, grupa, ...opisUjeciaBazowego(p, grupa, biezacyJezyk()) }));
+}
+export const szacujUjecia = (pozycje, jakosc = JAKOSC_KOMIKSU) => pozycje.reduce((a, x) => a + szacujObraz({ ...JAKOSCI_OBRAZU[jakosc], znakiOpisu: x.opis.length + 300, wzorce: x.obrazy.length + zWzoremStylu() + (maUjecieBazowe() ? 1 : 0) }), 0)
+  + planBazowych(pozycje).reduce((a, b) => a + szacujObraz({ ...JAKOSCI_OBRAZU[jakosc], znakiOpisu: b.opis.length + 300, wzorce: b.obrazy.length + zWzoremStylu() }), 0);
 // Rysowanie ujęć bez stron: obraz w kształcie ujęcia trafia do obrazów projektu z przypisaniem do kadru scenariusza
 // (obraz dla slajdów – z wersja: 'slajdy').
 // Postęp i błędy rysowania ujęć (#459): postep({ nr, ile, ref, krok }) przy każdym kroku, poKazdym(wynik) po każdym
@@ -1234,15 +1248,27 @@ export const MAX_BLEDOW_Z_RZEDU = 2;
 export async function rysujUjecia(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = () => {}, poKazdym = () => {}, wzorStylu = wzorStyluProjektu(stan.projekt) } = {}) {
   const wynik = { zl: 0, gotowe: 0, ile: pozycje.length, puste: [], pasy: [], bledy: [], pominiete: [] };
   let zRzedu = 0;
+  // ujęcia bazowe scen (#482) – przed kadrami; nieudane: kadry tej sceny rysują się jak zwykle
+  for (const b of planBazowych(pozycje)) {
+    try {
+      postep({ nr: 0, ile: pozycje.length, ref: `${b.grupa[0].strona}/*`, krok: 'bazowe' });
+      const wz = (await Promise.all(b.obrazy.map(wzorzecKarty))).filter(Boolean);
+      const w = await generujIWstaw({ opis: b.opis, jakosc, proporcja: '16:9', wzorce: wz, styl: stylProjektu(stan.projekt), wzorStylu: wzorStylu || null, naStrone: false, potwierdzono: true });
+      wynik.zl += w.zl;
+      stan.projekt.zasoby[w.id].bazowe = { klucz: b.klucz, strona: b.grupa[0].strona, miejsce: b.grupa[0].miejsce?.nazwa || '' };
+      zaplanujZapis();
+    } catch (e) { wynik.bledy.push({ ref: `${b.grupa[0].strona}/*`, blad: e?.message || String(e) }); }
+  }
   for (const [i, x] of pozycje.entries()) {
     const ref = `${x.strona}/${x.kadr}`;
     if (zRzedu >= MAX_BLEDOW_Z_RZEDU) { wynik.pominiete.push(ref); continue; }
     const krok = (k) => postep({ nr: i + 1, ile: pozycje.length, ref, krok: k });
     try {
       krok('wzorce');
-      const wzorce = (await Promise.all(x.obrazy.map(wzorzecKarty))).filter(Boolean);
+      const baza = maUjecieBazowe() ? obrazBazowy(stan.projekt, x) : null;
+      const wzorce = (await Promise.all([...(baza ? [stan.projekt.zasoby[baza].nazwa] : []), ...x.obrazy].map(wzorzecKarty))).filter(Boolean);
       krok('rysuje');
-      const w = await generujIWstaw({ opis: x.opis, jakosc, proporcja: x.ksztalt, wzorce, styl: stylProjektu(stan.projekt), wzorStylu: wzorStylu || null, naStrone: false, potwierdzono: true });
+      const w = await generujIWstaw({ opis: baza ? `${x.opis} ${tekstZBazowego(biezacyJezyk())}` : x.opis, jakosc, proporcja: x.ksztalt, wzorce, styl: stylProjektu(stan.projekt), wzorStylu: wzorStylu || null, naStrone: false, potwierdzono: true });
       wynik.zl += w.zl;
       krok('sprawdza');
       const dane = await dataUrlZasobu(stan.projekt, w.id).catch(() => '');
@@ -1269,7 +1295,7 @@ export async function rysujUjecia(pozycje, { jakosc = JAKOSC_KOMIKSU, postep = (
   if (!wynik.gotowe && wynik.bledy.length) throw new Error(wynik.bledy[0].blad);
   return wynik;
 }
-const KROKI_UJEC = { wzorce: 'komiks.krokWzorce', rysuje: 'komiks.krokRysuje', sprawdza: 'komiks.krokSprawdza' };
+const KROKI_UJEC = { wzorce: 'komiks.krokWzorce', rysuje: 'komiks.krokRysuje', sprawdza: 'komiks.krokSprawdza', bazowe: 'komiks.krokBazowe' };
 // Tekst postępu (#459): które ujęcie, który krok i ile trwa (od startu ujęcia).
 export function opisPostepuUjec({ nr, ile, ref, krok }, startMs, teraz = Date.now()) {
   const s = Math.max(0, Math.round((teraz - startMs) / 1000));
