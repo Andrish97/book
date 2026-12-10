@@ -1759,3 +1759,9 @@ body.tryb-komentarza #kontener-plotna .upper-canvas, body.tryb-komentarza .podgl
 .kadrowanie .ramka-wersji.slajdy { border-style: dashed; border-color: var(--uwaga); box-shadow: none; }
 .kadrowanie .etykieta-ramki { position: absolute; left: 2px; top: 2px; padding: 0 4px; font-size: 10px; line-height: 14px; border-radius: 3px; background: var(--akcent); color: var(--na-akcencie-tle); }
 .kadrowanie .ramka-wersji.slajdy .etykieta-ramki { left: auto; right: 2px; top: auto; bottom: 2px; background: var(--uwaga); color: var(--na-ostrzezeniu); }
+/* Obraz referencyjny jednorazowo przy rysowaniu karty (#478) */
+.referencja-karty { margin-top: 6px; padding: 6px 10px; border: 1px dashed var(--linia-mocna); border-radius: var(--r-s); }
+.referencja-karty summary { cursor: pointer; font-size: 13px; }
+.referencja-karty .rzad { align-items: center; flex-wrap: wrap; gap: 6px; }
+.referencja-podglad img { display: block; width: 64px; height: 64px; object-fit: cover; border-radius: var(--r-s); }
+.referencja-karty textarea { width: 100%; }

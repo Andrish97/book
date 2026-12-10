@@ -68,6 +68,31 @@ function poleObrazu(k, pole, { etykieta, opis, sprawdz, ai = [] }) {
     if (!p.type.startsWith('image/')) { powiadom(t('edytorStart.toNieJestPlik'), true); return; }
     ustaw((await przyjmijPlik(stan.projekt, p, p.name)).nazwa);
   });
+  // Obraz referencyjny jednorazowo (#478): plik z urządzenia i „co z niego wziąć” – idą do AI tylko przy najbliższym
+  // rysowaniu tej karty; nie zapisują się w karcie ani w obrazach projektu. Po udanym rysunku pole się czyści.
+  const ref = { dane: null, typ: null };
+  const refPlik = el('input', { type: 'file', accept: 'image/*', hidden: true, name: `referencja-${pole}` });
+  const refPodglad = el('span', { class: 'referencja-podglad' });
+  const refWybierz = el('button', { type: 'button', class: 'przycisk maly', 'data-akcja-karty': `${pole}-referencja`, tekst: t('komiks.referencjaWybierz') });
+  const refUsun = el('button', { type: 'button', class: 'przycisk maly', 'data-akcja-karty': `${pole}-referencja-usun`, tekst: t('komiks.referencjaUsun'), hidden: true });
+  const refCo = el('textarea', { name: `referencja-co-${pole}`, rows: '2', placeholder: t('komiks.referencjaCoPrzyklad'), 'aria-label': t('komiks.referencjaCo') });
+  const czyscRef = () => { ref.dane = null; ref.typ = null; refCo.value = ''; refPodglad.replaceChildren(); refUsun.hidden = true; refPlik.value = ''; };
+  refWybierz.addEventListener('click', () => refPlik.click());
+  refUsun.addEventListener('click', czyscRef);
+  refPlik.addEventListener('change', async () => {
+    const p = refPlik.files?.[0];
+    if (!p) return;
+    if (!p.type.startsWith('image/')) { powiadom(t('edytorStart.toNieJestPlik'), true); return; }
+    const w = await obrazDoWzorca(p);
+    Object.assign(ref, w);
+    refPodglad.replaceChildren(el('img', { src: `data:${w.typ};base64,${w.dane}`, alt: t('komiks.referencja') }));
+    refUsun.hidden = false;
+  });
+  const blokRef = ai.length ? el('details', { class: 'referencja-karty', 'data-referencja': pole },
+    el('summary', { tekst: t('komiks.referencja') }),
+    el('p', { class: 'ciche', tekst: t('komiks.referencjaOpis') }),
+    el('div', { class: 'rzad' }, refPodglad, refWybierz, refUsun, refPlik),
+    el('label', { class: 'pole' }, el('span', { tekst: t('komiks.referencjaCo') }), refCo)) : null;
   const przyciskiAi = ai.map(([napis, akcja, opisAi, proporcja]) => {
     const b = el('button', { type: 'button', class: 'przycisk', 'data-akcja-karty': akcja, tekst: t(napis) });
     b.title = t('komiks.narysujZOpisuKoszt', { zl: opisKosztu(szacujObraz({ ...JAKOSCI_OBRAZU[JAKOSC_KOMIKSU], znakiOpisu: 500 }), biezacyJezyk()) });
@@ -76,15 +101,32 @@ function poleObrazu(k, pole, { etykieta, opis, sprawdz, ai = [] }) {
       if (!sprawdz()) return;
       b.disabled = true; b.textContent = t('aiObraz.trwa');
       try {
-        const w = await generujIWstaw({ opis: opisAi(), jakosc: JAKOSC_KOMIKSU, proporcja, styl: stylProjektu(stan.projekt), wzorStylu: wzorStyluProjektu(stan.projekt), naStrone: false, potwierdzono: true });
+        const zRef = Boolean(ref.dane);
+        const co = refCo.value.trim();
+        const opisZRef = zRef ? `${opisAi().trim().replace(/[.!]?$/, '.')} ${co ? t('komiks.referencjaPolecenie', { co }) : t('komiks.referencjaPolecenieOgolne')}` : opisAi();
+        const w = await generujIWstaw({ opis: opisZRef, jakosc: JAKOSC_KOMIKSU, proporcja, styl: stylProjektu(stan.projekt), wzorStylu: wzorStyluProjektu(stan.projekt), wzorce: zRef ? [{ typ: ref.typ, dane: ref.dane }] : [], naStrone: false, potwierdzono: true });
         ustaw(w.nazwa);
+        if (zRef) { czyscRef(); if (blokRef) blokRef.open = false; } // jednorazowo
         powiadom(t('aiObraz.gotowe', { zl: opisKosztu(w.zl, biezacyJezyk()) }));
       } catch (er) { powiadom(er.message, true); } finally { b.disabled = false; b.textContent = t(napis); }
     });
     return b;
   });
   return el('div', { class: 'pole', 'data-pole-obrazu': pole }, el('span', { tekst: t(etykieta) }), el('div', { class: 'rzad' }, podglad, wybierz, ...przyciskiAi, plik),
-    el('span', { class: 'ciche', tekst: t(opis) }));
+    el('span', { class: 'ciche', tekst: t(opis) }), blokRef);
+}
+// Plik obrazu jako wzorzec dla AI (#478): pomniejszony do 1536 px dłuższego boku (JPEG) – mniej danych, ta sama treść.
+async function obrazDoWzorca(plik, maks = 1536) {
+  const bitmapa = await window.createImageBitmap(plik);
+  const k = Math.min(1, maks / Math.max(bitmapa.width, bitmapa.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bitmapa.width * k); c.height = Math.round(bitmapa.height * k);
+  const g = c.getContext('2d');
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height); // przezroczystość PNG – białe tło
+  g.drawImage(bitmapa, 0, 0, c.width, c.height);
+  bitmapa.close?.();
+  const url = c.toDataURL('image/jpeg', 0.9);
+  return { typ: 'image/jpeg', dane: url.slice(url.indexOf(',') + 1) };
 }
 
 // Widok w studiu komiksu (#450): z lewej lista kart i styl, z prawej formularz wybranej karty.

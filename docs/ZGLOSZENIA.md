@@ -439,3 +439,4 @@ Runda 3 (uwagi z 18.11) – pełny plan z kolejnością: [PLAN-RUNDA-3.md](PLAN-
 - 09.12.2026 (#475; limit godzinowy zadań łącznika – usunięty, kolejka 5 zostaje; eksporty 30/godz. liczą tylko pliki): ✅.
 - 09.12.2026 (#476; link pokazuje strony jako pustą ikonę obrazka – wyścig publikacji, samonaprawa przy następnej aktualizacji): ✅.
 - 10.12.2026 (#477; znak logo znika na iPhonie; scenariusz na telefonie się nie przewija i wygląda źle): ✅.
+- 10.12.2026 (#478; obraz referencyjny i „co z niego wziąć” przy rysowaniu kart – jednorazowo): ✅.
