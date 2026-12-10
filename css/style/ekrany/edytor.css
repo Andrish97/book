@@ -398,7 +398,19 @@ body.w-komiksie.komiks-bez-kadrow .pasek-narzedzi [data-akcja="komiks-kadry"] { 
   .pozycja-studia { grid-template-columns: auto auto; white-space: nowrap; padding: 8px 10px; }
   .pozycja-studia .znacznik-studia { display: none; }
   .tresc-studia { padding: 14px 14px 24px; }
-  .gora-studia { padding: 8px 14px; }
+  .gora-studia { padding: 8px 14px; flex-wrap: wrap; gap: 6px 10px; }
+  /* Telefon (#477): tytuł w jednym wierszu, tryb pod nim na całą szerokość (był ucięty z lewej) */
+  .gora-studia h2 { font-size: 16px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gora-studia .nazwa-komiksu { display: none; }
+  .gora-studia .tryb-studia { order: 3; flex: 1 1 100%; max-width: none; text-align: left; }
+  /* Scenariusz na telefonie (#477): przewija się cała sekcja, a nie okienko listy wciśnięte pod opis i przyciski */
+  .tresc-studia[data-sekcja-tresc="historia"] { display: block; overflow: auto; padding-bottom: 24px; }
+  .tresc-studia[data-sekcja-tresc="historia"] .scenariusz-studio,
+  .tresc-studia[data-sekcja-tresc="historia"] .uklad-scenariusza { display: block; min-height: auto; }
+  .tresc-studia[data-sekcja-tresc="historia"] .strony-scenariusza { overflow: visible; padding-right: 0; }
+  .tresc-studia[data-sekcja-tresc="historia"] .spis-stron { position: sticky; top: -14px; z-index: 2; margin: 0 -14px 8px; padding: 6px 14px; background: var(--papier); border-bottom: 1px solid var(--linia); }
+  .akcje-scenariusza { gap: 6px; }
+  .akcje-scenariusza > * { flex: 1 1 auto; }
 }
 /* Okno „Komiks” krok po kroku (#377) – przegląd w studiu */
 .kroki-komiksu { list-style: none; margin: 4px 0 8px; padding: 0; display: grid; gap: 10px; }

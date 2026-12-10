@@ -116,9 +116,10 @@ textarea { min-height: 84px; resize: vertical; line-height: 1.4; }
 .znak-logo {
   display: inline-grid; place-items: center;
   width: 30px; height: 30px; border-radius: 8px;
-  /* Ten sam znak co ikona aplikacji (img/ikony/, #240): strona w znakach cięcia. Litera w znaczniku zostaje
-     dla czytników ekranu i starych zrzutów – niewidoczna. */
-  background: var(--logo) url(../../img/ikony/ikona.svg) center / cover no-repeat; color: transparent;
+  /* Ten sam znak co ikona aplikacji (img/ikony/ikona.svg, #240): strona w znakach cięcia. Litera w znaczniku zostaje
+     dla czytników ekranu i starych zrzutów – niewidoczna. Rysunek wbudowany w arkusz (#477): z pliku na iPhonie
+     bywał niewczytany i zostawał sam niebieski kwadrat. */
+  background: var(--logo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%232f5bd3'/%3E%3Crect x='160' y='136' width='192' height='240' rx='12' fill='%23ffffff'/%3E%3Cpath d='M160 72v40M352 72v40M160 400v40M352 400v40M96 136h40M96 376h40M376 136h40M376 376h40' stroke='%23ffffff' stroke-width='21' stroke-linecap='round'/%3E%3Cpath d='M200 200h112M200 240h112M200 280h72' stroke='%232f5bd3' stroke-width='19' stroke-linecap='round'/%3E%3C/svg%3E") center / cover no-repeat; color: transparent;
   font-family: Inter, system-ui, sans-serif; font-weight: 700; font-size: 18px; overflow: hidden;
 }
 

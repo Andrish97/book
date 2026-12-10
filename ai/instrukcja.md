@@ -1337,7 +1337,7 @@ Narzędzia AI komiksu – **Scenariusz z AI**, **Obrazy wzorcowe postaci i miejs
 
 #### Krok 1. Scenariusz
 
-Sekcja **Scenariusz i ujęcia** pokazuje scenariusz komiksu strona po stronie: w każdej stronie kadry, w każdym kadrze kwestie. Nie trzeba wpisywać numerów ani pamiętać nazw kolumn. Z lewej **spis stron** (np. „Strona 2 · 3 kadry · 5 kwestii”) – klik przewija do strony. Każdy kadr to karta: u góry ujęcie i miejsce, niżej **Co widać**, postacie w kadrze jako kafelki z buzią z karty postaci (postać w kadrze rozwija emocję, strój i to, co robi), rekwizyty i kwestie jak w rozmowie – buzia mówiącego, rodzaj dymka i tekst. Gdy okno jest węższe, spis stron przechodzi na górę, a ujęcie kadru – pod pola kadru; nic się nie nakłada.
+Sekcja **Scenariusz i ujęcia** pokazuje scenariusz komiksu strona po stronie: w każdej stronie kadry, w każdym kadrze kwestie. Nie trzeba wpisywać numerów ani pamiętać nazw kolumn. Z lewej **spis stron** (np. „Strona 2 · 3 kadry · 5 kwestii”) – klik przewija do strony. Każdy kadr to karta: u góry ujęcie i miejsce, niżej **Co widać**, postacie w kadrze jako kafelki z buzią z karty postaci (postać w kadrze rozwija emocję, strój i to, co robi), rekwizyty i kwestie jak w rozmowie – buzia mówiącego, rodzaj dymka i tekst. Gdy okno jest węższe, spis stron przechodzi na górę, a ujęcie kadru – pod pola kadru; nic się nie nakłada. Na telefonie przewija się cały scenariusz, a spis stron zostaje przyklejony u góry.
 
 **Ujęcie obok kadru.** Z prawej, przy każdym kadrze, jest jego **ujęcie** – obraz (albo ramka w jego kształcie), pod nim **Miejsce na stronie** i przyciski **Narysuj** / **Jeszcze raz** (AI) oraz **Wgraj…**. Piszesz kadr i od razu widzisz ujęcie.
 

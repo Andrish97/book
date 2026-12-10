@@ -377,7 +377,9 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {}, doKadr
   };
 
   const rysuj = () => {
-    const przewiniecie = lista.scrollTop;
+    // przewija się lista (komputer) albo cała sekcja studia (telefon, #477) – oba miejsca zostają
+    const sekcjaStudia = lista.closest('.tresc-studia');
+    const przewiniecie = lista.scrollTop; const przewiniecieSekcji = sekcjaStudia?.scrollTop || 0;
     try { ujeciaLista = K.listaUjec(); } catch { ujeciaLista = []; }
     lista.replaceChildren();
     const miejscaStron = K.miejscaScenariusza(strony);
@@ -422,6 +424,7 @@ export async function edytorScenariusza(kontener, { poZmianie = () => {}, doKadr
     }
     lista.append(przycisk(t('scenariusz.dodajStrone'), 'strony', dodajStrone, 'przycisk'));
     lista.scrollTop = przewiniecie;
+    if (sekcjaStudia) sekcjaStudia.scrollTop = przewiniecieSekcji;
     rysujSpis();
     odswiezAkcje();
     for (const b of lista.querySelectorAll('[data-ai]')) if (trwa || bezKlucza) b.disabled = true;

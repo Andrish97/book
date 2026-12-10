@@ -334,3 +334,4 @@ I asystent jest w 3 miejscach, podejrzewam że niektóre rzeczy też. Trzeba to 
 - „style dymków zmieniamy w sekcji dymków, tak?” – ✅ blok Wygląd dymków (styl tekstu, rodzaje, kolor postaci, wyjątki z edytora) – krok 4 planu trybów (#473).
 - „może generować lekko szerszą perspektywę, a potem ją uciąć do potrzeby albo prawo-lewo, albo góra-dół?” – ✅ zapas przy rysowaniu, proporcja pośrednia druk/slajd, kadrowanie w karcie ujęcia z ramkami (#474).
 - „usuń limit, użytkownik sam odpowiada za swoje API” – ✅ zadania łącznika (rysowanie obrazów i kadrów) bez limitu godzinowego (#475).
+- „scenariusz wygląda źle i się nie przewija na telefonie” – ✅ cała sekcja się przewija, spis stron u góry, nagłówek studia z trybem (#477).
